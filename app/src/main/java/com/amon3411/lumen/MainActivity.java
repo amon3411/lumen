@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
@@ -18,6 +19,8 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private boolean pageReady = false;
+    private String sharedText = null;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -34,6 +37,12 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                pageReady = true;
+                deliverShared();
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -65,6 +74,7 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(root);
+        takeShared(getIntent());
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/lumen.html");
     }
@@ -80,10 +90,43 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        /** Opens Android's "Cast screen" picker so the phone can mirror to the TV. */
+        @JavascriptInterface
+        public boolean openCast() {
+            String[] actions = {Settings.ACTION_CAST_SETTINGS, "android.settings.WIFI_DISPLAY_SETTINGS"};
+            for (String a : actions) {
+                try {
+                    Intent i = new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (i.resolveActivity(getPackageManager()) != null) { runOnUiThread(() -> startActivity(i)); return true; }
+                } catch (Exception ignored) {}
+            }
+            return false;
+        }
+
         @JavascriptInterface
         public void buzz() {
             runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        takeShared(intent);
+        deliverShared();
+    }
+
+    private void takeShared(Intent i) {
+        if (i != null && Intent.ACTION_SEND.equals(i.getAction()) && "text/plain".equals(i.getType())) {
+            sharedText = i.getStringExtra(Intent.EXTRA_TEXT);
+        }
+    }
+
+    private void deliverShared() {
+        if (!pageReady || sharedText == null) return;
+        String js = "setTimeout(function(){window.vestaShared&&vestaShared(" + org.json.JSONObject.quote(sharedText) + ")},1500)";
+        sharedText = null;
+        web.evaluateJavascript(js, null);
     }
 
     @Override

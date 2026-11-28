@@ -1,7 +1,9 @@
-**Vesta 1.9.2 — 4:3 for the VCR**
+**Vesta 1.10.0 — Cast to your TV**
 
-- **4:3 / Wide button** in the TV remote: sends the TV's zoom key to cycle the picture size, so VCR tapes on the AV (RCA) input aren't stretched.
-- **Picture settings button** opens the TV's settings as a backup (Picture → Aspect ratio → 4:3 on TCL Google TVs).
-- The TV remote now shows the TV's make and model from Home Assistant.
+- **Play a link on the TV:** paste a YouTube, video, music or photo link in the TV remote and tap Play. YouTube links open right in the TV's YouTube app; video, music and photo links stream straight to the TV.
+- **Share → Vesta:** in YouTube, a browser or any app, tap Share and choose **Cast to TV with Vesta** — it plays on the TV instantly.
+- **Mirror this phone:** one tap opens Android's screen-cast picker to put your whole phone screen on the TV (great for Discord calls).
+- **Stop casting** button.
+- **Cameras on the TV:** open any camera and tap **Show this camera on the TV**.
 
-Includes everything from 1.9.0.
+Includes 1.9.x: Blu-ray remote, 4:3 / Wide picture size and TV model in the remote.

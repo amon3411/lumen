@@ -284,6 +284,7 @@
   .bnav i{width:48px}.bnav button{font-size:11px}
   #ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:50;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .2s;pointer-events:none}
   #ptr.show{transition:none}
+  .castrow{display:flex;gap:8px;margin-top:10px}.castrow input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px;font:inherit;font-size:14px}
   .mempty{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
 </style>
 </head>
@@ -502,6 +503,13 @@
     <button class="ghost" data-app="https://app.primevideo.com">Prime Video</button>
     <button class="ghost" data-app="https://www.disneyplus.com">Disney+</button>
   </div>
+  <h2>Cast to this TV</h2>
+  <div class="apps">
+    <button class="ghost" data-cast="mirror" id="mirrorBtn">Mirror this phone</button>
+    <button class="ghost" data-cast="stop">Stop casting</button>
+  </div>
+  <div class="castrow"><input id="castUrl" type="url" inputmode="url" placeholder="Paste a YouTube or video link" autocomplete="off"><button class="primary" data-cast="play">Play</button></div>
+  <p class="hint" id="castHint">YouTube links open in the TV's YouTube app; video, music and photo links play straight on the TV. Tip: in any app, tap Share → Vesta to send a link here.</p>
 </div>
 
 <div class="sheet" id="rtrSh">
@@ -550,6 +558,7 @@
   <div class="grab"></div>
   <h3><span id="camName">Camera</span><span class="meta" id="camLive">Live</span></h3>
   <img id="camImg" alt="">
+  <button class="ghost" id="camToTv" style="width:100%;margin-top:10px">Show this camera on the TV</button>
   <p class="hint" id="camHint" style="margin-top:10px">If live view doesn't start, the picture refreshes every few seconds instead.</p>
 </div>
 
@@ -992,7 +1001,8 @@ function mediaDevices(){
     const s=(key&&key.state!=='unavailable'?key:live[0])||key||list[0];
     const info=list.find(x=>x.attributes.media_title)||s;
     const tv=!!r||s.attributes.device_class==='tv';
-    return {n,s,info,remote:r,tv,ids:list.map(x=>x.entity_id)};
+    const castId=(tv?(list.find(x=>x!==key&&x.state!=='unavailable')||list.find(x=>x!==key)):s)?.entity_id||s.entity_id;
+    return {n,s,info,remote:r,tv,castId,ids:list.map(x=>x.entity_id)};
   }).sort((a,b)=>(a.tv-b.tv)||a.n.localeCompare(b.n));
 }
 function mpPic(a){const p=a.entity_picture;if(!p)return '';return p.startsWith('http')?p:S.ha.url.replace(/\/$/,'')+p}
@@ -1081,6 +1091,48 @@ $('tvSh').addEventListener('click',e=>{
     voldown:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_DOWN'},'remote'):mpCall('volume_down',id),
     mute:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_MUTE'},'remote'):mpCall('volume_mute',id,{is_volume_muted:!d.s.attributes.is_volume_muted})})[b.dataset.rc]?.();
 });
+// ---------- Casting to the TV ----------
+const firstTV=()=>mediaDevices().find(d=>d.tv);
+function castKind(u){
+  const y=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/i);if(y)return {yt:y[1]};
+  const ext=(u.split(/[?#]/)[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1]?.toLowerCase();
+  const types={mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mkv:'video/x-matroska',m3u8:'application/x-mpegURL',mpd:'application/dash+xml',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',flac:'audio/flac',ogg:'audio/ogg',wav:'audio/wav',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp'};
+  return types[ext]?{media:types[ext]}:{link:true};
+}
+async function castLink(d,raw){
+  let u=(raw||'').trim().match(/https?:\/\/\S+/)?.[0];if(!u)return toast('Paste a link that starts with http');
+  d=d||firstTV();if(!d)return toast('No TV found in Home Assistant');
+  const k=castKind(u);HA.lastLocal=Date.now();buzz();
+  try{
+    if(k.yt){
+      if(d.remote)await haFetch('/api/services/remote/turn_on',{entity_id:d.remote.entity_id,activity:'https://www.youtube.com/watch?v='+k.yt});
+      else await haFetch('/api/services/media_player/play_media',{entity_id:d.castId,media_content_type:'cast',media_content_id:JSON.stringify({app_name:'youtube',media_id:k.yt})});
+      toast('Playing on '+d.n+' in YouTube');
+    }else if(k.media){
+      await haFetch('/api/services/media_player/play_media',{entity_id:d.castId,media_content_type:k.media,media_content_id:u});
+      toast('Casting to '+d.n);
+    }else{
+      if(!d.remote)return toast("This TV can only play direct video, music or photo links");
+      await haFetch('/api/services/remote/turn_on',{entity_id:d.remote.entity_id,activity:u});
+      toast('Opened on '+d.n+' (needs an app on the TV that handles this link)');
+    }
+  }catch(e){toast("The TV didn't accept that link")}
+}
+function mirrorPhone(){
+  if(window.VestaNative&&VestaNative.openCast){if(!VestaNative.openCast())toast('Open Quick Settings → Screen cast and pick the TV');return}
+  toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?"iPhones can't mirror to Google TV — use the Google Home app or a Chromecast-compatible mirroring app":'On Android, open Quick Settings → Screen cast and pick the TV');
+}
+$('tvSh').addEventListener('click',e=>{const b=e.target.closest('[data-cast]');if(!b)return;tvFresh();const d=MP.tv;
+  if(b.dataset.cast==='mirror')mirrorPhone();
+  else if(b.dataset.cast==='play')castLink(d,$('castUrl').value);
+  else if(b.dataset.cast==='stop'&&d){HA.lastLocal=Date.now();haFetch('/api/services/media_player/media_stop',{entity_id:d.castId}).then(()=>toast('Stopped casting')).catch(()=>toast('Nothing to stop'))}
+});
+$('castUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tvFresh();castLink(MP.tv,$('castUrl').value)}});
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.VestaNative)$('mirrorBtn').textContent='Mirroring help';
+// Links shared to Vesta from other apps (Android "Share → Vesta")
+window.vestaShared=t=>{const d=firstTV();if(!d){toast('No TV found yet — connect to Home Assistant first');return}
+  S.view='media';render();openTV(d);$('castUrl').value=(t||'').match(/https?:\/\/\S+/)?.[0]||t||'';castLink(d,$('castUrl').value)};
+
 // ---------- Cameras ----------
 var CAM={t:null,live:null};
 const base=()=>S.ha.url.replace(/\/$/,'');
@@ -1106,6 +1158,8 @@ $('camList').addEventListener('click',e=>{
   img.src=`${base()}/api/camera_proxy_stream/${c.entity_id}?token=${encodeURIComponent(c.attributes.access_token||'')}`;
   $('camSh').classList.add('open');$('backdrop').classList.add('open');
 });
+$('camToTv').addEventListener('click',async()=>{const d=firstTV();if(!d||!CAM.live)return toast('No TV found');buzz();
+  try{await haFetch('/api/services/camera/play_stream',{entity_id:CAM.live,media_player:d.castId,format:'hls'});toast('Showing on '+d.n)}catch(e){toast("Couldn't send the camera to the TV")}});
 new MutationObserver(()=>{if(!$('camSh').classList.contains('open')&&CAM.live){CAM.live=null;$('camImg').removeAttribute('src')}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
 
 // ---------- Network ----------
