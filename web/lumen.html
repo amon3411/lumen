@@ -1210,7 +1210,7 @@ async function tvAdb(d,cmd){if(!d.adb)return toast('TV control needs the ADB int
 function tvLaunch(d,pkg){if(!d.adb)return toast('TV control needs the ADB integration');HA.lastLocal=Date.now();buzz();
   haFetch('/api/services/media_player/select_source',{entity_id:d.adb.entity_id,source:pkg}).then(()=>toast('Opening '+(APP_NAMES[pkg]||pkg))).catch(()=>tvAdb(d,'monkey -p '+pkg+' -c android.intent.category.LEANBACK_LAUNCHER 1'))}
 function tvExtras(d){const box=$('tvAdbBox');if(!box)return;if(!d.adb){box.innerHTML='';return}
-  box.innerHTML=`<h2>Inputs</h2><div class="apps" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(n=>`<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_HDMI_${n}">HDMI ${n}</button>`).join('')}</div>
+  box.innerHTML=`<h2>Inputs</h2><div class="apps" style="grid-template-columns:repeat(4,1fr)">${[1,2,3].map(n=>`<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_HDMI_${n}">HDMI ${n}</button>`).join('')}<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_COMPOSITE_1">VHS</button></div>
    <div class="apps" style="margin-top:8px"><button class="ghost" data-adb="input keyevent KEYCODE_HOME">TV home screen</button><button class="ghost" data-adb="input keyevent KEYCODE_SLEEP">Screen off</button></div>
    <h2>Apps on this TV</h2><div class="apps" style="grid-template-columns:repeat(3,1fr)">${TV_APPS.map(([p,n])=>`<button class="ghost" data-tvapp="${p}">${esc(n)}</button>`).join('')}</div>`;}
 $('tvSh').addEventListener('click',e=>{const a=e.target.closest('[data-adb]'),p=e.target.closest('[data-tvapp]');if(!a&&!p)return;tvFresh();const d=MP.tv;if(!d)return;
