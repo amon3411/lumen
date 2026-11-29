@@ -285,37 +285,41 @@
   #ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:50;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .2s;pointer-events:none}
   #ptr.show{transition:none}
   .castrow{display:flex;gap:8px;margin-top:10px}.castrow input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px;font:inherit;font-size:14px}
-  /* ---- speaker (Sonos) card ---- */
-  .spk{position:relative;overflow:hidden;border-radius:calc(var(--rad) * .9);border:1px solid var(--line);background:var(--card);margin-bottom:12px;padding:16px}
+  /* ---- speaker (Sonos) card — compact ---- */
+  .spk{position:relative;overflow:hidden;border-radius:calc(var(--rad) * .8);border:1px solid var(--line);background:var(--card);margin-bottom:12px;padding:12px 14px}
   .spk.na{opacity:.55}
-  .spkbg{position:absolute;inset:-40px;background:var(--art,none) center/cover;filter:blur(40px) saturate(1.4);opacity:.35;pointer-events:none}
+  .spkbg{position:absolute;inset:-30px;background:var(--art,none) center/cover;filter:blur(36px) saturate(1.3);opacity:.22;pointer-events:none}
   .spk>*:not(.spkbg){position:relative}
-  .spkhead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-  .spkhead b{color:var(--text);font-size:14px;font-weight:600}
-  .spkhead .dotp{width:8px;height:8px;border-radius:50%;background:var(--muted)}.spkhead .dotp.on{background:#4ade80;box-shadow:0 0 8px #4ade80}
-  .spkhead .sp{flex:1}
-  .spkmain{display:flex;gap:14px;align-items:center;margin:14px 0 10px}
-  .spkart{width:96px;height:96px;flex:none;border-radius:14px;background:var(--card2);display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);color:var(--muted)}
-  .spkart img{width:100%;height:100%;object-fit:cover}
-  .spkmeta{min-width:0;flex:1}.spkmeta b{display:block;font-size:18px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .spkmeta span{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-  .spkprog{height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-  .spkprog div{flex:1;height:4px;border-radius:2px;background:rgba(128,128,128,.3);position:relative}
-  .spkprog i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--accent)}
-  .spktime{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:-2px}
-  .spkctl{display:flex;align-items:center;justify-content:space-between;margin:10px 4px}
-  .spkctl .mbtn.big{width:64px;height:64px}.spkctl .mbtn.big svg{width:26px;height:26px}
-  .mbtn.tog{background:transparent;color:var(--muted)}.mbtn.tog.on{color:var(--accent);background:transparent}
-  .spkvol{display:flex;align-items:center;gap:10px;margin-top:6px}
-  .spkvol input{flex:1}.spkvol .pct{width:40px;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .spkvol .mbtn{width:36px;height:36px;background:transparent}
-  .favs{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}.favs::-webkit-scrollbar{display:none}
-  .fav{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+  .spktop{display:flex;gap:12px;align-items:center}
+  .spkart{width:60px;height:60px;flex:none;border-radius:10px;background:var(--card2);display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+  .spkart img{width:100%;height:100%;object-fit:cover}.spkart svg{width:24px;height:24px}
+  .spkmeta{min-width:0;flex:1}
+  .spkroom{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .spkroom i{width:6px;height:6px;border-radius:50%;background:var(--muted);flex:none}.spkroom i.on{background:#4ade80}
+  .spkmeta b{display:block;font-size:15px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spkmeta span.sub{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spkplay{width:44px;height:44px;flex:none;border:none;border-radius:50%;background:var(--accent);color:#1a1a1a;display:grid;place-items:center;cursor:pointer}
+  .spkplay svg{width:20px;height:20px}
+  .spkprog{height:16px;display:flex;align-items:center;gap:8px;cursor:pointer;touch-action:none;margin-top:8px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .spkprog div{flex:1;height:3px;border-radius:2px;background:rgba(128,128,128,.28);position:relative}
+  .spkprog i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--text);opacity:.85}
+  .spkbar{display:flex;align-items:center;gap:2px;margin-top:4px}
+  .spkbar .ib{width:34px;height:34px;flex:none;border:none;background:transparent;color:var(--muted);display:grid;place-items:center;border-radius:50%;cursor:pointer;padding:0}
+  .spkbar .ib svg{width:18px;height:18px}.spkbar .ib.on{color:var(--accent)}.spkbar .ib.tx{color:var(--text)}
+  .spkbar .ib:active{background:var(--card2)}
+  .spkbar input[type=range]{flex:1;height:4px;border-radius:2px;margin:0 4px;background:linear-gradient(to right,var(--text) var(--v,0%),rgba(128,128,128,.28) var(--v,0%))}
+  .spkbar input[type=range]::-webkit-slider-thumb{width:14px;height:14px;border:none;background:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .spkbar input[type=range]::-moz-range-thumb{width:14px;height:14px;border:none;background:var(--text)}
+  .spkbar .pct{width:30px;text-align:right;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+  .favs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.favs::-webkit-scrollbar{display:none}
+  .fav{flex:none;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
   .fav.on{background:var(--accent);color:#1a1a1a;border-color:transparent}
-  .spkset{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
-  .spkset label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.spkset label span{width:70px}.spkset input[type=range]{flex:1}
-  .spkset .tg{display:flex;gap:8px;flex-wrap:wrap}
-  .spkidle{text-align:center;color:var(--muted);font-size:14px;margin:18px 0 4px}
+  .spkset{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:2px}
+  .spkset label{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);height:26px;margin:0}.spkset label span{width:52px}
+  .spkset input[type=range]{flex:1;height:4px;border-radius:2px;background:rgba(128,128,128,.28)}.spkset input[type=range]::-webkit-slider-thumb{width:14px;height:14px;border:none}
+  .spkset label b{width:22px;text-align:right;font-weight:500;color:var(--text)}
+  .spkset .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .spkidle{font-size:13px;color:var(--muted)}
   .mempty{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
 </style>
 </head>
@@ -1085,33 +1089,28 @@ function spkHTML(d,i){
   const a=d.s.attributes,f=a.supported_features||0,st=d.s.state,na=st==='unavailable',playing=st==='playing';
   const has=!!a.media_title&&!['idle','off','standby'].includes(st);
   const pic=has?mpPic(a):'',vol=Math.round((a.volume_level||0)*100),dur=+a.media_duration||0,pos=spkPos(a,playing);
-  const ctx=a.media_playlist||a.source||(a.app_name&&a.app_name!=='Sonos'?a.app_name:'');
-  const status=na?'Offline':playing?'Playing'+(ctx?' · '+ctx:''):st==='paused'?'Paused'+(ctx?' · '+ctx:''):'Idle';
-  const rep=a.repeat||'off',ex=spkExtras(d),open=!!MP.spkOpen[d.n];
+  const ctx=a.media_playlist||a.source||'';
+  const rep=a.repeat||'off',ex=spkExtras(d),open=!!MP.spkOpen[d.n],canSet=(ex.bass||ex.treble||ex.toggles.length)&&!na;
+  const sub=has?[a.media_artist,a.media_album_name].filter(Boolean).join(' — '):na?'Offline':((a.source_list||[]).length?'Nothing playing · pick a favorite':'Nothing playing');
   let h=`<div class="spk ${na?'na':''}" data-mi="${i}" style="${pic?`--art:url('${esc(pic)}')`:''}"><div class="spkbg"></div>
-    <div class="spkhead"><span class="dotp ${playing?'on':''}"></span><b>${esc(d.n)}</b><span class="sp">${esc(status)}</span>
-      ${(ex.bass||ex.treble||ex.toggles.length)&&!na?`<button class="mbtn tog ${open?'on':''}" data-m="spkset" aria-label="Sound settings">${SPK_IC.gear}</button>`:''}</div>`;
-  if(has){
-    h+=`<div class="spkmain"><div class="spkart">${pic?`<img src="${esc(pic)}" alt="" onerror="this.remove()">`:IC.speaker}</div>
-      <div class="spkmeta"><b>${esc(a.media_title)}</b>${a.media_artist?`<span>${esc(a.media_artist)}</span>`:''}${a.media_album_name?`<span>${esc(a.media_album_name)}</span>`:''}</div></div>`;
-    if(dur>0)h+=`<div class="spkprog" data-m="seek" data-dur="${dur}"><div><i data-bar style="width:${(pos/dur*100).toFixed(1)}%"></i></div></div>
-      <div class="spktime"><span data-pos>${fmtT(pos)}</span><span data-left>-${fmtT(dur-pos)}</span></div>`;
-  }else if(!na)h+=`<p class="spkidle">${(a.source_list||[]).length?'Nothing playing — pick a favorite to start':'Nothing playing'}</p>`;
+    <div class="spktop"><div class="spkart">${pic?`<img src="${esc(pic)}" alt="" onerror="this.remove()">`:IC.speaker}</div>
+      <div class="spkmeta"><div class="spkroom"><i class="${playing?'on':''}"></i>${esc(d.n)}${ctx&&has?' · '+esc(ctx):''}</div>
+        <b>${has?esc(a.media_title):esc(d.n)}</b><span class="sub">${esc(sub)}</span></div>
+      ${!na&&f&(16384|1)?`<button class="spkplay" data-m="playpause" aria-label="${playing?'Pause':'Play'}">${playing?IC.pause:IC.play}</button>`:''}</div>`;
+  if(has&&dur>0)h+=`<div class="spkprog" data-m="seek" data-dur="${dur}"><span data-pos>${fmtT(pos)}</span><div><i data-bar style="width:${(pos/dur*100).toFixed(1)}%"></i></div><span data-left>${fmtT(dur)}</span></div>`;
   if(!na){
-    h+=`<div class="spkctl">
-      ${f&32768?`<button class="mbtn tog ${a.shuffle?'on':''}" data-m="shuffle" aria-label="Shuffle">${SPK_IC.shuffle}</button>`:'<span style="width:44px"></span>'}
-      ${f&16?`<button class="mbtn" data-m="prev" aria-label="Previous">${IC.prev}</button>`:''}
-      ${f&(16384|1)?`<button class="mbtn big" data-m="playpause" aria-label="${playing?'Pause':'Play'}">${playing?IC.pause:IC.play}</button>`:''}
-      ${f&32?`<button class="mbtn" data-m="next" aria-label="Next">${IC.next}</button>`:''}
-      ${f&262144?`<button class="mbtn tog ${rep!=='off'?'on':''}" data-m="repeat" aria-label="Repeat ${rep}">${rep==='one'?SPK_IC.repeat.replace('</svg>',SPK_IC.one+'</svg>'):SPK_IC.repeat}</button>`:'<span style="width:44px"></span>'}
+    const ib=(m,ic,lab,cls='')=>`<button class="ib ${cls}" data-m="${m}" aria-label="${lab}">${ic}</button>`;
+    h+=`<div class="spkbar">
+      ${f&32768?ib('shuffle',SPK_IC.shuffle,'Shuffle',a.shuffle?'on':''):''}
+      ${f&16?ib('prev',IC.prev,'Previous','tx'):''}${f&32?ib('next',IC.next,'Next','tx'):''}
+      ${f&262144?ib('repeat',rep==='one'?SPK_IC.repeat.replace('</svg>',SPK_IC.one+'</svg>'):SPK_IC.repeat,'Repeat '+rep,rep!=='off'?'on':''):''}
+      ${f&8?ib('mute',a.is_volume_muted?IC.muted:IC.vol,a.is_volume_muted?'Unmute':'Mute',a.is_volume_muted?'on':''):''}
+      ${f&4?`<input type="range" min="0" max="100" value="${vol}" data-m="vol" aria-label="Volume" style="--v:${vol}%"><span class="pct" data-pct>${a.is_volume_muted?'—':vol}</span>`:''}
+      ${canSet?ib('spkset',SPK_IC.gear,'Sound settings',open?'on':''):''}
     </div>`;
-    if(f&4)h+=`<div class="spkvol">${f&8?`<button class="mbtn" data-m="mute" aria-label="${a.is_volume_muted?'Unmute':'Mute'}">${a.is_volume_muted?IC.muted:IC.vol}</button>`:''}
-      <button class="mbtn" data-m="voldn" aria-label="Volume down">${SPK_IC.minus}</button>
-      <input type="range" min="0" max="100" value="${vol}" data-m="vol" aria-label="Volume">
-      <button class="mbtn" data-m="volup" aria-label="Volume up">${SPK_IC.plus}</button><span class="pct" data-pct>${a.is_volume_muted?'Muted':vol+'%'}</span></div>`;
-    if(f&2048&&(a.source_list||[]).length)h+=`<div class="meta" style="margin-top:14px;font-size:12px;letter-spacing:.04em;text-transform:uppercase">Sonos favorites</div><div class="favs" style="margin-top:6px">${a.source_list.map(x=>`<button class="fav ${x===a.source||(has&&x===a.media_playlist)?'on':''}" data-fav="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+    if(f&2048&&(a.source_list||[]).length)h+=`<div class="favs">${a.source_list.map(x=>`<button class="fav ${x===a.source||(has&&x===a.media_playlist)?'on':''}" data-fav="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
     if(open){
-      const sl=(n,l)=>n?`<label><span>${l}</span><input type="range" min="${n.attributes.min??-10}" max="${n.attributes.max??10}" step="${n.attributes.step??1}" value="${esc(n.state)}" data-num="${n.entity_id}"><b style="width:26px;text-align:right">${esc(String(Math.round(+n.state)))}</b></label>`:'';
+      const sl=(n,l)=>n?`<label><span>${l}</span><input type="range" min="${n.attributes.min??-10}" max="${n.attributes.max??10}" step="${n.attributes.step??1}" value="${esc(n.state)}" data-num="${n.entity_id}"><b>${esc(String(Math.round(+n.state)))}</b></label>`:'';
       h+=`<div class="spkset">${sl(ex.bass,'Bass')}${sl(ex.treble,'Treble')}${sl(ex.balance,'Balance')}
         ${ex.toggles.length?`<div class="tg">${ex.toggles.map(([e,l])=>`<button class="fav ${e.state==='on'?'on':''}" data-sw="${e.entity_id}">${l}</button>`).join('')}</div>`:''}</div>`;
     }
@@ -1120,7 +1119,7 @@ function spkHTML(d,i){
 }
 // keep the progress bar moving without redrawing the card
 setInterval(()=>{if(S.view!=='media'||!MP.list)return;document.querySelectorAll('#mediaList .spk').forEach(el=>{const d=MP.list[+el.dataset.mi];if(!d)return;const a=d.s.attributes,dur=+a.media_duration||0;if(!dur||d.s.state!=='playing')return;
-  const p=spkPos(a,true),bar=el.querySelector('[data-bar]');if(bar&&!MP.seeking)bar.style.width=(p/dur*100).toFixed(1)+'%';const pe=el.querySelector('[data-pos]'),le=el.querySelector('[data-left]');if(pe)pe.textContent=fmtT(p);if(le)le.textContent='-'+fmtT(dur-p)})},1000);
+  const p=spkPos(a,true),bar=el.querySelector('[data-bar]');if(bar&&!MP.seeking)bar.style.width=(p/dur*100).toFixed(1)+'%';const pe=el.querySelector('[data-pos]');if(pe)pe.textContent=fmtT(p)})},1000);
 let volT=null;
 async function mpCall(svc,d,data={},domain='media_player'){
   HA.lastLocal=Date.now();
@@ -1153,7 +1152,7 @@ $('mediaList').addEventListener('click',e=>{
 });
 // live volume while dragging, and Sonos bass/treble sliders
 $('mediaList').addEventListener('input',e=>{const t=e.target,mi=t.closest('[data-mi]');if(!mi)return;const d=MP.list[+mi.dataset.mi];
-  if(t.dataset.m==='vol'){const p=mi.querySelector('[data-pct]');if(p)p.textContent=t.value+'%';clearTimeout(volT);volT=setTimeout(()=>{HA.lastLocal=Date.now();haFetch('/api/services/media_player/volume_set',{entity_id:d.s.entity_id,volume_level:+t.value/100}).catch(()=>{})},250)}
+  if(t.dataset.m==='vol'){t.style.setProperty('--v',t.value+'%');const p=mi.querySelector('[data-pct]');if(p)p.textContent=t.value;clearTimeout(volT);volT=setTimeout(()=>{HA.lastLocal=Date.now();haFetch('/api/services/media_player/volume_set',{entity_id:d.s.entity_id,volume_level:+t.value/100}).catch(()=>{})},250)}
   if(t.dataset.num){const b=t.parentElement.querySelector('b');if(b)b.textContent=t.value}});
 $('mediaList').addEventListener('change',e=>{const t=e.target;if(t.dataset.num){MP.busy=0;mpCall('set_value',t.dataset.num,{value:+t.value},'number')}});
 $('mediaList').addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range]'))MP.busy=1});
