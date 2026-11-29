@@ -1,10 +1,9 @@
-**Vesta 1.13.0 — Security tab**
+**Vesta 1.14.0 — faster, safer cameras**
 
-- **Security tab** (was Cameras): a status card (all clear / motion / doors open / alarm), plus cameras online, open doors and windows, and today's events.
-- **Camera controls:** hold an arrow to pan or tilt the Yi Dome (and other pan/tilt cameras), with a speed slider. Also full screen, Show on TV and Restart camera.
-- **Live tiles** for cameras whose still picture doesn't work, so the Yi Dome shows a real picture in the grid.
-- **Sensors:** door, window, motion, smoke, leak and similar sensors with their state and when they last changed.
-- **Alarm and locks:** arm or disarm alarm panels; lock or unlock locks (unlocking needs a second tap).
-- **Last 24 hours:** a timeline of what your sensors, locks and alarm did.
+- **Instant live view:** cameras now play over WebRTC through Home Assistant, about half a second behind real time instead of the old laggy picture. Falls back to the old view automatically if needed.
+- **Camera sound:** turn the camera's microphone audio on or off in live view.
+- **Lighter tiles:** the Security grid uses the camera's small 360p stream for its pictures, and the Yi Dome's two streams show as one camera.
+- **Faster syncing:** opening the app syncs in one round trip instead of three, and camera details are remembered between launches.
+- **Token locked down:** your Home Assistant token is now encrypted with Android's hardware key store instead of being saved as plain text.
 
-Includes 1.12.2: one-tap VHS in 4:3.
+Includes 1.13.0: the Security tab.

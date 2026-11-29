@@ -3,11 +3,15 @@ package com.amon3411.lumen;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
@@ -16,6 +20,13 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -103,10 +114,68 @@ public class MainActivity extends Activity {
             return false;
         }
 
+        /** Secrets (the Home Assistant token) are encrypted with a key kept in Android's hardware key store. */
+        @JavascriptInterface
+        public String getSecret(String name) {
+            try {
+                String v = prefs().getString(name, null);
+                if (v == null) return "";
+                byte[] all = Base64.decode(v, Base64.NO_WRAP);
+                Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+                c.init(Cipher.DECRYPT_MODE, secretKey(), new GCMParameterSpec(128, all, 0, 12));
+                return new String(c.doFinal(all, 12, all.length - 12), StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean setSecret(String name, String value) {
+            try {
+                SharedPreferences.Editor ed = prefs().edit();
+                if (value == null || value.isEmpty()) {
+                    ed.remove(name).apply();
+                    return true;
+                }
+                Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+                c.init(Cipher.ENCRYPT_MODE, secretKey());
+                byte[] iv = c.getIV();
+                byte[] ct = c.doFinal(value.getBytes(StandardCharsets.UTF_8));
+                if (iv.length != 12) return false;
+                byte[] all = new byte[iv.length + ct.length];
+                System.arraycopy(iv, 0, all, 0, iv.length);
+                System.arraycopy(ct, 0, all, iv.length, ct.length);
+                ed.putString(name, Base64.encodeToString(all, Base64.NO_WRAP)).apply();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public void buzz() {
             runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
         }
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences("vesta_secure", MODE_PRIVATE);
+    }
+
+    private SecretKey secretKey() throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (!ks.containsAlias("vesta_token_key")) {
+            KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            g.init(new KeyGenParameterSpec.Builder("vesta_token_key",
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build());
+            return g.generateKey();
+        }
+        return ((KeyStore.SecretKeyEntry) ks.getEntry("vesta_token_key", null)).getSecretKey();
     }
 
     @Override

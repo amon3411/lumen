@@ -270,7 +270,7 @@
   .cam img{width:100%;height:100%;object-fit:cover;display:block}
   .cam b{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
   .cam .dot{position:absolute;top:8px;left:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px}
-  #camSh img{width:100%;border-radius:12px;background:#000;display:block;min-height:120px}
+  #camSh img,#camSh video{width:100%;border-radius:12px;background:#000;display:block;min-height:120px}
   .secHero{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin-bottom:6px}
   .secHero .shield{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
   .secHero.warn .shield{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
@@ -294,7 +294,7 @@
   .evt time{color:var(--muted);font-size:12px;width:62px;flex:none} .evt i{font-style:normal;color:var(--muted);margin-left:auto;font-size:12px}
   .camWrap{position:relative;border-radius:12px;overflow:hidden;background:#000}
   .camWrap:fullscreen{display:flex;align-items:center;justify-content:center}
-  .camWrap:fullscreen img{object-fit:contain;height:100%;border-radius:0}
+  .camWrap:fullscreen img,.camWrap:fullscreen video{object-fit:contain;height:100%;border-radius:0}
   .camBar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap} .camBar button{flex:1;min-width:30%}
   .ptz{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:6px;justify-content:center;margin:14px auto 4px;touch-action:none;user-select:none;-webkit-user-select:none}
   .ptz button{border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:20px;cursor:pointer;touch-action:none}
@@ -627,7 +627,7 @@
 <div class="sheet" id="camSh">
   <div class="grab"></div>
   <h3><span id="camName">Camera</span><span class="meta" id="camLive">Live</span></h3>
-  <div class="camWrap" id="camWrap"><img id="camImg" alt=""></div>
+  <div class="camWrap" id="camWrap"><video id="camVid" playsinline muted autoplay hidden></video><img id="camImg" alt=""></div>
   <div id="camPtz" hidden>
     <div class="ptz" id="ptzPad">
       <span></span><button data-ptz="UP" aria-label="Tilt up">▲</button><span></span>
@@ -638,6 +638,7 @@
   </div>
   <div class="camBar">
     <button class="ghost" id="camFull">⛶ Full screen</button>
+    <button class="ghost" id="camSound" hidden>🔇 Sound off</button>
     <button class="ghost" id="camToTv">Show on TV</button>
     <button class="ghost" id="camReboot" hidden>Restart camera</button>
   </div>
@@ -670,7 +671,10 @@ const DEFAULT={lights:[
   D(8,'Porch','Outdoor',false,100,'white',3000,'#ffc857',10,'Gosund'),
 ],schedules:[{time:'06:45',room:'Kitchen',action:'on',en:true},{time:'22:30',room:'All',action:'Nightlight',en:true}],room:'All',scene:null,ha:{url:'',token:'',use:false}};
 let S;try{S=JSON.parse(localStorage.getItem('lumen'))||structuredClone(DEFAULT)}catch(e){S=structuredClone(DEFAULT)}
-S.ha=S.ha||{url:'',token:'',use:false};S.lights=S.lights||structuredClone(DEFAULT.lights);S.schedules=S.schedules||[];S.room=S.room||'All';
+S.ha=S.ha||{url:'',token:'',use:false};
+// In the Android app the Home Assistant token lives in Android's encrypted key store, not in page storage
+const SECURE=!!(window.VestaNative&&VestaNative.getSecret&&VestaNative.setSecret);
+if(SECURE){try{const t=VestaNative.getSecret('haToken');if(t)S.ha.token=t}catch(e){}}S.lights=S.lights||structuredClone(DEFAULT.lights);S.schedules=S.schedules||[];S.room=S.room||'All';
 S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,showStats:true,switches:false},S.display);
 S.hidden=S.hidden||{};
 S.look=Object.assign({preset:'material',theme:'dark',accent:'#f7c948',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
@@ -685,7 +689,11 @@ if(!S.fixtures){S.fixtures=[];
     S.fixtures.push({id:'fx_demo',name:'Ceiling Fan',room:'Bedroom',members:ids});
   }}
 S.lights.forEach(l=>{for(const k in CAPS)if(l[k]===undefined)l[k]=CAPS[k]});
-const saveNow=()=>{clearTimeout(saveNow.t);saveNow.t=0;try{localStorage.setItem('lumen',JSON.stringify(S))}catch(e){}};
+const saveNow=()=>{clearTimeout(saveNow.t);saveNow.t=0;try{let o=S;
+  if(SECURE){let ok=S.ha.token===saveNow.tok;if(!ok){try{ok=VestaNative.setSecret('haToken',S.ha.token||'')}catch(e){}if(ok)saveNow.tok=S.ha.token}
+    if(ok)o={...S,ha:{...S.ha,token:''}}}
+  localStorage.setItem('lumen',JSON.stringify(o))}catch(e){}};
+if(SECURE&&S.ha.token)setTimeout(saveNow,0);
 const save=()=>{if(!saveNow.t)saveNow.t=setTimeout(saveNow,500)};
 addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveNow.t)saveNow()});
 const $=id=>document.getElementById(id);
@@ -1330,9 +1338,12 @@ window.vestaShared=t=>{const d=firstTV();if(!d){toast('No TV found yet — conne
   S.view='media';render();openTV(d);$('castUrl').value=(t||'').match(/https?:\/\/\S+/)?.[0]||t||'';castLink(d,$('castUrl').value)};
 
 // ---------- Security: cameras, pan/tilt, sensors, alarm, locks, activity ----------
-var CAM={t:null,live:null,info:{},infoAt:0,infoBusy:false,hist:[],histAt:0,histBusy:false,bad:{},hold:null,arm:{}};
+var CAM={t:null,live:null,pc:null,rtcSub:null,info:(()=>{try{return JSON.parse(localStorage.getItem('vestaCamInfo'))||{}}catch(e){return {}}})(),infoAt:0,infoBusy:false,hist:[],histAt:0,histBusy:false,bad:{},hold:null,arm:{}};
 const base=()=>S.ha.url.replace(/\/$/,'');
-const camStates=()=>(HA.all||[]).filter(s=>s.entity_id.startsWith('camera.'));
+const allCams=()=>(HA.all||[]).filter(s=>s.entity_id.startsWith('camera.'));
+// A camera with several streams (e.g. the Yi Dome's 1080p and 360p ONVIF profiles) shows as one tile
+const camStates=()=>allCams().filter(c=>{const cs=(CAM.info[c.entity_id]||{}).cams||[];return cs.length<2||cs[0]===c.entity_id});
+const camLow=c=>{const cs=(CAM.info[c.entity_id]||{}).cams||[];const id=cs.length>1?cs[cs.length-1]:null;return (id&&allCams().find(x=>x.entity_id===id))||c};
 const camTok=c=>encodeURIComponent(c.attributes.access_token||'');
 const camSnap=c=>`${base()}/api/camera_proxy/${c.entity_id}?token=${camTok(c)}&t=${Date.now()}`;
 const camStream=c=>`${base()}/api/camera_proxy_stream/${c.entity_id}?token=${camTok(c)}`;
@@ -1354,10 +1365,10 @@ const hhmm=ts=>new Date(ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digi
 function senLabel(s){const c=SEC_CLS[s.attributes.device_class];if(s.state==='unavailable')return 'Offline';return s.state==='on'?c[1]:c[2]}
 
 // Which cameras can pan/tilt, which have a restart button and a motion sensor (one template call, refreshed every 5 min)
-const CAM_TPL=`{% set ns=namespace(d={}) %}{% set ov=integration_entities('onvif')|list %}{% for c in states.camera %}{% set did=device_id(c.entity_id) %}{% set de=(device_entities(did)|list) if did else [] %}{% set ns.d=dict(ns.d,**{c.entity_id:{'ptz':c.entity_id in ov,'area':area_name(c.entity_id) or '','maker':device_attr(c.entity_id,'manufacturer') or '','model':device_attr(c.entity_id,'model') or '','reboot':(de|select('match','button\\\\..*(reboot|restart)')|list|first) or '','motion':(de|select('match','binary_sensor\\\\.')|select('is_state_attr','device_class','motion')|list|first) or ''}}) %}{% endfor %}{{ ns.d|to_json }}`;
+const CAM_TPL=`{% set ns=namespace(d={}) %}{% set ov=integration_entities('onvif')|list %}{% for c in states.camera %}{% set did=device_id(c.entity_id) %}{% set de=(device_entities(did)|list) if did else [] %}{% set ns.d=dict(ns.d,**{c.entity_id:{'ptz':c.entity_id in ov,'area':area_name(c.entity_id) or '','maker':device_attr(c.entity_id,'manufacturer') or '','model':device_attr(c.entity_id,'model') or '','reboot':(de|select('match','button\\\\..*(reboot|restart)')|list|first) or '','motion':(de|select('match','binary_sensor\\\\.')|select('is_state_attr','device_class','motion')|list|first) or '','cams':de|select('match','camera\\\\.')|sort|list}}) %}{% endfor %}{{ ns.d|to_json }}`;
 async function loadCamInfo(force){
   if(CAM.infoBusy||(!force&&Date.now()-CAM.infoAt<300000))return;CAM.infoBusy=true;
-  try{CAM.info=JSON.parse(await haFetch('/api/template',{template:CAM_TPL},true));CAM.infoAt=Date.now();const b=$('camList');if(b){b.innerHTML='';b._sig=null}renderCams()}
+  try{CAM.info=JSON.parse(await haFetch('/api/template',{template:CAM_TPL},true));CAM.infoAt=Date.now();try{localStorage.setItem('vestaCamInfo',JSON.stringify(CAM.info))}catch(e){}const b=$('camList');if(b){b.innerHTML='';b._sig=null}renderCams()}
   catch(e){CAM.infoAt=Date.now()-240000}finally{CAM.infoBusy=false}
 }
 // Last 24 h of security events from Home Assistant's history
@@ -1441,15 +1452,15 @@ function renderCams(){
     if(keep){cs.forEach(c=>{const t=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"] .dot`);if(t){const m=motionOf(c);t.classList.toggle('motion',!!m);t.textContent=m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}})}
     else{
       box.innerHTML='<div class="camgrid">'+cs.map(c=>{const i=CAM.info[c.entity_id]||{},na=c.state==='unavailable',m=motionOf(c);
-        return `<div class="cam" data-cam="${esc(c.entity_id)}">${na?'':`<img alt="" src="${esc(CAM.bad[c.entity_id]?camStream(c):camSnap(c))}">`}<span class="dot${m?' motion':''}">${na?'Offline':m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}</span>${i.ptz?'<span class="ptzTag">PAN/TILT</span>':''}<b>${esc(c.attributes.friendly_name||c.entity_id)}</b></div>`}).join('')+'</div>';
+        return `<div class="cam" data-cam="${esc(c.entity_id)}">${na?'':`<img alt="" src="${esc(CAM.bad[c.entity_id]?camStream(camLow(c)):camSnap(camLow(c)))}">`}<span class="dot${m?' motion':''}">${na?'Offline':m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}</span>${i.ptz?'<span class="ptzTag">PAN/TILT</span>':''}<b>${esc(c.attributes.friendly_name||c.entity_id)}</b></div>`}).join('')+'</div>';
       // Cameras whose still picture fails (e.g. the Yi Dome) get a live tile instead
       box.querySelectorAll('[data-cam] img').forEach(img=>{const id=img.closest('[data-cam]').dataset.cam;
-        img.onerror=()=>{if(CAM.bad[id]||S.view!=='cameras')return;CAM.bad[id]=1;const c=camStates().find(x=>x.entity_id===id);if(c)img.src=camStream(c)}});
+        img.onerror=()=>{if(CAM.bad[id]||S.view!=='cameras')return;CAM.bad[id]=1;const c=camStates().find(x=>x.entity_id===id);if(c)img.src=camStream(camLow(c))}});
     }
     box._sig=sig;
   }
   if(!CAM.t)CAM.t=setInterval(()=>{if(S.view!=='cameras'){clearInterval(CAM.t);CAM.t=null;return}
-    if(document.hidden)return;camStates().forEach(c=>{if(CAM.bad[c.entity_id])return;const img=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"] img`);if(img)img.src=camSnap(c)})},5000);
+    if(document.hidden)return;camStates().forEach(c=>{if(CAM.bad[c.entity_id])return;const img=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"] img`);if(img)img.src=camSnap(camLow(c))})},5000);
 }
 $('vCameras').addEventListener('click',async e=>{
   const a=e.target.closest('[data-arm]');
@@ -1469,11 +1480,44 @@ $('camList').addEventListener('click',e=>{
   CAM.live=c.entity_id;$('camName').textContent=c.attributes.friendly_name||c.entity_id;$('camLive').textContent='Live';
   $('camPtz').hidden=!info.ptz;$('camReboot').hidden=!info.reboot;$('camReboot').textContent='Restart camera';
   $('camInfo').textContent=[[info.maker,info.model].filter(Boolean).join(' '),info.area,info.ptz?'Hold an arrow to pan or tilt':''].filter(Boolean).join(' · ');
-  const img=$('camImg');img.onerror=()=>{if(CAM.live!==c.entity_id)return;$('camLive').textContent='Snapshot';img.onerror=null;
-    const tick=()=>{if(CAM.live!==c.entity_id)return;img.src=camSnap(c);setTimeout(tick,2000)};tick()};
-  img.src=camStream(c);
+  const img=$('camImg'),vid=$('camVid');vid.hidden=true;img.hidden=false;$('camSound').hidden=true;
+  const mjpeg=()=>{if(CAM.live!==c.entity_id)return;vid.hidden=true;img.hidden=false;$('camLive').textContent='Live';
+    img.onerror=()=>{if(CAM.live!==c.entity_id)return;$('camLive').textContent='Snapshot';img.onerror=null;
+      const tick=()=>{if(CAM.live!==c.entity_id)return;img.src=camSnap(camLow(c));setTimeout(tick,2000)};tick()};
+    img.src=camStream(c)};
+  $('camLive').textContent='Connecting…';img.src=camSnap(camLow(c));
+  camRTC(c,vid).then(()=>{if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;$('camLive').textContent='● Live';
+    $('camSound').hidden=false;$('camSound').textContent=vid.muted?'🔇 Sound off':'🔊 Sound on'}).catch(()=>{camStop();mjpeg()});
   $('camSh').classList.add('open');$('backdrop').classList.add('open');
 });
+// Instant live view over WebRTC (Home Assistant's go2rtc), about half a second behind real time
+async function camRTC(c,video){
+  if(!window.RTCPeerConnection)throw new Error('no webrtc');
+  const w=await haWS(),cap=await w.call('camera/capabilities',{entity_id:c.entity_id});
+  if(!((cap&&cap.frontend_stream_types)||[]).includes('web_rtc'))throw new Error('no webrtc');
+  camStop();
+  const pc=new RTCPeerConnection({iceServers:[]}),ms=new MediaStream(),q=[];let sid=null;CAM.pc=pc;
+  pc.addTransceiver('video',{direction:'recvonly'});pc.addTransceiver('audio',{direction:'recvonly'});
+  pc.ontrack=e=>{ms.addTrack(e.track);video.srcObject=ms};
+  const sendCand=cd=>w.call('camera/webrtc/candidate',{entity_id:c.entity_id,session_id:sid,candidate:cd}).catch(()=>{});
+  pc.onicecandidate=e=>{if(!e.candidate)return;const cd={candidate:e.candidate.candidate,sdpMid:e.candidate.sdpMid,sdpMLineIndex:e.candidate.sdpMLineIndex};sid?sendCand(cd):q.push(cd)};
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  await new Promise((ok,no)=>{const to=setTimeout(()=>no(new Error('timeout')),9000);
+    video.onplaying=()=>{clearTimeout(to);ok()};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'){clearTimeout(to);no(new Error('failed'))}};
+    CAM.rtcSub=w.subscribe('camera/webrtc/offer',{entity_id:c.entity_id,offer:offer.sdp},async ev=>{
+      if(!ev||CAM.pc!==pc)return;
+      if(ev.type==='session'){sid=ev.session_id;q.splice(0).forEach(sendCand)}
+      else if(ev.type==='answer'){try{await pc.setRemoteDescription({type:'answer',sdp:ev.answer})}catch(e){clearTimeout(to);no(e)}}
+      else if(ev.type==='candidate'&&ev.candidate){try{await pc.addIceCandidate(ev.candidate)}catch(_){}}
+      else if(ev.type==='error'){clearTimeout(to);no(new Error(ev.message||'error'))}});
+    video.play().catch(()=>{});
+  });
+}
+function camStop(){const v=$('camVid');if(CAM.pc){try{CAM.pc.close()}catch(_){}CAM.pc=null}
+  if(CAM.rtcSub!=null&&WS){const id=CAM.rtcSub;delete WS.subs[id];WS.call('unsubscribe_events',{subscription:id}).catch(()=>{})}CAM.rtcSub=null;
+  if(v){v.srcObject=null;v.onplaying=null}}
+$('camSound').addEventListener('click',()=>{const v=$('camVid');v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});$('camSound').textContent=v.muted?'🔇 Sound off':'🔊 Sound on';buzz()});
 // Pan/tilt: keep nudging the camera while an arrow is held, stop on release
 function ptzSend(dir,stop){const id=CAM.live;if(!id)return;
   const d={entity_id:id,move_mode:stop?'Stop':'ContinuousMove'};
@@ -1494,7 +1538,7 @@ $('camReboot').addEventListener('click',async()=>{const info=CAM.info[CAM.live]|
   try{await haFetch('/api/services/button/press',{entity_id:info.reboot});toast('Restarting — back in about 3 minutes')}catch(e){toast("Couldn't restart the camera")}});
 $('camToTv').addEventListener('click',async()=>{const d=firstTV();if(!d||!CAM.live)return toast('No TV found');buzz();
   try{await haFetch('/api/services/camera/play_stream',{entity_id:CAM.live,media_player:d.castId,format:'hls'});toast('Showing on '+d.n)}catch(e){toast("Couldn't send the camera to the TV")}});
-new MutationObserver(()=>{if(!$('camSh').classList.contains('open')&&CAM.live){ptzEnd();CAM.live=null;$('camImg').removeAttribute('src');if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(!$('camSh').classList.contains('open')&&CAM.live){ptzEnd();camStop();CAM.live=null;$('camImg').removeAttribute('src');$('camVid').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
 
 // ---------- Network ----------
 var NET={hist:null,histAt:0,lat:null,haLat:null,latAt:0};
@@ -1777,7 +1821,7 @@ window.lumenResync=async()=>{
   try{if(WS){try{WS.close&&WS.close()}catch(e){}}WS=null}catch(e){}
   if(!HA.live)return connect(true);
   setStatus('','Syncing…');
-  try{await haFetch('/api/');await loadMeta();await pull();render();setStatus('live','Home Assistant');HA.wsLive=false;haLive()}
+  try{const [,st]=await Promise.all([loadMeta(),haFetch('/api/states')]);await pull(st);render();setStatus('live','Home Assistant');HA.wsLive=false;haLive()}
   catch(e){setStatus('err','Offline — retrying');clearTimeout(HA.retry);HA.retry=setTimeout(()=>{RS.at=0;window.lumenResync()},15000)}
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.lumenResync()});
@@ -2126,11 +2170,13 @@ function haWS(){
   return new Promise((res,rej)=>{
     const ws=new WebSocket(S.ha.url.replace(/^http/,'ws').replace(/\/$/,'')+'/api/websocket');
     let id=1;const pend={};
-    const api={ready:false,close:()=>ws.close(),call:(type,data={})=>new Promise((ok,no)=>{const i=id++;pend[i]={ok,no};ws.send(JSON.stringify({id:i,type,...data}))})};
+    const api={ready:false,subs:{},close:()=>ws.close(),call:(type,data={})=>new Promise((ok,no)=>{const i=id++;pend[i]={ok,no};ws.send(JSON.stringify({id:i,type,...data}))}),
+      subscribe:(type,data,cb)=>{const i=id++;api.subs[i]=cb;pend[i]={ok:()=>{},no:e=>{delete api.subs[i];cb({type:'error',message:e.message})}};ws.send(JSON.stringify({id:i,type,...data}));return i}};
     ws.onmessage=e=>{const m=JSON.parse(e.data);
       if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:S.ha.token}));
       else if(m.type==='auth_ok'){api.ready=true;WS=api;res(api)}
       else if(m.type==='auth_invalid')rej(new Error('Token was rejected.'));
+      else if(m.type==='event'&&api.subs[m.id]){try{api.subs[m.id](m.event)}catch(_){}}
       else if(m.type==='event'&&api.onEvent){try{api.onEvent(m.event)}catch(_){}}
       else if(m.type==='result'&&pend[m.id]){m.success?pend[m.id].ok(m.result):pend[m.id].no(new Error(m.error?.message||'Request failed'));delete pend[m.id]}};
     ws.onerror=()=>rej(new Error("Couldn't open a live connection to Home Assistant."));
