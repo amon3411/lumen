@@ -1,9 +1,5 @@
-**Vesta 1.15.0 — Data cap and a tidier TV section**
+**Vesta 1.15.1**
 
-**Internet tab**
-- **Data this month:** how much of your 700 GB cap you've used, a color bar (green → amber at 75% → red at 90%), days until it resets, and whether you're on pace to go over — with a daily budget if you are. Tap the card to change the cap.
+- When the Blu-ray player is asleep and off the network, Vesta now checks on it every 90 seconds instead of every 8, so Home Assistant's log stays clean and your phone does less work.
 
-**Entertainment**
-- **TV card:** cleaner — just what's on, power, and quick buttons for Remote, Apps, Inputs, 📼 VHS and Cast.
-- **TV remote:** split into Remote / Apps / Inputs / Cast tabs instead of one long page. Streaming shortcuts for apps you don't have are gone; your installed apps are in the Apps tab, with the one that's open highlighted.
-- **Blu-ray card:** play/pause on the card, plus quick Remote, Chapter, Disc menu and Eject buttons.
+Includes 1.15.0: monthly data cap and the tidier TV section.

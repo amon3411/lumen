@@ -1916,7 +1916,7 @@ async function bdApi(service,method,params='[]',version='1.0'){
 async function bdStatus(){
   if(!HA.live)return;
   if(BD.has==null){try{const sv=await haFetch('/api/services');BD.has=sv.some(d=>d.domain==='rest_command'&&d.services&&d.services.sony_bluray_ircc)}catch(e){BD.has=false}}
-  if(!BD.has||Date.now()-BD.at<8000)return;BD.at=Date.now();
+  if(!BD.has||Date.now()-BD.at<(BD.power==='unreachable'?90000:8000))return; // player asleep: check rarelyBD.at=Date.now();
   try{const p=await bdApi('system','getPowerStatus','[]','1.1');BD.power=p.result?.[0]?.status||null}catch(e){BD.power='unreachable'}
   if(BD.power==='active'){try{const c=await bdApi('avContent','getPlayingContentInfo','[{}]','1.2');const i=c.result?.[0]?.[0];BD.state=i?{src:i.source||'',st:i.stateInfo?.state||''}:null}catch(e){BD.state=null}}else BD.state=null;
   renderBD();
