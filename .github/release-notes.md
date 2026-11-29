@@ -1,9 +1,9 @@
-**Vesta 1.14.0 — faster, safer cameras**
+**Vesta 1.15.0 — Data cap and a tidier TV section**
 
-- **Instant live view:** cameras now play over WebRTC through Home Assistant, about half a second behind real time instead of the old laggy picture. Falls back to the old view automatically if needed.
-- **Camera sound:** turn the camera's microphone audio on or off in live view.
-- **Lighter tiles:** the Security grid uses the camera's small 360p stream for its pictures, and the Yi Dome's two streams show as one camera.
-- **Faster syncing:** opening the app syncs in one round trip instead of three, and camera details are remembered between launches.
-- **Token locked down:** your Home Assistant token is now encrypted with Android's hardware key store instead of being saved as plain text.
+**Internet tab**
+- **Data this month:** how much of your 700 GB cap you've used, a color bar (green → amber at 75% → red at 90%), days until it resets, and whether you're on pace to go over — with a daily budget if you are. Tap the card to change the cap.
 
-Includes 1.13.0: the Security tab.
+**Entertainment**
+- **TV card:** cleaner — just what's on, power, and quick buttons for Remote, Apps, Inputs, 📼 VHS and Cast.
+- **TV remote:** split into Remote / Apps / Inputs / Cast tabs instead of one long page. Streaming shortcuts for apps you don't have are gone; your installed apps are in the Apps tab, with the one that's open highlighted.
+- **Blu-ray card:** play/pause on the card, plus quick Remote, Chapter, Disc menu and Eject buttons.

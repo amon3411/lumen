@@ -350,6 +350,11 @@
   .spkset label b{width:22px;text-align:right;font-weight:500;color:var(--text)}
   .spkset .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
   .spkidle{font-size:13px;color:var(--muted)}
+  .seg{display:flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin:12px 0 4px}
+  .seg button{flex:1;border:none;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:8px 0;border-radius:9px;cursor:pointer}
+  .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .capbar{height:8px;border-radius:4px;background:rgba(128,128,128,.25);margin-top:8px;overflow:hidden}.capbar i{display:block;height:100%;border-radius:4px}
+  .capcard{cursor:pointer;margin-bottom:12px}
   .mempty{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
 </style>
 </head>
@@ -545,6 +550,8 @@
   <div class="grab"></div>
   <h3><span id="tvName">TV</span><button class="mbtn" data-rc="power" aria-label="Power"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button></h3>
   <div class="meta" id="tvMeta"></div>
+  <div class="seg" id="tvSeg"><button data-pane="remote" class="on">Remote</button><button data-pane="apps">Apps</button><button data-pane="inputs">Inputs</button><button data-pane="cast">Cast</button></div>
+  <div class="tvpane" data-pane="remote">
   <div class="pad">
     <span></span><button class="mbtn" data-key="DPAD_UP" aria-label="Up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button><span></span>
     <button class="mbtn" data-key="DPAD_LEFT" aria-label="Left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
@@ -560,26 +567,21 @@
     <button class="mbtn" data-rc="mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/></svg></button>
     <button class="mbtn" data-rc="volup" aria-label="Volume up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4zM16 12h6M19 9v6"/></svg></button>
   </div>
-  <h2>Picture</h2>
-  <div class="apps">
+  <div class="apps" style="margin-top:14px">
     <button class="ghost" data-rc="aspect">4:3 / Wide</button>
     <button class="ghost" data-key="SETTINGS">Picture settings</button>
   </div>
-  <div id="tvAdbBox"></div>
-  <h2>Streaming shortcuts</h2>
-  <div class="apps">
-    <button class="ghost" data-app="https://www.youtube.com">YouTube</button>
-    <button class="ghost" data-app="https://www.netflix.com/title">Netflix</button>
-    <button class="ghost" data-app="https://app.primevideo.com">Prime Video</button>
-    <button class="ghost" data-app="https://www.disneyplus.com">Disney+</button>
   </div>
-  <h2>Cast to this TV</h2>
-  <div class="apps">
+  <div class="tvpane" data-pane="apps" hidden><div id="tvAppsBox"></div></div>
+  <div class="tvpane" data-pane="inputs" hidden><div id="tvAdbBox"></div></div>
+  <div class="tvpane" data-pane="cast" hidden>
+  <div class="apps" style="margin-top:14px">
     <button class="ghost" data-cast="mirror" id="mirrorBtn">Mirror this phone</button>
     <button class="ghost" data-cast="stop">Stop casting</button>
   </div>
   <div class="castrow"><input id="castUrl" type="url" inputmode="url" placeholder="Paste a YouTube or video link" autocomplete="off"><button class="primary" data-cast="play">Play</button></div>
   <p class="hint" id="castHint">YouTube links open in the TV's YouTube app; video, music and photo links play straight on the TV. Tip: in any app, tap Share → Vesta to send a link here.</p>
+  </div>
 </div>
 
 <div class="sheet" id="rtrSh">
@@ -1112,9 +1114,10 @@ function renderMedia(){
     const playing=d.s.state==='playing';
     let h=`<div class="mcard ${na?'na':''}" data-mi="${i}"><div class="mtop"><div class="mart">${pic?`<img src="${esc(pic)}" alt="" onerror="this.remove()">`:(d.tv?IC.tv:IC.speaker)}</div>
       <div class="minfo"><b>${esc(d.n)}</b><span>${esc(sub)}</span></div>
-      ${d.tv?`<button class="mbtn" data-m="remote" aria-label="Remote">${IC.remote}</button>`:''}
       ${(f&384)||d.remote?`<button class="mbtn ${off?'':'on'}" data-m="power" aria-label="Power">${IC.power}</button>`:''}</div>`;
-    if(!off||!d.tv){
+    if(d.tv){
+      if(!na||d.remote)h+=`<div class="favs">${[['remote','Remote'],['apps','Apps'],['inputs','Inputs'],['vhs','📼 VHS'],['cast','Cast']].filter(([k])=>d.adb||!['apps','inputs','vhs'].includes(k)).map(([k,l])=>`<button class="fav" data-tvq="${k}">${l}</button>`).join('')}</div>`;
+    }else if(!off||!d.tv){
       const ctl=[];
       if(f&16)ctl.push(`<button class="mbtn" data-m="prev" aria-label="Previous">${IC.prev}</button>`);
       if(f&(16384|1))ctl.push(`<button class="mbtn big" data-m="playpause" aria-label="Play or pause">${playing?IC.pause:IC.play}</button>`);
@@ -1213,6 +1216,9 @@ $('mediaList').addEventListener('input',e=>{const t=e.target,mi=t.closest('[data
   if(t.dataset.m==='vol'){t.style.setProperty('--v',t.value+'%');const p=mi.querySelector('[data-pct]');if(p)p.textContent=t.value;clearTimeout(volT);volT=setTimeout(()=>{HA.lastLocal=Date.now();haFetch('/api/services/media_player/volume_set',{entity_id:d.s.entity_id,volume_level:+t.value/100}).catch(()=>{})},250)}
   if(t.dataset.num){const b=t.parentElement.querySelector('b');if(b)b.textContent=t.value}});
 $('mediaList').addEventListener('change',e=>{const t=e.target;if(t.dataset.num){MP.busy=0;mpCall('set_value',t.dataset.num,{value:+t.value},'number')}});
+$('mediaList').addEventListener('click',e=>{const q=e.target.closest('[data-tvq]');if(!q)return;const d=MP.list[+q.closest('[data-mi]').dataset.mi];if(!d)return;buzz();
+  if(q.dataset.tvq==='vhs'){if(!d.adb)return toast('TV control needs the ADB integration');openTV(d,'inputs');vhsGo(d);return}
+  openTV(d,q.dataset.tvq)});
 $('mediaList').addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range]'))MP.busy=1});
 $('mediaList').addEventListener('change',e=>{
   const t=e.target,mi=t.closest('[data-mi]');if(!mi)return;const d=MP.list[+mi.dataset.mi];
@@ -1221,8 +1227,8 @@ $('mediaList').addEventListener('change',e=>{
 });
 addEventListener('pointerup',()=>{if(MP.busy)setTimeout(()=>MP.busy=0,300)});
 function tvFresh(){if(MP.tv&&HA.all){const f=mediaDevices().find(x=>x.n===MP.tv.n);if(f)MP.tv=f}}
-function openTV(d){
-  MP.tv=d;$('tvName').textContent=d.n;
+function openTV(d,pane){
+  MP.tv=d;tvPane(pane||'remote');$('tvName').textContent=d.n;
   const ia=d.info.attributes;$('tvMeta').textContent=d.remote?(ia.media_title||ia.app_name||(d.remote.state==='unavailable'?'Unavailable — check the TV is on the network':'')):'This TV has no remote in Home Assistant, so only volume and power work.';
   {const now=tvNow(d);if(now)$('tvMeta').textContent=now+(ia.media_title?' · '+ia.media_title:'');}
   tvExtras(d);
@@ -1264,12 +1270,16 @@ async function tvAdb(d,cmd){if(!d.adb)return toast('TV control needs the ADB int
   setTimeout(async()=>{try{await pull();tvFresh();const m=$('tvMeta');if(m&&MP.tv)m.textContent=tvNow(MP.tv)||m.textContent}catch(e){}},1800)}
 function tvLaunch(d,pkg){if(!d.adb)return toast('TV control needs the ADB integration');HA.lastLocal=Date.now();buzz();
   haFetch('/api/services/media_player/select_source',{entity_id:d.adb.entity_id,source:pkg}).then(()=>toast('Opening '+(APP_NAMES[pkg]||pkg))).catch(()=>tvAdb(d,'monkey -p '+pkg+' -c android.intent.category.LEANBACK_LAUNCHER 1'))}
-function tvExtras(d){const box=$('tvAdbBox');if(!box)return;if(!d.adb){box.innerHTML='';return}
+function tvExtras(d){const box=$('tvAdbBox'),apps=$('tvAppsBox');if(!box||!apps)return;
+  if(!d.adb){box.innerHTML='<p class="hint" style="margin-top:14px">Inputs need Home Assistant\'s ADB connection to the TV.</p>';
+    apps.innerHTML=`<div class="apps" style="margin-top:14px">${[['https://www.youtube.com','YouTube'],['https://www.netflix.com/title','Netflix'],['https://app.primevideo.com','Prime Video'],['https://www.disneyplus.com','Disney+']].map(([u,n])=>`<button class="ghost" data-app="${u}">${n}</button>`).join('')}</div>`;return}
   box.innerHTML=`<button class="primary" data-vhs style="width:100%;margin-top:14px">📼 VHS in 4:3</button>
    <div id="vhsAdj" hidden style="margin-top:8px"><p class="hint" id="vhsMsg"></p><div class="apps"><button class="ghost" data-vhsnext>Next picture size</button><button class="ghost" data-vhssave>It's 4:3 now — save</button></div></div>
-   <h2>Inputs</h2><div class="apps" style="grid-template-columns:repeat(4,1fr)">${[1,2,3].map(n=>`<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_HDMI_${n}">HDMI ${n}</button>`).join('')}<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_COMPOSITE_1">VHS</button></div>
-   <div class="apps" style="margin-top:8px"><button class="ghost" data-adb="input keyevent KEYCODE_HOME">TV home screen</button><button class="ghost" data-adb="input keyevent KEYCODE_SLEEP">Screen off</button></div>
-   <h2>Apps on this TV</h2><div class="apps" style="grid-template-columns:repeat(3,1fr)">${TV_APPS.map(([p,n])=>`<button class="ghost" data-tvapp="${p}">${esc(n)}</button>`).join('')}</div>`;}
+   <div class="apps" style="grid-template-columns:repeat(4,1fr);margin-top:12px">${[1,2,3].map(n=>`<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_HDMI_${n}">HDMI ${n}</button>`).join('')}<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_COMPOSITE_1">VHS</button></div>
+   <div class="apps" style="margin-top:8px"><button class="ghost" data-adb="input keyevent KEYCODE_HOME">Home screen</button><button class="ghost" data-adb="input keyevent KEYCODE_SLEEP">Screen off</button></div>`;
+  apps.innerHTML=`<div class="apps" style="grid-template-columns:repeat(3,1fr);margin-top:14px">${TV_APPS.map(([p,n])=>`<button class="ghost ${d.adb.attributes.app_id===p?'on':''}" data-tvapp="${p}">${esc(n)}</button>`).join('')}</div>`;}
+function tvPane(name){document.querySelectorAll('#tvSeg button').forEach(b=>b.classList.toggle('on',b.dataset.pane===name));document.querySelectorAll('#tvSh .tvpane').forEach(p=>p.hidden=p.dataset.pane!==name)}
+$('tvSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(b)tvPane(b.dataset.pane)});
 // One-tap VHS: switch to AV, then press the TV's picture-size key the number of times that lands on 4:3.
 // The count is learned the first time with "Next picture size" and remembered.
 var VHS={extra:0,busy:false};
@@ -1335,7 +1345,7 @@ $('castUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.VestaNative)$('mirrorBtn').textContent='Mirroring help';
 // Links shared to Vesta from other apps (Android "Share → Vesta")
 window.vestaShared=t=>{const d=firstTV();if(!d){toast('No TV found yet — connect to Home Assistant first');return}
-  S.view='media';render();openTV(d);$('castUrl').value=(t||'').match(/https?:\/\/\S+/)?.[0]||t||'';castLink(d,$('castUrl').value)};
+  S.view='media';render();openTV(d,'cast');$('castUrl').value=(t||'').match(/https?:\/\/\S+/)?.[0]||t||'';castLink(d,$('castUrl').value)};
 
 // ---------- Security: cameras, pan/tilt, sensors, alarm, locks, activity ----------
 var CAM={t:null,live:null,pc:null,rtcSub:null,info:(()=>{try{return JSON.parse(localStorage.getItem('vestaCamInfo'))||{}}catch(e){return {}}})(),infoAt:0,infoBusy:false,hist:[],histAt:0,histBusy:false,bad:{},hold:null,arm:{}};
@@ -1575,8 +1585,37 @@ function openRouter(){
   if(window.VestaNative||location.protocol==='file:'){location.href=ROUTER_URL;return}
   window.open(ROUTER_URL,'_blank');
 }
+// ---------- Monthly data cap ----------
+// Usage comes from Home Assistant's "Internet data this month" utility meter (router traffic, resets monthly).
+function capCard(st){
+  const m=st.find(x=>x.entity_id==='sensor.internet_data_this_month');if(!m||['unknown','unavailable'].includes(m.state))return '';
+  const unit=m.attributes.unit_of_measurement||'B',mult={B:1,kB:1e3,KB:1e3,MB:1e6,GB:1e9,TB:1e12,KiB:1024,MiB:1048576,GiB:1073741824}[unit]||1;
+  const usedGB=(+m.state||0)*mult/1e9,cap=+S.dataCap||700,pct=Math.min(999,usedGB/cap*100);
+  const next=m.attributes.next_reset?new Date(m.attributes.next_reset):null,now=new Date();
+  const start=next?new Date(next.getFullYear(),next.getMonth()-1,next.getDate()):new Date(now.getFullYear(),now.getMonth(),1);
+  const total=next?(next-start)/864e5:30,elapsed=Math.max(.25,(now-start)/864e5),left=next?Math.max(0,Math.ceil((next-now)/864e5)):null;
+  if(!S.capSince){S.capSince='2026-11-27T12:00:00';save()}
+  const tracked=Math.max(.25,(now-Math.max(start,new Date(S.capSince)))/864e5);
+  const pace=usedGB+usedGB/tracked*(left??Math.max(0,total-elapsed)),perDayLeft=left?Math.max(0,cap-usedGB)/left:null;
+  const col=pct>=90?'#ef4444':pct>=75?'#f59e0b':'#4ade80';
+  const f=x=>x>=100?Math.round(x):x>=10?x.toFixed(1):x.toFixed(2);
+  const warn=usedGB>=cap?'Over your cap this month.':pace>cap?`On pace for about ${f(pace)} GB — over your cap. Aim for under ${f(perDayLeft)} GB a day.`:`On pace for about ${f(pace)} GB this month.`;
+  return `<div class="mcard capcard" data-capedit>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="meta" style="font-size:12px;text-transform:uppercase;letter-spacing:.05em">Data this month</span><span class="meta">${left!=null?`${left} day${left===1?'':'s'} left · resets ${next.toLocaleDateString([], {month:'short',day:'numeric'})}`:''}</span></div>
+    <div style="margin-top:6px"><b style="font-size:24px">${f(usedGB)} GB</b> <span class="meta">of ${cap} GB · ${Math.round(pct)}%</span></div>
+    <div class="capbar"><i style="width:${Math.min(100,pct).toFixed(1)}%;background:${col}"></i></div>
+    <div class="meta" style="margin-top:6px;${pace>cap||usedGB>=cap?'color:'+col:''}">${warn}</div>
+    <div class="capedit" ${MP.capOpen?'':'hidden'}><label style="margin:10px 0 0;display:flex;gap:8px;align-items:center">Monthly cap <input type="number" min="1" step="1" value="${cap}" data-capval style="width:90px"> GB <button class="ghost" data-capsave>Save</button></label></div>
+  </div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-capsave]')){const v=+document.querySelector('[data-capval]')?.value;if(v>0){S.dataCap=v;save();MP.capOpen=false;toast('Data cap set to '+v+' GB');renderNet()}return}
+  if(e.target.closest('.capedit'))return;
+  if(e.target.closest('[data-capedit]')){MP.capOpen=!MP.capOpen;renderNet()}
+});
 function renderNet(){
   const box=$('netList');if(!box||S.view!=='network')return;
+  if(document.activeElement&&document.activeElement.hasAttribute&&document.activeElement.hasAttribute('data-capval'))return;
   const rtOn=typeof RTS!=='undefined'&&!!(RTS.data&&!RTS.err);if(typeof RTS!=='undefined'){renderRouter();rtLoad()}
   if(!HA.live&&rtOn){box._h=null;box.innerHTML='<button class="primary" style="width:100%" data-router>Open router settings (LuCI)</button>';return}
   if(!HA.live){box._h=null;box.innerHTML='<p class="mempty">Connect to Home Assistant (tap the 🔗 button at the top) to see your network.</p><button class="primary" style="width:100%" data-router>Open router settings (LuCI)</button>';return}
@@ -1596,6 +1635,7 @@ function renderNet(){
   const lat=v=>v==null?'…':v<0?'—':v+' ms';
   const card=(t,v,sub='')=>`<div class="mcard"><span>${t}</span><b>${v}</b>${sub?`<span>${sub}</span>`:''}</div>`;
   let h=rtOn?'':`<div class="mcard who"><div><b style="font-size:16px">${esc(router)}</b><div class="meta">${online==null?'Checking…':online?'Internet online':'Internet offline'}${upnpLive&&ip&&!['0.0.0.0','unknown','unavailable'].includes(ip.state)?' · WAN IP '+esc(ip.state):' · 192.168.1.1'}${upt&&!isNaN(+upt.state)?' · up '+(+upt.state>=86400?Math.floor(upt.state/86400)+'d ':'')+Math.floor(upt.state%86400/3600)+'h':''}</div></div><span class="mbtn ${online?'on':''}" style="pointer-events:none">${online==null?'…':online?'✓':'!'}</span></div>`;
+  h+=capCard(st);
   h+=`<button class="primary" style="width:100%;margin-bottom:12px" data-router>Open router settings (LuCI)</button>
   <div class="netgrid">
     ${upnpLive?card('Download now',dl?fmtRate(dl.state,A(dl,'unit_of_measurement')):'—',pdl?Math.round(+pdl.state||0)+' packets/s':''):''}
@@ -1892,11 +1932,12 @@ function renderBD(){
   const box=$('bdCard');if(!box)return;
   if(!HA.live||!BD.has||S.view!=='media'){box.innerHTML='';return}
   const on=BD.power==='active';
+  const pl=BD.state?.st==='PLAYING';
   box.innerHTML=`<div class="mcard"><div class="mtop"><div class="mart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="26" height="26"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></div>
     <div class="minfo"><b>Blu-ray player</b><span>${esc(bdLabel())}</span></div>
-    <button class="mbtn" data-bdcard="remote" aria-label="Remote">${IC.remote}</button>
+    ${on?`<button class="spkplay" data-bdcard="${pl?'Pause':'Play'}" aria-label="${pl?'Pause':'Play'}">${pl?IC.pause:IC.play}</button>`:''}
     <button class="mbtn ${on?'on':''}" data-bdcard="power" aria-label="Power">${IC.power}</button></div>
-    ${on?`<div class="mrow"><button class="mbtn" data-bdcard="Prev">${IC.prev}</button><button class="mbtn big" data-bdcard="${BD.state?.st==='PLAYING'?'Pause':'Play'}">${BD.state?.st==='PLAYING'?IC.pause:IC.play}</button><button class="mbtn" data-bdcard="Next">${IC.next}</button></div>`:''}</div>`;
+    ${on?`<div class="favs"><button class="fav" data-bdcard="remote">Remote</button><button class="fav" data-bdcard="Prev">⏮ Chapter</button><button class="fav" data-bdcard="Next">Chapter ⏭</button><button class="fav" data-bdcard="TopMenu">Disc menu</button><button class="fav" data-bdcard="Eject">Eject</button></div>`:''}</div>`;
   $('bdMeta').textContent=bdLabel();
 }
 async function bdSend(name){
