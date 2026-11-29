@@ -1,4 +1,7 @@
-**Vesta 1.21.0 — usage log**
+**Vesta 1.22.0 — Recordings**
 
-- **Usage & reliability log.** Vesta records how it's working: how long connecting takes, how fast each light and speaker responds, which commands fail, whether camera live view and sound start, live-connection drops, cry alerts, and any app errors. Every few minutes it sends these to your own Home Assistant as `sensor.vesta_log_android` (or `_iphone`), which keeps 30 days of history for analysis. Nothing goes anywhere else. You can switch it off in Settings → "Send usage log to Home Assistant".
-- **Less background traffic.** While the live connection is working, Vesta no longer re-downloads every Home Assistant state every 30 seconds or after every media tap. It does a full refresh every 5 minutes as a safety net, and checks room and device info every 5 minutes instead of every minute.
+- **Recordings on the Security tab:** clips from Frigate, the home video recorder on your Home Assistant box, show up as a row of thumbnails labelled Person, Car, Dog or Cat with the camera and time.
+- **Play, download or keep:** tap a clip to watch it, download the video, or mark it to keep forever (other clips are deleted after 30 days).
+- Frigate's person and motion sensors appear in the Sensors list automatically, and its duplicate camera is hidden so each camera shows once.
+
+Includes 1.21.0.
