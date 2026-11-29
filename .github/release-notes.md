@@ -1,5 +1,4 @@
-**Vesta 1.12.1**
+**Vesta 1.12.2 — VHS in 4:3**
 
-- **VHS button** in the TV remote's Inputs: switches the TV straight to the AV input your VCR is plugged into (replaces the HDMI 4 button).
-
-Includes 1.12.0: what's on the TV, HDMI inputs and the app launcher.
+- **📼 VHS in 4:3** at the top of the TV remote: one tap switches the TV to the VCR's AV input and sets the picture to 4:3.
+- **Learns your TV:** the first time, if the picture isn't 4:3 yet, tap **Next picture size** until it is, then **save**. Vesta remembers how many presses it takes and does it for you from then on.

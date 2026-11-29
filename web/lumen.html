@@ -1210,9 +1210,33 @@ async function tvAdb(d,cmd){if(!d.adb)return toast('TV control needs the ADB int
 function tvLaunch(d,pkg){if(!d.adb)return toast('TV control needs the ADB integration');HA.lastLocal=Date.now();buzz();
   haFetch('/api/services/media_player/select_source',{entity_id:d.adb.entity_id,source:pkg}).then(()=>toast('Opening '+(APP_NAMES[pkg]||pkg))).catch(()=>tvAdb(d,'monkey -p '+pkg+' -c android.intent.category.LEANBACK_LAUNCHER 1'))}
 function tvExtras(d){const box=$('tvAdbBox');if(!box)return;if(!d.adb){box.innerHTML='';return}
-  box.innerHTML=`<h2>Inputs</h2><div class="apps" style="grid-template-columns:repeat(4,1fr)">${[1,2,3].map(n=>`<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_HDMI_${n}">HDMI ${n}</button>`).join('')}<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_COMPOSITE_1">VHS</button></div>
+  box.innerHTML=`<button class="primary" data-vhs style="width:100%;margin-top:14px">📼 VHS in 4:3</button>
+   <div id="vhsAdj" hidden style="margin-top:8px"><p class="hint" id="vhsMsg"></p><div class="apps"><button class="ghost" data-vhsnext>Next picture size</button><button class="ghost" data-vhssave>It's 4:3 now — save</button></div></div>
+   <h2>Inputs</h2><div class="apps" style="grid-template-columns:repeat(4,1fr)">${[1,2,3].map(n=>`<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_HDMI_${n}">HDMI ${n}</button>`).join('')}<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_COMPOSITE_1">VHS</button></div>
    <div class="apps" style="margin-top:8px"><button class="ghost" data-adb="input keyevent KEYCODE_HOME">TV home screen</button><button class="ghost" data-adb="input keyevent KEYCODE_SLEEP">Screen off</button></div>
    <h2>Apps on this TV</h2><div class="apps" style="grid-template-columns:repeat(3,1fr)">${TV_APPS.map(([p,n])=>`<button class="ghost" data-tvapp="${p}">${esc(n)}</button>`).join('')}</div>`;}
+// One-tap VHS: switch to AV, then press the TV's picture-size key the number of times that lands on 4:3.
+// The count is learned the first time with "Next picture size" and remembered.
+var VHS={extra:0,busy:false};
+const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+async function vhsZoomKey(d){if(d.remote)await haFetch('/api/services/remote/send_command',{entity_id:d.remote.entity_id,command:'TV_ZOOM_MODE'});else await haFetch('/api/services/androidtv/adb_command',{entity_id:d.adb.entity_id,command:'input keyevent KEYCODE_TV_ZOOM_MODE'})}
+async function vhsGo(d){
+  if(VHS.busy)return;VHS.busy=true;VHS.extra=0;buzz();HA.lastLocal=Date.now();
+  const n=S.vhsZoom==null?0:S.vhsZoom;
+  try{
+    await haFetch('/api/services/androidtv/adb_command',{entity_id:d.adb.entity_id,command:'input keyevent KEYCODE_TV_INPUT_COMPOSITE_1'});
+    toast('Switching to VHS…');await sleepMs(3500);
+    for(let i=0;i<n;i++){await vhsZoomKey(d);await sleepMs(900)}
+    $('vhsAdj').hidden=false;
+    $('vhsMsg').textContent=S.vhsZoom==null?"VHS is on. If the picture isn't 4:3 yet, tap \"Next picture size\" until it is, then save — Vesta will remember it.":"VHS is on in 4:3. Not quite right? Tap \"Next picture size\" until it's 4:3, then save.";
+  }catch(e){toast("The TV didn't respond")}
+  VHS.busy=false;
+}
+$('tvSh').addEventListener('click',async e=>{const d=MP.tv;if(!d)return;
+  if(e.target.closest('[data-vhs]')){tvFresh();if(!MP.tv.adb)return toast('TV control needs the ADB integration');vhsGo(MP.tv)}
+  else if(e.target.closest('[data-vhsnext]')){buzz();try{await vhsZoomKey(d);VHS.extra++;$('vhsMsg').textContent='Pressed picture size '+VHS.extra+'×. Keep going until it looks 4:3, then save.'}catch(_){toast("The TV didn't respond")}}
+  else if(e.target.closest('[data-vhssave]')){S.vhsZoom=(S.vhsZoom||0)+VHS.extra;VHS.extra=0;save();$('vhsAdj').hidden=true;toast(S.vhsZoom?'Saved — VHS in 4:3 will press picture size '+S.vhsZoom+'×':'Saved — the TV keeps 4:3 for VHS on its own')}
+});
 $('tvSh').addEventListener('click',e=>{const a=e.target.closest('[data-adb]'),p=e.target.closest('[data-tvapp]');if(!a&&!p)return;tvFresh();const d=MP.tv;if(!d)return;
   if(a)tvAdb(d,a.dataset.adb);else tvLaunch(d,p.dataset.tvapp)});
 
