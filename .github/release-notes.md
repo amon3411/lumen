@@ -1,5 +1,7 @@
-**Vesta 1.11.2 — New logo**
+**Vesta 1.12.0 — Smarter TV control**
 
-- A cleaner app icon: a simple amber "V" with a warm glowing light above it, on a dark background. Looks sharp as a round or rounded-square icon and stays readable at small sizes.
-
-Includes 1.11.1's compact Sonos player.
+Vesta now talks to your TCL TV through Home Assistant's ADB connection, as well as the regular remote:
+- **What's on:** the TV card and remote show which app is open (for example "On: SmartTube") or that the screen is off.
+- **Inputs:** HDMI 1–4 buttons, a TV home screen button and Screen off.
+- **Apps on this TV:** one-tap launch for SmartTube, Stremio, Nuvio, Prime Video, Pandora, YouTube Music, Google TV, Media Center, Play Store, Downloader, File Manager and Settings.
+- The original remote, casting and streaming shortcuts all stay the same.

@@ -531,7 +531,8 @@
     <button class="ghost" data-rc="aspect">4:3 / Wide</button>
     <button class="ghost" data-key="SETTINGS">Picture settings</button>
   </div>
-  <h2>Apps</h2>
+  <div id="tvAdbBox"></div>
+  <h2>Streaming shortcuts</h2>
   <div class="apps">
     <button class="ghost" data-app="https://www.youtube.com">YouTube</button>
     <button class="ghost" data-app="https://www.netflix.com/title">Netflix</button>
@@ -1025,9 +1026,10 @@ var IC={
 };
 function mediaDevices(){
   const st=HA.all||[],rem={};
-  st.filter(s=>s.entity_id.startsWith('remote.')).forEach(r=>rem[r.attributes.friendly_name||r.entity_id]=r);
+  st.filter(s=>s.entity_id.startsWith('remote.')&&!s.entity_id.endsWith('_adb')).forEach(r=>rem[r.attributes.friendly_name||r.entity_id]=r);
+  const adbs=st.filter(s=>s.entity_id.startsWith('media_player.')&&s.entity_id.endsWith('_adb'));
   const by={};
-  st.filter(s=>s.entity_id.startsWith('media_player.')).forEach(s=>{
+  st.filter(s=>s.entity_id.startsWith('media_player.')&&!s.entity_id.endsWith('_adb')).forEach(s=>{
     const n=s.attributes.friendly_name||s.entity_id;(by[n]=by[n]||[]).push(s)});
   return Object.entries(by).map(([n,list])=>{
     const r=rem[n];
@@ -1037,7 +1039,8 @@ function mediaDevices(){
     const info=list.find(x=>x.attributes.media_title)||s;
     const tv=!!r||s.attributes.device_class==='tv';
     const castId=(tv?(list.find(x=>x!==key&&x.state!=='unavailable')||list.find(x=>x!==key)):s)?.entity_id||s.entity_id;
-    return {n,s,info,remote:r,tv,castId,ids:list.map(x=>x.entity_id)};
+    const adb=adbs.find(x=>(x.attributes.friendly_name||'')===n)||(tv&&adbs.length===1?adbs[0]:null);
+    return {n,s,info,remote:r,tv,castId,adb,ids:list.map(x=>x.entity_id)};
   }).sort((a,b)=>(a.tv-b.tv)||a.n.localeCompare(b.n));
 }
 function mpPic(a){const p=a.entity_picture;if(!p)return '';return p.startsWith('http')?p:S.ha.url.replace(/\/$/,'')+p}
@@ -1049,7 +1052,7 @@ function renderMedia(){
   setHTML(box,ds.map((d,i)=>{
     if(!d.tv)return spkHTML(d,i);
     const a=d.s.attributes,ia=d.info.attributes,f=a.supported_features||0,na=d.s.state==='unavailable'&&!d.remote,off=['off','standby','unavailable'].includes(d.s.state);
-    const sub=ia.media_title?[ia.media_title,ia.media_artist||ia.media_series_title||ia.app_name].filter(Boolean).join(' · '):(d.s.state==='unavailable'?'Unavailable':(a.app_name||d.s.state.replace('_',' ')));
+    const sub=ia.media_title?[ia.media_title,ia.media_artist||ia.media_series_title||ia.app_name].filter(Boolean).join(' · '):(d.tv&&tvNow(d))||(d.s.state==='unavailable'?'Unavailable':(a.app_name||d.s.state.replace('_',' ')));
     const pic=mpPic(ia);
     const playing=d.s.state==='playing';
     let h=`<div class="mcard ${na?'na':''}" data-mi="${i}"><div class="mtop"><div class="mart">${pic?`<img src="${esc(pic)}" alt="" onerror="this.remove()">`:(d.tv?IC.tv:IC.speaker)}</div>
@@ -1166,6 +1169,8 @@ function tvFresh(){if(MP.tv&&HA.all){const f=mediaDevices().find(x=>x.n===MP.tv.
 function openTV(d){
   MP.tv=d;$('tvName').textContent=d.n;
   const ia=d.info.attributes;$('tvMeta').textContent=d.remote?(ia.media_title||ia.app_name||(d.remote.state==='unavailable'?'Unavailable — check the TV is on the network':'')):'This TV has no remote in Home Assistant, so only volume and power work.';
+  {const now=tvNow(d);if(now)$('tvMeta').textContent=now+(ia.media_title?' · '+ia.media_title:'');}
+  tvExtras(d);
   $('tvSh').classList.add('open');$('backdrop').classList.add('open');
   tvModel(d);
 }
@@ -1194,6 +1199,23 @@ $('tvSh').addEventListener('click',e=>{
     voldown:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_DOWN'},'remote'):mpCall('volume_down',id),
     mute:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_MUTE'},'remote'):mpCall('volume_mute',id,{is_volume_muted:!d.s.attributes.is_volume_muted})})[b.dataset.rc]?.();
 });
+// ---------- TV apps & inputs (via Home Assistant's ADB integration) ----------
+const TV_APPS=[['org.smarttube.stable','SmartTube'],['com.stremio.one','Stremio'],['com.nuvio.tv','Nuvio'],['com.amazon.amazonvideo.livingroom','Prime Video'],['com.pandora.android.atv','Pandora'],['com.google.android.youtube.tvmusic','YouTube Music'],['com.google.android.videos','Google TV'],['com.tcl.ui_mediaCenter','Media Center'],['com.android.vending','Play Store'],['com.esaba.downloader','Downloader'],['com.alphainventor.filemanager','File Manager'],['com.android.tv.settings','Settings']];
+const APP_NAMES=Object.fromEntries([...TV_APPS,['com.gathin.tvhome','Home screen'],['com.google.android.tvlauncher','Home screen'],['com.google.android.apps.tv.launcherx','Home screen'],['com.tcl.tv','TV input'],['com.netflix.ninja','Netflix'],['com.google.android.youtube.tv','YouTube'],['com.disney.disneyplus','Disney+']]);
+function tvNow(d){const a=d.adb;if(!a||['unavailable','unknown'].includes(a.state))return '';if(a.state==='off'||a.state==='standby')return 'Screen off';
+  const id=a.attributes.app_id||'',nm=a.attributes.app_name||APP_NAMES[id]||(id.split('.').pop()||'');return nm?('On: '+(APP_NAMES[id]||nm)):''}
+async function tvAdb(d,cmd){if(!d.adb)return toast('TV control needs the ADB integration');HA.lastLocal=Date.now();buzz();
+  try{await haFetch('/api/services/androidtv/adb_command',{entity_id:d.adb.entity_id,command:cmd})}catch(e){toast("The TV didn't respond")}
+  setTimeout(async()=>{try{await pull();tvFresh();const m=$('tvMeta');if(m&&MP.tv)m.textContent=tvNow(MP.tv)||m.textContent}catch(e){}},1800)}
+function tvLaunch(d,pkg){if(!d.adb)return toast('TV control needs the ADB integration');HA.lastLocal=Date.now();buzz();
+  haFetch('/api/services/media_player/select_source',{entity_id:d.adb.entity_id,source:pkg}).then(()=>toast('Opening '+(APP_NAMES[pkg]||pkg))).catch(()=>tvAdb(d,'monkey -p '+pkg+' -c android.intent.category.LEANBACK_LAUNCHER 1'))}
+function tvExtras(d){const box=$('tvAdbBox');if(!box)return;if(!d.adb){box.innerHTML='';return}
+  box.innerHTML=`<h2>Inputs</h2><div class="apps" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(n=>`<button class="ghost" data-adb="input keyevent KEYCODE_TV_INPUT_HDMI_${n}">HDMI ${n}</button>`).join('')}</div>
+   <div class="apps" style="margin-top:8px"><button class="ghost" data-adb="input keyevent KEYCODE_HOME">TV home screen</button><button class="ghost" data-adb="input keyevent KEYCODE_SLEEP">Screen off</button></div>
+   <h2>Apps on this TV</h2><div class="apps" style="grid-template-columns:repeat(3,1fr)">${TV_APPS.map(([p,n])=>`<button class="ghost" data-tvapp="${p}">${esc(n)}</button>`).join('')}</div>`;}
+$('tvSh').addEventListener('click',e=>{const a=e.target.closest('[data-adb]'),p=e.target.closest('[data-tvapp]');if(!a&&!p)return;tvFresh();const d=MP.tv;if(!d)return;
+  if(a)tvAdb(d,a.dataset.adb);else tvLaunch(d,p.dataset.tvapp)});
+
 // ---------- Casting to the TV ----------
 const firstTV=()=>mediaDevices().find(d=>d.tv);
 function castKind(u){
