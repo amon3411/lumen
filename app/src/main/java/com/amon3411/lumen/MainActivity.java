@@ -200,6 +200,29 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Full-screen camera view: hide the status/navigation bars and turn sideways (or back). */
+        @JavascriptInterface
+        public void immersive(boolean on, boolean landscape) {
+            runOnUiThread(() -> {
+                setRequestedOrientation(!on ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                        : landscape ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.view.WindowInsetsController c = getWindow().getInsetsController();
+                    if (c != null) {
+                        if (on) {
+                            c.hide(WindowInsets.Type.systemBars());
+                            c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                        } else c.show(WindowInsets.Type.systemBars());
+                    }
+                } else {
+                    getWindow().getDecorView().setSystemUiVisibility(on
+                            ? android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            : 0);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void buzz() {
             runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
