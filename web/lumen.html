@@ -750,7 +750,7 @@ const isLightId=id=>id.startsWith('light.')||(S.display.switches&&id.startsWith(
 // Show it once, using the local copy whenever it's reachable and the cloud copy when it isn't.
 function buildLights(st,prev){
   const all=st.filter(s=>isLightId(s.entity_id)).map(s=>{const l=fromHA(s,prev[s.entity_id]);l.local=!!(HA.meta[s.entity_id]||{}).local;return l});
-  const by={};all.forEach(l=>{const k=l.name.trim().toLowerCase();(by[k]=by[k]||[]).push(l)});
+  const by={};all.forEach(l=>{const k=l.name.trim().toLowerCase().replace(/\s+(socket|switch|plug)$/,'');(by[k]=by[k]||[]).push(l)});
   HA.twins={};
   const out=Object.values(by).map(g=>{if(g.length<2)return g[0];
     g.sort((a,b)=>(a.na-b.na)||(b.local-a.local));const pick=g[0];
