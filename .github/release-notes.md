@@ -1,9 +1,11 @@
-**Vesta 1.10.0 — Cast to your TV**
+**Vesta 1.11.0 — A new Sonos player**
 
-- **Play a link on the TV:** paste a YouTube, video, music or photo link in the TV remote and tap Play. YouTube links open right in the TV's YouTube app; video, music and photo links stream straight to the TV.
-- **Share → Vesta:** in YouTube, a browser or any app, tap Share and choose **Cast to TV with Vesta** — it plays on the TV instantly.
-- **Mirror this phone:** one tap opens Android's screen-cast picker to put your whole phone screen on the TV (great for Discord calls).
-- **Stop casting** button.
-- **Cameras on the TV:** open any camera and tap **Show this camera on the TV**.
+- **Now playing, front and center:** big album art (with a soft glow of its colors behind the card), song, artist and album, plus what's playing from (like "Top Songs").
+- **Progress bar** that moves in real time with elapsed and remaining time — tap anywhere on it to jump.
+- **Full controls:** shuffle, previous, a big play/pause, next and repeat (off → all → this track).
+- **Easier volume:** − and + buttons, a slider that changes the speaker live as you drag, and the exact percentage. Mute shows "Muted".
+- **Sonos favorites as one-tap buttons** instead of a dropdown, with the current one highlighted. When nothing's playing, the card invites you to pick one.
+- **Sound settings** (slider icon): bass, treble, Loudness and Crossfade.
+- A green dot shows when the speaker is playing.
 
-Includes 1.9.x: Blu-ray remote, 4:3 / Wide picture size and TV model in the remote.
+Includes 1.10: casting to the TV, Share → Vesta and phone mirroring.
