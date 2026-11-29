@@ -768,7 +768,8 @@ async function send(l){
 }
 function setStatus(cls,txt){$('pill').className='pill '+cls;$('pill').querySelector('span').textContent=txt}
 // If Home Assistant moved (new router, new IP), look for it at its other known addresses.
-const HA_CANDIDATES=['http://192.168.1.104','http://thehousebutler.local','http://homeassistant.local','http://homeassistant.local:8123'];
+// Last two are Tailscale: they reach Home Assistant from anywhere while the phone's Tailscale app is on.
+const HA_CANDIDATES=['http://192.168.1.104','http://thehousebutler.local','http://homeassistant.local','http://homeassistant.local:8123','http://100.85.250.71','http://thehousebutler'];
 async function findHA(){
   const tried=S.ha.url.replace(/\/$/,'').toLowerCase();
   const list=[...(location.protocol.startsWith('http')&&!/claude/.test(location.hostname)?[location.origin]:[]),...HA_CANDIDATES].filter(u=>u.toLowerCase()!==tried);
@@ -782,7 +783,7 @@ async function findHA(){
 async function connect(quiet){
   $('haMsg').className='msg';$('haMsg').textContent='Connecting…';
   try{
-    try{await haFetch('/api/')}catch(e){if(!(e&&e.name==='TypeError'&&S.ha.token&&await findHA()))throw e;toast('Found Home Assistant at its new address');await haFetch('/api/')}const [,st0]=await Promise.all([loadMeta(),haFetch('/api/states')]);HA.live=true;await pull(st0);
+    try{await haFetch('/api/')}catch(e){if(!(e&&e.name==='TypeError'&&S.ha.token&&await findHA()))throw e;toast(/100\.85\.250\.71|\/\/thehousebutler$/.test(S.ha.url)?'Connected from away via Tailscale':'Found Home Assistant at its new address');await haFetch('/api/')}const [,st0]=await Promise.all([loadMeta(),haFetch('/api/states')]);HA.live=true;await pull(st0);
     S.ha.use=true;S.room='All';S.scene=null;save();
     $('haMsg').className='msg ok';$('haMsg').textContent=`Connected — found ${HA.lights.length} device${HA.lights.length===1?'':'s'}${HA.lights.length?'':'. Add lights with the + button'}.`;
     setStatus('live','Home Assistant');
