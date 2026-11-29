@@ -2,6 +2,12 @@ package com.amon3411.lumen;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.pm.PackageManager;
+import android.view.WindowManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -32,6 +38,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private boolean pageReady = false;
     private String sharedText = null;
+    private boolean listening = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -152,6 +159,47 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Pops a high-priority phone notification (used by the cry/scream alert). */
+        @JavascriptInterface
+        public boolean notify(String title, String text) {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7));
+                }
+                if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("alerts") == null) {
+                    NotificationChannel ch = new NotificationChannel("alerts", "Camera alerts", NotificationManager.IMPORTANCE_HIGH);
+                    ch.setDescription("Crying or screaming heard on a camera");
+                    ch.enableVibration(true);
+                    ch.setVibrationPattern(new long[]{0, 400, 200, 400, 200, 400});
+                    nm.createNotificationChannel(ch);
+                }
+                Intent open = new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(MainActivity.this, "alerts") : new Notification.Builder(MainActivity.this);
+                b.setSmallIcon(getApplicationInfo().icon).setContentTitle(title).setContentText(text)
+                        .setAutoCancel(true).setContentIntent(pi).setCategory(Notification.CATEGORY_ALARM);
+                if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{0, 400, 200, 400});
+                nm.notify((int) (System.currentTimeMillis() % 100000), b.build());
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** Keeps the screen on (and keeps listening when the app is in the background) during a cry alert. */
+        @JavascriptInterface
+        public void keepAwake(boolean on) {
+            listening = on;
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+            if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7));
+            }
+        }
+
         @JavascriptInterface
         public void buzz() {
             runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
@@ -201,7 +249,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        web.onPause();
+        if (!listening) web.onPause();
     }
 
     @Override

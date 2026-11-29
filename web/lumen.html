@@ -265,7 +265,42 @@
   .pad .mbtn{width:64px;height:64px}
   .pad .ok{background:var(--accent);color:#1a1a1a;font-weight:700}
   .apps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  .camgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .camgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .camgrid .cam:first-child{grid-column:1/-1}
+  .camgrid .cam:only-child{grid-column:1/-1}
+  .cam .sub2{position:absolute;left:10px;bottom:6px;font-size:11px;color:rgba(255,255,255,.8);z-index:1}
+  .cam:has(.sub2) b{padding-bottom:22px}
+  .cam .clk{position:absolute;top:8px;right:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .cam .ptzTag{top:auto!important;bottom:8px;right:8px!important}
+  .cam .dot.live{background:rgba(0,0,0,.55)} .cam .dot.live::first-letter{color:#ff4d4d}
+  .cam .dot.motion{animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  .cam .off{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
+  .camOv{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+  .camOv span{font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+  #camBadge.live::before{content:'● ';color:#ff4d4d}
+  .camMeter{position:absolute;left:8px;right:8px;bottom:8px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);z-index:2;overflow:hidden}
+  .camMeter i{display:block;height:100%;width:0;background:#7bd389;transition:width .1s}
+  .camCtl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+  .camCtl button{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:10px 2px 8px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .camCtl button i{font-style:normal;font-size:18px;line-height:1}
+  .camCtl button span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .camCtl button.on{background:color-mix(in srgb,var(--accent) 22%,var(--card2));border-color:var(--accent)} .camCtl button.on span{color:var(--text)}
+  .camCtl button:disabled{opacity:.35;cursor:default}
+  #babyMon{position:fixed;inset:0;z-index:60;background:#000;color:#eee;display:flex;flex-direction:column;overflow:auto}
+  #babyMon video{width:100%;max-height:42vh;object-fit:contain;background:#000;transition:opacity .4s}
+  #babyMon.dim video{opacity:.06} #babyMon.dim .bmBody{opacity:.35}
+  .bmBody{padding:18px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;transition:opacity .4s}
+  .bmState{text-align:center}.bmState b{display:block;font-size:26px;font-weight:600}.bmState small{color:#999;font-size:14px}
+  #babyMon.alert{animation:bmFlash 1s infinite}@keyframes bmFlash{50%{background:#5a0f0f}}
+  #babyMon.alert .bmState b{color:#ff6b6b}
+  .bmLevel{position:relative;height:12px;border-radius:6px;background:#222;overflow:hidden}
+  .bmLevel i{position:absolute;left:0;top:0;bottom:0;width:0;background:#7bd389;transition:width .1s}
+  .bmLevel em{position:absolute;top:0;bottom:0;width:2px;background:#ff6b6b}
+  .bmSens{display:flex;align-items:center;gap:10px;font-size:12px;color:#999;margin:0}.bmSens input{flex:1;accent-color:var(--accent)}
+  .bmRow{display:flex;gap:8px}.bmRow button{flex:1;color:#eee;border-color:#333}
+  .bmNote{font-size:12px;color:#888;line-height:1.5;text-align:center;margin:0}
+  .bmStop{background:#2a2a2a;color:#fff;border:none;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;cursor:pointer}
   .cam{position:relative;border-radius:calc(var(--rad) * .75);overflow:hidden;background:var(--card2);aspect-ratio:16/9;cursor:pointer;border:1px solid var(--line)}
   .cam img{width:100%;height:100%;object-fit:cover;display:block}
   .cam b{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
@@ -403,9 +438,8 @@
 
 <section id="vCameras" hidden>
 <div id="secTop"></div>
-<div id="secAlarm"></div>
-<h2>Cameras</h2>
 <div id="camList"></div>
+<div id="secAlarm"></div>
 <div id="secSensors"></div>
 <div id="secActivity"></div>
 </section>
@@ -634,7 +668,9 @@
 <div class="sheet" id="camSh">
   <div class="grab"></div>
   <h3><span id="camName">Camera</span><span class="meta" id="camLive">Live</span></h3>
-  <div class="camWrap" id="camWrap"><video id="camVid" playsinline muted autoplay hidden></video><img id="camImg" alt=""></div>
+  <div class="camWrap" id="camWrap"><video id="camVid" playsinline muted autoplay hidden></video><img id="camImg" alt="">
+    <div class="camOv"><span id="camBadge">Connecting…</span><span id="camClock"></span></div>
+    <div class="camMeter" id="camMeter" hidden><i></i></div></div>
   <div id="camPtz" hidden>
     <div class="ptz" id="ptzPad">
       <span></span><button data-ptz="UP" aria-label="Tilt up">▲</button><span></span>
@@ -643,16 +679,30 @@
     </div>
     <label class="ptzSpeed">Slow<input type="range" id="ptzSpeed" min="0.1" max="1" step="0.1" value="0.5">Fast</label>
   </div>
-  <div class="camBar">
-    <button class="ghost" id="camFull">⛶ Full screen</button>
-    <button class="ghost" id="camSound" hidden>🔇 Sound off</button>
-    <button class="ghost" id="camToTv">Show on TV</button>
-    <button class="ghost" id="camReboot" hidden>Restart camera</button>
+  <div class="camCtl">
+    <button id="camSound" disabled><i>🔇</i><span>Sound</span></button>
+    <button id="camNoise" disabled><i>〰️</i><span>Noise filter</span></button>
+    <button id="camBaby" disabled><i>👶</i><span>Cry alert</span></button>
+    <button id="camFull"><i>⛶</i><span>Full screen</span></button>
+    <button id="camToTv"><i>📺</i><span>On TV</span></button>
   </div>
+  <p class="hint" id="camAudioHint" style="margin-top:8px"></p>
+  <button class="ghost" id="camReboot" hidden style="width:100%;margin-top:8px">Restart camera</button>
   <div id="camInfo" class="hint" style="text-align:left"></div>
   <p class="hint" id="camHint" style="margin-top:10px">If live view doesn't start, the picture refreshes every few seconds instead.</p>
 </div>
 
+<div id="babyMon" hidden>
+  <video id="bmVid" playsinline muted autoplay></video>
+  <div class="bmBody">
+    <div class="bmState" id="bmState"><b>Listening</b><small>Quiet</small></div>
+    <div class="bmLevel"><i id="bmBar"></i><em id="bmThr"></em></div>
+    <label class="bmSens">Less sensitive<input type="range" id="bmSens" min="6" max="24" step="1">More sensitive</label>
+    <div class="bmRow"><button id="bmSound" class="ghost">🔇 Listen in</button><button id="bmDim" class="ghost">🌙 Dim</button></div>
+    <p class="bmNote">Keep Vesta open — the screen stays on and your phone alerts you if crying or screaming is heard. Lock the phone and Vesta keeps listening for a while, but Android may pause it.</p>
+    <button id="bmStop" class="bmStop">Stop cry alert</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1419,6 +1469,14 @@ const allCams=()=>(HA.all||[]).filter(s=>s.entity_id.startsWith('camera.'));
 // A camera with several streams (e.g. the Yi Dome's 1080p and 360p ONVIF profiles) shows as one tile
 const camStates=()=>allCams().filter(c=>{const cs=(CAM.info[c.entity_id]||{}).cams||[];return cs.length<2||cs[0]===c.entity_id});
 const camLow=c=>{const cs=(CAM.info[c.entity_id]||{}).cams||[];const id=cs.length>1?cs[cs.length-1]:null;return (id&&allCams().find(x=>x.entity_id===id))||c};
+// "Front Door Live view" → "Front Door"; Ring/other cameras' doorbell, motion and battery live in sibling entities
+const camName=c=>(c.attributes.friendly_name||c.entity_id).replace(/\s*live\s*view$/i,'').replace(/\s*profile\s*\d+$/i,'').trim();
+function camExtra(c){const b=c.entity_id.slice(7).replace(/_live_view$/,''),g=id=>(HA.all||[]).find(x=>x.entity_id===id);
+  const when=e=>e&&!['unknown','unavailable'].includes(e.state)&&!isNaN(new Date(e.state))?e.state:null;
+  const ding=when(g('event.'+b+'_ding')),mot=when(g('event.'+b+'_motion')),bat=g('sensor.'+b+'_battery'),out=[];
+  if(ding)out.push('Rang '+ago(ding));else if(mot)out.push('Motion '+ago(mot));
+  if(bat&&!isNaN(+bat.state))out.push((+bat.state<20?'🪫 ':'🔋 ')+Math.round(bat.state)+'%');
+  return out.join(' · ')}
 const camTok=c=>encodeURIComponent(c.attributes.access_token||'');
 const camSnap=c=>`${base()}/api/camera_proxy/${c.entity_id}?token=${camTok(c)}&t=${Date.now()}`;
 const camStream=c=>`${base()}/api/camera_proxy_stream/${c.entity_id}?token=${camTok(c)}`;
@@ -1482,8 +1540,7 @@ function renderSecTop(){
   if(cs.length)sub.push(cs.length===on?`All ${cs.length} camera${cs.length>1?'s':''} online`:`${cs.length-on} of ${cs.length} cameras offline`);
   const today=CAM.hist.filter(e=>new Date(e.at).toDateString()===new Date().toDateString()).length;
   setHTML($('secTop'),`<div class="secHero${warn?' warn':''}"><div class="shield">${SHIELD}${warn?'<path d="M12 8v4M12 16h.01"/>':'<path d="m9 12 2 2 4-4"/>'}</svg></div>
-    <div><b>${esc(title)}</b><small>${esc(sub.join(' · ')||'Your cameras and sensors at a glance')}</small></div></div>
-    <div class="secStats"><div><b>${on}/${cs.length}</b><small>Cameras online</small></div><div><b>${open.length}</b><small>Open</small></div><div><b>${today}</b><small>Events today</small></div></div>`);
+    <div><b>${esc(title)}</b><small>${esc([...sub,today?today+' event'+(today>1?'s':'')+' today':''].filter(Boolean).join(' · ')||'Your cameras and sensors at a glance')}</small></div></div>`);
 }
 function renderSecAlarm(){
   const al=secAlarms(),lk=secLocks();
@@ -1526,8 +1583,8 @@ function renderCams(){
     const keep=box._sig&&box._sig.split(',').map(x=>x.replace(/m$/,'')).join()===cs.map(c=>c.entity_id+c.state).join();
     if(keep){cs.forEach(c=>{const t=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"] .dot`);if(t){const m=motionOf(c);t.classList.toggle('motion',!!m);t.textContent=m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}})}
     else{
-      box.innerHTML='<div class="camgrid">'+cs.map(c=>{const i=CAM.info[c.entity_id]||{},na=c.state==='unavailable',m=motionOf(c);
-        return `<div class="cam" data-cam="${esc(c.entity_id)}">${na?'':`<img alt="" src="${esc(CAM.bad[c.entity_id]?camStream(camLow(c)):camSnap(camLow(c)))}">`}<span class="dot${m?' motion':''}">${na?'Offline':m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}</span>${i.ptz?'<span class="ptzTag">PAN/TILT</span>':''}<b>${esc(c.attributes.friendly_name||c.entity_id)}</b></div>`}).join('')+'</div>';
+      box.innerHTML='<h2>Cameras</h2><div class="camgrid">'+cs.map(c=>{const i=CAM.info[c.entity_id]||{},na=c.state==='unavailable',m=motionOf(c),x=camExtra(c);
+        return `<div class="cam" data-cam="${esc(c.entity_id)}">${na?'<span class="off">📷 Offline</span>':`<img alt="" src="${esc(CAM.bad[c.entity_id]?camStream(camLow(c)):camSnap(camLow(c)))}">`}${na?'':`<span class="dot${m?' motion':''}">${m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}</span>`}${na?'':`<span class="clk">${hhmm(Date.now())}</span>`}${i.ptz?'<span class="ptzTag">PAN/TILT</span>':''}<b>${esc(camName(c))}</b>${x?`<span class="sub2">${esc(x)}</span>`:''}</div>`}).join('')+'</div>';
       // Cameras whose still picture fails (e.g. the Yi Dome) get a live tile instead
       box.querySelectorAll('[data-cam] img').forEach(img=>{const id=img.closest('[data-cam]').dataset.cam;
         img.onerror=()=>{if(CAM.bad[id]||S.view!=='cameras')return;CAM.bad[id]=1;const c=camStates().find(x=>x.entity_id===id);if(c)img.src=camStream(camLow(c))}});
@@ -1535,7 +1592,8 @@ function renderCams(){
     box._sig=sig;
   }
   if(!CAM.t)CAM.t=setInterval(()=>{if(S.view!=='cameras'){clearInterval(CAM.t);CAM.t=null;return}
-    if(document.hidden)return;camStates().forEach(c=>{if(CAM.bad[c.entity_id])return;const img=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"] img`);if(img)img.src=camSnap(camLow(c))})},5000);
+    if(document.hidden)return;camStates().forEach(c=>{const t=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"]`);if(!t)return;const k=t.querySelector('.clk');if(k)k.textContent=hhmm(Date.now());
+      if(CAM.bad[c.entity_id])return;const img=t.querySelector('img');if(img)img.src=camSnap(camLow(c))})},5000);
 }
 $('vCameras').addEventListener('click',async e=>{
   const a=e.target.closest('[data-arm]');
@@ -1552,17 +1610,16 @@ $('vCameras').addEventListener('click',async e=>{
 $('camList').addEventListener('click',e=>{
   const t=e.target.closest('[data-cam]');if(!t)return;const c=camStates().find(x=>x.entity_id===t.dataset.cam);if(!c)return;
   const info=CAM.info[c.entity_id]||{};
-  CAM.live=c.entity_id;$('camName').textContent=c.attributes.friendly_name||c.entity_id;$('camLive').textContent='Live';
+  CAM.live=c.entity_id;$('camName').textContent=camName(c);$('camLive').textContent=camExtra(c);camBadge('Connecting…');camAudioReset();
   $('camPtz').hidden=!info.ptz;$('camReboot').hidden=!info.reboot;$('camReboot').textContent='Restart camera';
   $('camInfo').textContent=[[info.maker,info.model].filter(Boolean).join(' '),info.area,info.ptz?'Hold an arrow to pan or tilt':''].filter(Boolean).join(' · ');
-  const img=$('camImg'),vid=$('camVid');vid.hidden=true;img.hidden=false;$('camSound').hidden=true;
-  const mjpeg=()=>{if(CAM.live!==c.entity_id)return;vid.hidden=true;img.hidden=false;$('camLive').textContent='Live';
-    img.onerror=()=>{if(CAM.live!==c.entity_id)return;$('camLive').textContent='Snapshot';img.onerror=null;
+  const img=$('camImg'),vid=$('camVid');vid.hidden=true;img.hidden=false;
+  const mjpeg=()=>{if(CAM.live!==c.entity_id)return;vid.hidden=true;img.hidden=false;camBadge('Live',true);camAudioHint('This camera’s live view here has no sound, so the noise filter and cry alert aren’t available.');
+    img.onerror=()=>{if(CAM.live!==c.entity_id)return;camBadge('Snapshot');img.onerror=null;
       const tick=()=>{if(CAM.live!==c.entity_id)return;img.src=camSnap(camLow(c));setTimeout(tick,2000)};tick()};
     img.src=camStream(c)};
-  $('camLive').textContent='Connecting…';img.src=camSnap(camLow(c));
-  camRTC(c,vid).then(()=>{if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;$('camLive').textContent='● Live';
-    $('camSound').hidden=false;$('camSound').textContent=vid.muted?'🔇 Sound off':'🔊 Sound on'}).catch(()=>{camStop();mjpeg()});
+  img.src=camSnap(camLow(c));
+  camRTC(c,vid).then(()=>{if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;camBadge('Live',true);camAudioStart(vid.srcObject)}).catch(()=>{camStop();mjpeg()});
   $('camSh').classList.add('open');$('backdrop').classList.add('open');
 });
 // Instant live view over WebRTC (Home Assistant's go2rtc), about half a second behind real time
@@ -1592,7 +1649,90 @@ async function camRTC(c,video){
 function camStop(){const v=$('camVid');if(CAM.pc){try{CAM.pc.close()}catch(_){}CAM.pc=null}
   if(CAM.rtcSub!=null&&WS){const id=CAM.rtcSub;delete WS.subs[id];WS.call('unsubscribe_events',{subscription:id}).catch(()=>{})}CAM.rtcSub=null;
   if(v){v.srcObject=null;v.onplaying=null}}
-$('camSound').addEventListener('click',()=>{const v=$('camVid');v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});$('camSound').textContent=v.muted?'🔇 Sound off':'🔊 Sound on';buzz()});
+// ---------- camera sound: noise filter + cry/scream alert ----------
+// Sound runs through Web Audio: band-pass (cuts hiss, hum and fan rumble) and a noise gate that learns the room's
+// background level and only opens for real sounds. The same analyser listens for crying or screaming.
+var CA={ctx:null,src:null,raw:null,flt:null,out:null,an:null,anF:null,gate:null,t:null,floor:-70,on:false,filter:true,ms:null};
+var BM={on:false,hits:[],last:0,floor:-70,sens:+(localStorage.getItem('vestaCrySens')||14),cam:null,listen:false,alertT:null};
+function camBadge(t,live){const b=$('camBadge');b.textContent=t;b.classList.toggle('live',!!live);$('camClock').textContent=hhmm(Date.now())}
+setInterval(()=>{if(CAM.live)$('camClock').textContent=hhmm(Date.now())},15000);
+function camAudioHint(t){$('camAudioHint').textContent=t||''}
+function camAudioReset(){camAudioStop();['camSound','camNoise','camBaby'].forEach(i=>{$(i).disabled=true;$(i).classList.remove('on')});$('camSound').querySelector('i').textContent='🔇';camAudioHint('')}
+function camAudioStart(ms){
+  if(!ms||!ms.getAudioTracks().length){camAudioHint('This camera isn’t sending sound, so the noise filter and cry alert aren’t available.');return}
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw 0;
+    const ctx=CA.ctx||(CA.ctx=new AC());ctx.resume&&ctx.resume();
+    CA.ms=ms;CA.src=ctx.createMediaStreamSource(new MediaStream(ms.getAudioTracks()));
+    const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=150;hp.Q.value=.7;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.7;
+    const hum=ctx.createBiquadFilter();hum.type='notch';hum.frequency.value=120;hum.Q.value=8;
+    CA.gate=ctx.createGain();CA.raw=ctx.createGain();CA.flt=ctx.createGain();CA.out=ctx.createGain();
+    CA.an=ctx.createAnalyser();CA.an.fftSize=2048;CA.an.smoothingTimeConstant=.3;
+    CA.anF=ctx.createAnalyser();CA.anF.fftSize=512;
+    CA.src.connect(CA.an);
+    CA.src.connect(CA.raw);CA.src.connect(hp);hp.connect(hum);hum.connect(lp);lp.connect(CA.anF);lp.connect(CA.gate);CA.gate.connect(CA.flt);
+    CA.raw.connect(CA.out);CA.flt.connect(CA.out);CA.out.connect(ctx.destination);
+    CA.out.gain.value=0;CA.on=false;CA.filter=localStorage.getItem('vestaNoise')!=='0';camAudioMix();
+    ['camSound','camNoise','camBaby'].forEach(i=>$(i).disabled=false);
+    clearInterval(CA.t);CA.t=setInterval(camAudioTick,100);$('camMeter').hidden=false;
+    camAudioHint('');
+  }catch(e){camAudioHint('Sound tools aren’t supported on this device.')}
+}
+function camAudioMix(){if(!CA.ctx)return;const t=CA.ctx.currentTime;
+  CA.raw.gain.setTargetAtTime(CA.filter?0:1,t,.05);CA.flt.gain.setTargetAtTime(CA.filter?1.6:0,t,.05);
+  CA.out.gain.setTargetAtTime(CA.on?1:0,t,.05);
+  $('camSound').classList.toggle('on',CA.on);$('camSound').querySelector('i').textContent=CA.on?'🔊':'🔇';$('camNoise').classList.toggle('on',CA.filter);
+  $('bmSound').textContent=CA.on?'🔊 Listening in':'🔇 Listen in'}
+const dbOf=(an,buf)=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return 10*Math.log10(s/buf.length+1e-10)};
+function camAudioTick(){if(!CA.an)return;
+  // noise gate on the filtered sound: follow the quiet background level, open 9 dB above it
+  const fb=CA._fb||(CA._fb=new Float32Array(CA.anF.fftSize)),f=dbOf(CA.anF,fb);
+  CA.floor=f<CA.floor?f:Math.min(CA.floor+.04,f);const open=f>CA.floor+9;
+  CA.gate.gain.setTargetAtTime(open?1:.06,CA.ctx.currentTime,open?.01:.25);
+  const lvl=Math.max(0,Math.min(1,(f+70)/60));const m=$('camMeter').firstElementChild;m.style.width=(lvl*100)+'%';m.style.background=open?'#7bd389':'#666';
+  if(BM.on)cryTick();
+}
+// Crying / screaming: loud, sustained, high-pitched sound (strongest pitch 250–1500 Hz) well above the room's normal level
+function cryTick(){
+  const an=CA.an,n=an.frequencyBinCount,sp=CA._sp||(CA._sp=new Float32Array(n)),hz=CA.ctx.sampleRate/an.fftSize;an.getFloatFrequencyData(sp);
+  let band=0,cnt=0,pk=-1e9,pf=0;
+  for(let i=Math.floor(250/hz);i<Math.ceil(4000/hz);i++){const v=Math.pow(10,sp[i]/10);band+=v;cnt++;if(sp[i]>pk&&i*hz<1500){pk=sp[i];pf=i*hz}}
+  const db=10*Math.log10(band/cnt+1e-12);
+  BM.floor=db<BM.floor?db:Math.min(BM.floor+.03,db);
+  const over=db-BM.floor,hit=over>BM.sens&&pf>=250;
+  BM.hits.push(hit?1:0);if(BM.hits.length>30)BM.hits.shift();
+  const recent=BM.hits.slice(-20).reduce((a,b)=>a+b,0);
+  $('bmBar').style.width=Math.max(0,Math.min(100,over/30*100))+'%';$('bmThr').style.left=Math.min(100,BM.sens/30*100)+'%';
+  $('bmBar').style.background=hit?'#ff6b6b':'#7bd389';
+  if(!$('babyMon').classList.contains('alert'))$('bmState').querySelector('small').textContent=over>BM.sens*.6?'Some sound':'Quiet';
+  if(recent>=12&&Date.now()-BM.last>45000)cryAlert();
+}
+function cryAlert(){BM.last=Date.now();BM.hits=[];const name=BM.cam||'the camera';
+  const m=$('babyMon');m.classList.add('alert');m.classList.remove('dim');$('bmState').innerHTML='<b>Crying detected</b><small>'+esc(name)+' · '+hhmm(Date.now())+' · tap to dismiss</small>';
+  try{VestaNative.notify('👶 Crying detected','Heard on '+name+' at '+hhmm(Date.now()))}catch(_){}
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(_){}buzz();
+  try{const ctx=CA.ctx,t=ctx.currentTime;[0,.35,.7].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+.28);o.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.3)})}catch(_){}
+  clearTimeout(BM.alertT);BM.alertT=setTimeout(cryClear,60000)}
+function cryClear(){clearTimeout(BM.alertT);$('babyMon').classList.remove('alert');$('bmState').innerHTML='<b>Listening</b><small>Quiet</small>'}
+function babyStart(){if(!CA.an)return;BM.on=true;BM.hits=[];BM.floor=-70;BM.cam=$('camName').textContent;$('bmSens').value=BM.sens;
+  $('bmVid').srcObject=$('camVid').srcObject;$('bmVid').play().catch(()=>{});cryClear();$('babyMon').hidden=false;$('camBaby').classList.add('on');
+  try{VestaNative.keepAwake(true)}catch(_){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>BM.lock=l).catch(()=>{})}catch(__){}}
+  toast('Cry alert on — give it a few seconds to learn the room')}
+function babyStop(){BM.on=false;cryClear();$('babyMon').hidden=true;$('babyMon').classList.remove('dim');$('bmVid').srcObject=null;$('camBaby').classList.remove('on');
+  try{VestaNative.keepAwake(false)}catch(_){}try{BM.lock&&BM.lock.release();BM.lock=null}catch(_){}}
+function camAudioStop(){if(BM.on)babyStop();clearInterval(CA.t);CA.t=null;$('camMeter').hidden=true;
+  try{CA.src&&CA.src.disconnect();CA.out&&CA.out.disconnect()}catch(_){}CA.src=CA.an=CA.anF=CA.out=null;CA.on=false;CA._sp=CA._fb=null}
+$('camSound').addEventListener('click',()=>{if(!CA.ctx)return;buzz();CA.ctx.resume&&CA.ctx.resume();CA.on=!CA.on;camAudioMix()});
+$('camNoise').addEventListener('click',()=>{if(!CA.ctx)return;buzz();CA.filter=!CA.filter;localStorage.setItem('vestaNoise',CA.filter?'1':'0');camAudioMix();toast(CA.filter?'Noise filter on — hiss and hum cut':'Noise filter off')});
+$('camBaby').addEventListener('click',()=>{buzz();CA.ctx&&CA.ctx.resume&&CA.ctx.resume();BM.on?babyStop():babyStart()});
+$('bmStop').addEventListener('click',()=>{buzz();babyStop()});
+$('bmSound').addEventListener('click',()=>{buzz();CA.on=!CA.on;camAudioMix()});
+$('bmDim').addEventListener('click',()=>{buzz();$('babyMon').classList.toggle('dim')});
+$('babyMon').addEventListener('click',e=>{if(e.target.closest('button,input'))return;if($('babyMon').classList.contains('alert'))cryClear();else if($('babyMon').classList.contains('dim'))$('babyMon').classList.remove('dim')});
+$('bmSens').addEventListener('input',e=>{BM.sens=+e.target.value;localStorage.setItem('vestaCrySens',BM.sens)});
+// Back button closes the cry-alert screen first
+
 // Pan/tilt: keep nudging the camera while an arrow is held, stop on release
 function ptzSend(dir,stop){const id=CAM.live;if(!id)return;
   const d={entity_id:id,move_mode:stop?'Stop':'ContinuousMove'};
@@ -1613,7 +1753,7 @@ $('camReboot').addEventListener('click',async()=>{const info=CAM.info[CAM.live]|
   try{await haFetch('/api/services/button/press',{entity_id:info.reboot});toast('Restarting — back in about 3 minutes')}catch(e){toast("Couldn't restart the camera")}});
 $('camToTv').addEventListener('click',async()=>{const d=firstTV();if(!d||!CAM.live)return toast('No TV found');buzz();
   try{await haFetch('/api/services/camera/play_stream',{entity_id:CAM.live,media_player:d.castId,format:'hls'});toast('Showing on '+d.n)}catch(e){toast("Couldn't send the camera to the TV")}});
-new MutationObserver(()=>{if(!$('camSh').classList.contains('open')&&CAM.live){ptzEnd();camStop();CAM.live=null;$('camImg').removeAttribute('src');$('camVid').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(!$('camSh').classList.contains('open')&&CAM.live){ptzEnd();camAudioStop();camStop();CAM.live=null;$('camImg').removeAttribute('src');$('camVid').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
 
 // ---------- Network ----------
 var NET={hist:null,histAt:0,lat:null,haLat:null,latAt:0};
@@ -2023,7 +2163,7 @@ $('bdCard').addEventListener('click',e=>{const b=e.target.closest('[data-bdcard]
 $('bdSh').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(b)bdSend(b.dataset.bd)});
 setInterval(()=>{if(S.view==='media'||$('bdSh').classList.contains('open'))bdStatus()},5000);
 
-window.lumenBack=()=>{if(document.querySelector('.sheet.open')){closeAll();return true}return false};;$('connClose').onclick=closeAll;
+window.lumenBack=()=>{if(window.BM&&BM.on){babyStop();return true}if(document.querySelector('.sheet.open')){closeAll();return true}return false};;$('connClose').onclick=closeAll;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('gearBtn').onclick=()=>{$('haUrl').value=S.ha.url||(location.protocol.startsWith('http')&&!/claude/.test(location.hostname)?location.origin:(location.protocol==='file:'?'http://192.168.1.104':''));$('haToken').value=S.ha.token||'';$('conn').classList.add('open');$('backdrop').classList.add('open')};
 $('haForm').onsubmit=e=>{e.preventDefault();S.ha.url=$('haUrl').value.trim();S.ha.token=$('haToken').value.trim();
