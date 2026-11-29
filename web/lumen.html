@@ -373,6 +373,7 @@
 </header>
 
 <div class="stats" id="statsBox">
+  <div class="stat" id="sWx" hidden><b id="sWxT"></b><span id="sWxC"></span></div>
   <div class="stat"><b id="sOn">0</b><span>lights on</span></div>
   <div class="stat" data-energy style="cursor:pointer"><b id="sDay">—</b><span>avg / day</span></div>
   <div class="stat" data-energy style="cursor:pointer"><b id="sW">0 W</b><span>using now</span></div>
@@ -709,7 +710,7 @@ let cur=null,partyTimer=null;
 
 // ---------- Home Assistant ----------
 const HA={cfgEnts:new Set(),live:false,lights:[],meta:{},lastLocal:0,timers:{},poll:null,dragging:false};
-const LIGHTS=()=>(HA.live||S.ha.use?HA.lights:S.lights).filter(l=>!(String(l.id) in S.hidden));
+const LIGHTS=()=>(HA.live||S.ha.use?HA.lights:S.lights).filter(l=>!(String(l.id) in S.hidden)&&!(l.alias||[]).some(a=>a in S.hidden));
 async function haFetch(path,body,text){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);let r;
   try{r=await fetch(S.ha.url.replace(/\/$/,'')+path,{method:body?'POST':'GET',signal:ctl.signal,
@@ -719,7 +720,7 @@ async function haFetch(path,body,text){
   if(!r.ok)throw new Error(r.status===401?'Token was rejected (401).':'Home Assistant returned '+r.status+'.');
   return text?r.text():r.json();
 }
-const META_TPL=`{% set ns=namespace(d={}) %}{% for s in states.light|list + states.switch|list %}{% set ns.d=dict(ns.d,**{s.entity_id:{'area':area_name(s.entity_id) or 'Other','maker':device_attr(s.entity_id,'manufacturer') or ''}}) %}{% endfor %}{{ ns.d|to_json }}`;
+const META_TPL=`{% set lt=integration_entities('localtuya')|list %}{% set ns=namespace(d={}) %}{% for s in states.light|list + states.switch|list %}{% set ns.d=dict(ns.d,**{s.entity_id:{'area':area_name(s.entity_id) or 'Other','maker':device_attr(s.entity_id,'manufacturer') or '','local':s.entity_id in lt}}) %}{% endfor %}{{ ns.d|to_json }}`;
 async function loadMeta(){try{HA.meta=JSON.parse(await haFetch('/api/template',{template:META_TPL},true))}catch(e){}
   // skip settings-type switches (child lock, indicator light…) and ones hidden in Home Assistant
   try{if(S.display.switches){const r=await (await haWS()).call('config/entity_registry/list');HA.cfgEnts=new Set(r.filter(e=>e.entity_category||e.hidden_by||e.disabled_by).map(e=>e.entity_id))}}catch(e){}
@@ -739,11 +740,28 @@ function fromHA(s,prev){
     t:a.color_temp_kelvin||p.t||3000,color:a.hs_color?hsvToHex(a.hs_color[0],a.hs_color[1]/100):(p.color||'#ffc857'),
     w:8,canDim,canColor,canTemp,minK:a.min_color_temp_kelvin||2200,maxK:a.max_color_temp_kelvin||6500};
 }
+// Adaptive Lighting's main on/off switch (not its sleep / adapt-colour sub-switches)
+const alSwitch=()=>(HA.all||[]).find(x=>/^switch\.adaptive_lighting_/.test(x.entity_id)&&!/_(sleep_mode|adapt_color|adapt_brightness)$/.test(x.entity_id));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b)return;const sw=alSwitch();if(!sw||!HA.live)return;buzz();
+  const on=sw.state!=='on';sw.state=on?'on':'off';b.classList.toggle('active',on);toast(on?'Auto warmth on — lights follow the sun':'Auto warmth off');
+  haFetch('/api/services/switch/'+(on?'turn_on':'turn_off'),{entity_id:sw.entity_id}).catch(()=>toast("Couldn't reach Home Assistant"))},true);
+const isLightId=id=>id.startsWith('light.')||(S.display.switches&&id.startsWith('switch.')&&!HA.cfgEnts.has(id)&&!id.startsWith('switch.adaptive_lighting'));
+// The same bulb can exist twice: once through LocalTuya (fast, on your Wi-Fi) and once through the Tuya cloud.
+// Show it once, using the local copy whenever it's reachable and the cloud copy when it isn't.
+function buildLights(st,prev){
+  const all=st.filter(s=>isLightId(s.entity_id)).map(s=>{const l=fromHA(s,prev[s.entity_id]);l.local=!!(HA.meta[s.entity_id]||{}).local;return l});
+  const by={};all.forEach(l=>{const k=l.name.trim().toLowerCase();(by[k]=by[k]||[]).push(l)});
+  HA.twins={};
+  const out=Object.values(by).map(g=>{if(g.length<2)return g[0];
+    g.sort((a,b)=>(a.na-b.na)||(b.local-a.local));const pick=g[0];
+    const roomed=g.find(x=>x.room!=='Other');if(pick.room==='Other'&&roomed)pick.room=roomed.room;
+    pick.alias=g.slice(1).map(x=>x.id);g.slice(1).forEach(x=>HA.twins[x.id]=pick.id);return pick});
+  return out.sort((a,b)=>a.room.localeCompare(b.room)||(a.na-b.na)||a.name.localeCompare(b.name));
+}
 async function pull(pre){
   const st=pre||await haFetch('/api/states');HA.all=st;HA.lastFull=Date.now();
   const prev=Object.fromEntries(HA.lights.map(l=>[l.id,l]));
-  HA.lights=st.filter(s=>s.entity_id.startsWith('light.')||(S.display.switches&&s.entity_id.startsWith('switch.')&&!HA.cfgEnts.has(s.entity_id))).map(s=>fromHA(s,prev[s.entity_id]))
-    .sort((a,b)=>a.room.localeCompare(b.room)||(a.na-b.na)||a.name.localeCompare(b.name));
+  HA.lights=buildLights(st,prev);
   if(cur&&!cur.isFx)cur=HA.lights.find(l=>l.id===cur.id)||null;
   cacheLights();
 }
@@ -833,6 +851,7 @@ const PRESETS=[
   {k:'classic',n:'Classic',d:'The original Vesta glowing cards',pv:['#0f1115','#181b22','#ffc857'],look:{theme:'classic',accent:'#ffc857',tiles:'cards',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
 ];
 const THEMES=[['system','System',['#131316','#f2f3f8']],['dark','Dark',['#131316','#2a2b30']],['light','Light',['#f2f3f8','#ffffff']],['black','Black',['#000000','#1b1c1f']],['ocean','Ocean',['#0b1622','#1a2d3e']],['forest','Forest',['#101712','#223026']],['classic','Classic',['#0f1115','#ffc857']],['glass','Glass',['#6b3f6a','#e6a15a']],['hub','Hub',['#f4f5f7','#3695dd']],['echo','Echo',['#0d1a28','#00caff']]];
+const WX={'clear-night':['🌙','clear'],cloudy:['☁️','cloudy'],exceptional:['⚠️','severe'],fog:['🌫️','fog'],hail:['🧊','hail'],lightning:['⚡','storms'],'lightning-rainy':['⛈️','storms'],partlycloudy:['⛅','partly cloudy'],pouring:['🌧️','heavy rain'],rainy:['🌦️','rain'],snowy:['❄️','snow'],'snowy-rainy':['🌨️','sleet'],sunny:['☀️','sunny'],windy:['💨','windy'],'windy-variant':['💨','windy']};
 const ACCENTS=['#f7c948','#3695dd','#00caff','#ff9f0a','#8ab4f8','#81c995','#f28b82','#c58af9','#78d9ec','#fcad70'];
 const sysDark=matchMedia('(prefers-color-scheme: dark)');
 function applyLook(){
@@ -847,7 +866,7 @@ function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=
 function lum(h){const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*r+.7152*g+.0722*b}
 function tileFill(l){const base=S.look.tileColor==='accent'?S.look.accent:lc(l);const f=mixHex(base,'#ffffff',S.look.tileColor==='accent'?.15:.3);return [f,lum(f)>.5?'#1b1b1f':'#ffffff']}
 const lc=l=>l.mode==='color'&&l.canColor?l.color:kToHex(l.t);
-const roomOf=l=>S.roomMap[l.id]??l.room;
+const roomOf=l=>S.roomMap[l.id]??(l.alias||[]).map(a=>S.roomMap[a]).find(x=>x!=null)??l.room;
 function roomList(){
   const all=[...new Set([...LIGHTS().map(roomOf),...S.customRooms])];
   const idx=r=>{const i=S.roomOrder.indexOf(r);return i<0?1e9:i};
@@ -856,7 +875,7 @@ function roomList(){
 const rooms=()=>['All',...roomList()];
 const inRoom=(l,r=S.room)=>r==='All'||roomOf(l)===r;
 // ---------- fixtures (several lights on one device) ----------
-const byId=id=>LIGHTS().find(l=>String(l.id)===String(id));
+const byId=id=>{const L=LIGHTS(),t=HA.twins&&HA.twins[id];return L.find(l=>String(l.id)===String(id))||(t&&L.find(l=>l.id===t))};
 const fxOf=id=>S.fixtures.find(f=>f.members.some(m=>String(m)===String(id)));
 function fxProxy(f){
   const ms=f.members.map(byId).filter(Boolean);if(!ms.length)return null;
@@ -897,6 +916,9 @@ function renderNow(){
   $('sOn').textContent=on.length+'/'+L.length;
   $('sW').textContent=fmtW(powerNow());$('sDay').textContent=fmtWh(avgDaily());
   $('sAvg').textContent=(on.length?Math.round(on.reduce((a,l)=>a+l.b,0)/on.length):0)+'%';
+  {const ws=(HA.all||[]).filter(x=>x.entity_id.startsWith('weather.')&&x.state!=='unavailable'),w=ws.find(x=>/^weather\.nws_/.test(x.entity_id))||ws[0];
+   $('sWx').hidden=!(HA.live&&w&&w.attributes.temperature!=null);
+   if(w&&w.attributes.temperature!=null){$('sWxT').textContent=(WX[w.state]||['🌡️'])[0]+' '+Math.round(w.attributes.temperature)+'°';$('sWxC').textContent=(WX[w.state]||[0,w.state.replace(/-/g,' ')])[1]}}
   $('summary').textContent=L.length?(on.length?`${on.length} light${on.length>1?'s':''} on`:'Everything is off'):'No lights found';
   const roomOn=L.some(l=>inRoom(l)&&l.on);
   $('masterBtn').textContent=(roomOn?'Turn off ':'Turn on ')+(S.room==='All'?'all':S.room);
@@ -907,7 +929,7 @@ function renderNow(){
 
   if(onLights){
   const myP=S.presets.filter(p=>S.room==='All'||p.room==='All'||p.room===S.room);
-  setHTML($('scenes'),myP.map(p=>`<button class="scene ${S.scene==='p:'+p.id?'active':''}" data-p="${p.id}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</button>`).join('')
+  setHTML($('scenes'),(alSwitch()?`<button class="scene ${alSwitch().state==='on'?'active':''}" data-al><span class="dot" style="background:linear-gradient(90deg,#9fc7ff,#ffb46b)"></span>Auto warmth</button>`:'')+myP.map(p=>`<button class="scene ${S.scene==='p:'+p.id?'active':''}" data-p="${p.id}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</button>`).join('')
     +SCENES.map(s=>`<button class="scene ${S.scene===s.n?'active':''}" data-s="${s.n}"><span class="dot" style="background:${s.c}"></span>${s.n}</button>`).join('')
     +`<button class="scene" id="presetBtn" style="color:var(--muted)">＋ Preset</button>`);
   }
@@ -1919,13 +1941,16 @@ async function haLive(){
       const d=ev&&ev.data;if(!d||!d.entity_id)return;const id=d.entity_id,ns=d.new_state;
       const all=HA.all||(HA.all=[]),i=all.findIndex(x=>x.entity_id===id);
       if(!ns){if(i>=0)all.splice(i,1)}else if(i>=0)all[i]=ns;else all.push(ns);
-      const isLight=id.startsWith('light.')||(S.display.switches&&id.startsWith('switch.')&&!HA.cfgEnts.has(id));
+      const isLight=isLightId(id);
       if(isLight&&ns){
         if(HA.dragging||Date.now()-HA.lastLocal<1500)return;
-        const j=HA.lights.findIndex(l=>l.id===id),nl=fromHA(ns,HA.lights[j]);
-        if(j>=0)HA.lights[j]=nl;else{HA.lights.push(nl);HA.lights.sort((a,b)=>a.room.localeCompare(b.room)||(a.na-b.na)||a.name.localeCompare(b.name))}
-        if(cur&&!cur.isFx&&cur.id===id)cur=nl;
+        HA.lights=buildLights(all,Object.fromEntries(HA.lights.map(l=>[l.id,l])));
+        if(cur&&!cur.isFx)cur=HA.lights.find(l=>l.id===cur.id)||HA.lights.find(l=>l.id===HA.twins[cur.id])||cur;
       }
+      if(id.startsWith('event.')&&ns&&d.old_state&&ns.state!==d.old_state.state&&!['unknown','unavailable'].includes(ns.state)&&(ns.attributes.device_class==='doorbell'||/_ding$/.test(id))){
+        buzz();setTimeout(buzz,250);toast('🔔 Someone is at the '+(ns.attributes.friendly_name||'door').replace(/\s*ding$/i,'').trim());
+      }
+      if(/^(weather\.|switch\.adaptive_lighting)/.test(id)&&S.view==='devices'){clearTimeout(LV.t);LV.t=setTimeout(()=>{if(!HA.dragging&&!G)render()},250)}
       const v=S.view,rel=isLight?v==='devices':/^(media_player|remote)\./.test(id)?v==='media':/^(camera|alarm_control_panel|lock)\./.test(id)?v==='cameras':/^binary_sensor\./.test(id)?(v==='network'||v==='cameras'):/^(sensor|device_tracker|person)\./.test(id)?v==='network':false;
       if(!rel)return;
       clearTimeout(LV.t);LV.t=setTimeout(()=>{if(!HA.dragging&&!G)render()},250);

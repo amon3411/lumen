@@ -1,4 +1,7 @@
-**Vesta 1.17.0**
+**Vesta 1.18.0 — tuned for your Home Assistant**
 
-- **Rearrange Media.** Hold any speaker or TV card for a moment, then drag it where you want it. Vesta remembers the order next time you open it. "Reset order" under the list puts it back.
-- **Theme fix:** in the Bridge and Echo layouts, the router card on the Network tab no longer squashes its name and status onto one line.
+- **No duplicate lights.** Bulbs that are in both LocalTuya and the Tuya cloud show once. Vesta uses the fast local connection when it's available and switches to the cloud on its own when it isn't. Your presets, rooms and hidden lights carry over.
+- **Weather** at the top of the Lights tab, from the National Weather Service at Bend airport.
+- **Auto warmth** chip in Scenes turns Adaptive Lighting on or off, so your lights follow the sun.
+- **Doorbell alerts.** When someone rings the Ring doorbell while Vesta is open, your phone buzzes and a message pops up.
+- Adaptive Lighting's helper switches no longer show up as lights.
