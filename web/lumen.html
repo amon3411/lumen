@@ -566,6 +566,7 @@
   <div class="seg" data-opt="group"><button data-v="room">Room</button><button data-v="brand">Brand</button><button data-v="status">On / Off</button><button data-v="none">None</button></div>
   <div class="toggleRow">Show brand tags <button class="sw" data-flag="showBrand" aria-label="Show brand tags"></button></div>
   <div class="toggleRow">Show stats <button class="sw" data-flag="showStats" aria-label="Show stats"></button></div>
+  <div class="toggleRow"><span>Send usage log to Home Assistant<br><small style="color:var(--muted);font-size:12px">Connection times, failed commands and errors, so problems can be found and fixed. Stays in your Home Assistant.</small></span> <button class="sw" data-flag="usageLog" aria-label="Send usage log"></button></div>
   <div class="toggleRow"><span>Include plugs &amp; switches<br><small style="color:var(--muted);font-size:12px">For lamps on smart plugs or wall switches</small></span> <button class="sw" data-flag="switches" aria-label="Include plugs and switches"></button></div>
   <div class="sec">Rooms</div>
   <div id="roomList" style="margin-top:10px"></div>
@@ -767,7 +768,32 @@ S.ha=S.ha||{url:'',token:'',use:false};
 // In the Android app the Home Assistant token lives in Android's encrypted key store, not in page storage
 const SECURE=!!(window.VestaNative&&VestaNative.getSecret&&VestaNative.setSecret);
 if(SECURE){try{const t=VestaNative.getSecret('haToken');if(t)S.ha.token=t}catch(e){}}S.lights=S.lights||structuredClone(DEFAULT.lights);S.schedules=S.schedules||[];S.room=S.room||'All';
-S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,showStats:true,switches:false},S.display);
+S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,showStats:true,switches:false,usageLog:true},S.display);
+// ---------- usage & reliability log ----------
+// Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
+// It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
+const VESTA_V='1.21.0';
+const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
+var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
+function vlog(type,d){try{if(!S.display.usageLog)return;
+  const e=[Math.round(Date.now()/1000),type];if(d)e.push(d);VLOG.push(e);if(VLOG.length>600)VLOG.splice(0,VLOG.length-600);
+  clearTimeout(vlog.t);vlog.t=setTimeout(()=>{try{localStorage.setItem('vestaLog',JSON.stringify(VLOG))}catch(_){}},2000);
+  if(VLOG.length-(vlog.sent||0)>=80)vlogFlush()}catch(_){}}
+async function vlogFlush(){
+  if(!S.display.usageLog||vlogFlush.busy||!HA.live||!S.ha.token)return;
+  const batch=VLOG.slice(0,80);if(!batch.length)return;
+  let js=JSON.stringify(batch);while(js.length>12000&&batch.length>1){batch.pop();js=JSON.stringify(batch)}
+  vlogFlush.busy=true;
+  try{await haFetch('/api/states/sensor.vesta_log_'+VPLAT,{state:new Date().toISOString(),attributes:{friendly_name:'Vesta log ('+VPLAT+')',icon:'mdi:clipboard-text-clock',v:VESTA_V,device:VPLAT,events:batch}});
+    VLOG.splice(0,batch.length);vlog.sent=0;try{localStorage.setItem('vestaLog',JSON.stringify(VLOG))}catch(_){}}
+  catch(e){}finally{vlogFlush.busy=false}
+}
+setInterval(vlogFlush,5*60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vlogFlush()});
+const hostKind=u=>/100\.\d+\.\d+\.\d+|\/\/thehousebutler$/.test(u||'')?'tailscale':/\.local/.test(u||'')?'mdns':/192\.168\./.test(u||'')?'lan':'other';
+const vms=t0=>Math.round(performance.now()-t0);
+addEventListener('error',e=>vlog('err',{m:String(e.message||'').slice(0,160),l:e.lineno||0}));
+addEventListener('unhandledrejection',e=>vlog('rej',{m:String(e.reason&&(e.reason.message||e.reason)||'').slice(0,160)}));
 S.hidden=S.hidden||{};
 S.look=Object.assign({preset:'material',theme:'dark',accent:'#f7c948',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
 S.view=S.view||'devices';
@@ -830,6 +856,7 @@ const alSwitch=()=>(HA.all||[]).find(x=>/^switch\.adaptive_lighting_/.test(x.ent
 document.addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b)return;const sw=alSwitch();if(!sw||!HA.live)return;buzz();
   const on=sw.state!=='on';sw.state=on?'on':'off';b.classList.toggle('active',on);toast(on?'Auto warmth on — lights follow the sun':'Auto warmth off');
   haFetch('/api/services/switch/'+(on?'turn_on':'turn_off'),{entity_id:sw.entity_id}).catch(()=>toast("Couldn't reach Home Assistant"))},true);
+setTimeout(()=>vlog('open',{v:VESTA_V,p:VPLAT,th:S.look.theme,pre:S.look.preset,w:innerWidth}),0);
 const isLightId=id=>id.startsWith('light.')||(S.display.switches&&id.startsWith('switch.')&&!HA.cfgEnts.has(id)&&!id.startsWith('switch.adaptive_lighting'));
 // The same bulb can exist twice: once through LocalTuya (fast, on your Wi-Fi) and once through the Tuya cloud.
 // Show it once, using the local copy whenever it's reachable and the cloud copy when it isn't.
@@ -860,7 +887,14 @@ function push(...ls){
     T.h=setTimeout(()=>{T.h=0;T.last=Date.now();send(T.l)},Math.max(40,(T.last||0)+250-Date.now()))});
 }
 async function send(l){
-  try{
+  const t0=performance.now(),loc=(HA.meta[l.id]||{}).local?1:0;
+  try{await sendNow(l);vlog('cmd',{id:l.id.split('.')[1].slice(0,32),loc,on:l.on?1:0,ms:vms(t0)})}
+  catch(e){vlog('cmd',{id:l.id.split('.')[1].slice(0,32),loc,ok:0,ms:vms(t0),e:String(e.message||e).slice(0,80)});
+    if(e instanceof TypeError){setStatus('err','Offline — retrying');toast("Couldn't reach Home Assistant")}
+    else toast(`${l.name} didn't respond — it may be out of range or offline`)}
+}
+async function sendNow(l){
+  {
     if(l.sw)return await haFetch('/api/services/switch/turn_'+(l.on?'on':'off'),{entity_id:l.id});
     if(!l.on)return await haFetch('/api/services/light/turn_off',{entity_id:l.id});
     const d={entity_id:l.id};
@@ -868,9 +902,6 @@ async function send(l){
     if(l.mode==='color'&&l.canColor){const[h,s]=hexToHs(l.color);d.hs_color=[Math.round(h),Math.round(s*100)]}
     else if(l.canTemp)d.color_temp_kelvin=Math.min(l.maxK,Math.max(l.minK,l.t));
     await haFetch('/api/services/light/turn_on',d);
-  }catch(e){
-    if(e instanceof TypeError){setStatus('err','Offline — retrying');toast("Couldn't reach Home Assistant")}
-    else toast(`${l.name} didn't respond — it may be out of range or offline`);
   }
 }
 function setStatus(cls,txt){$('pill').className='pill '+cls;$('pill').querySelector('span').textContent=txt}
@@ -888,24 +919,24 @@ async function findHA(){
   return null;
 }
 async function connect(quiet){
-  $('haMsg').className='msg';$('haMsg').textContent='Connecting…';
+  $('haMsg').className='msg';$('haMsg').textContent='Connecting…';const t0=performance.now();
   try{
-    try{await haFetch('/api/')}catch(e){if(!(e&&e.name==='TypeError'&&S.ha.token&&await findHA()))throw e;toast(/100\.85\.250\.71|\/\/thehousebutler$/.test(S.ha.url)?'Connected from away via Tailscale':'Found Home Assistant at its new address');await haFetch('/api/')}const [,st0]=await Promise.all([loadMeta(),haFetch('/api/states')]);HA.live=true;await pull(st0);
-    S.ha.use=true;S.room='All';S.scene=null;save();
+    try{await haFetch('/api/')}catch(e){if(!(e&&e.name==='TypeError'&&S.ha.token&&await findHA()))throw e;vlog('moved',{to:hostKind(S.ha.url)});toast(/100\.85\.250\.71|\/\/thehousebutler$/.test(S.ha.url)?'Connected from away via Tailscale':'Found Home Assistant at its new address');await haFetch('/api/')}const [,st0]=await Promise.all([loadMeta(),haFetch('/api/states')]);HA.live=true;await pull(st0);
+    S.ha.use=true;S.room='All';S.scene=null;save();vlog('conn',{ok:1,ms:vms(t0),h:hostKind(S.ha.url),n:(HA.all||[]).length,l:HA.lights.length});
     $('haMsg').className='msg ok';$('haMsg').textContent=`Connected — found ${HA.lights.length} device${HA.lights.length===1?'':'s'}${HA.lights.length?'':'. Add lights with the + button'}.`;
     setStatus('live','Home Assistant');
     clearInterval(HA.poll);
     HA.poll=setInterval(async()=>{
       if(!HA.live||HA.dragging||Date.now()-HA.lastLocal<3000||partyTimer)return;
       if(!HA.wsLive)haLive();
-      if(HA.wsLive&&Date.now()-(HA.lastFull||0)<30000)return;
+      if(HA.wsLive&&Date.now()-(HA.lastFull||0)<300000)return; // live updates cover changes; full refresh every 5 min as a safety net
       try{await pull();render();setStatus('live','Home Assistant')}catch(e){setStatus('err','Offline — retrying')}
     },4000);
-    clearInterval(HA.metaT);HA.metaT=setInterval(loadMeta,60000);haLive();clearTimeout(HA.retry);loadEnergy();
+    clearInterval(HA.metaT);HA.metaT=setInterval(loadMeta,300000);haLive();clearTimeout(HA.retry);loadEnergy();
     render();if(!quiet)setTimeout(closeAll,700);
   }catch(e){
     HA.live=false;
-    const blocked=e instanceof TypeError;
+    const blocked=e instanceof TypeError;vlog('conn',{ok:0,ms:vms(t0),h:hostKind(S.ha.url),e:String(e.message||e).slice(0,100)});
     $('haMsg').className='msg err';
     $('haMsg').textContent=blocked?"Couldn't reach Home Assistant at that address. Check that you're on your home Wi-Fi and the address is right.":e.message;
     if(quiet&&S.ha.use){setStatus('err','Offline — retrying');clearTimeout(HA.retry);HA.retry=setTimeout(()=>connect(true),15000)}
@@ -1082,7 +1113,7 @@ function applyPreset(id){
   const ls=[];for(const [lid,st] of Object.entries(p.states)){const l=byId(lid);if(l){Object.assign(l,st);ls.push(l)}}
   push(...ls);S.scene='p:'+id;render();toast(`${p.name} — ${ls.length} light${ls.length===1?'':'s'}`);
 }
-function applyScene(name,room=S.room){
+function applyScene(name,room=S.room){vlog('scene',{n:name.startsWith('p:')?'preset':name});
   if(name.startsWith('p:'))return applyPreset(name.slice(2));
   const sc=SCENES.find(s=>s.n===name);if(!sc)return;
   stopParty();
@@ -1299,9 +1330,10 @@ setInterval(()=>{if(S.view!=='media'||!MP.list)return;document.querySelectorAll(
   const p=spkPos(a,true),bar=el.querySelector('[data-bar]');if(bar&&!MP.seeking)bar.style.width=(p/dur*100).toFixed(1)+'%';const pe=el.querySelector('[data-pos]');if(pe)pe.textContent=fmtT(p)})},1000);
 let volT=null;
 async function mpCall(svc,d,data={},domain='media_player'){
-  HA.lastLocal=Date.now();
-  try{await haFetch(`/api/services/${domain}/${svc}`,{entity_id:d,...data})}catch(e){toast("Couldn't reach that device")}
-  setTimeout(async()=>{try{await pull();renderMedia()}catch(e){}},800);
+  HA.lastLocal=Date.now();const t0=performance.now();
+  try{await haFetch(`/api/services/${domain}/${svc}`,{entity_id:d,...data});vlog('media',{s:svc,d:String(d).split('.')[1]?.slice(0,30),ms:vms(t0)})}
+  catch(e){vlog('media',{s:svc,d:String(d).split('.')[1]?.slice(0,30),ok:0,ms:vms(t0),e:String(e.message||e).slice(0,80)});toast("Couldn't reach that device")}
+  if(!HA.wsLive)setTimeout(async()=>{try{await pull();renderMedia()}catch(e){}},800);
 }
 $('mediaList').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
@@ -1656,8 +1688,8 @@ $('camList').addEventListener('click',e=>{
     img.onerror=()=>{if(CAM.live!==c.entity_id)return;camBadge('Snapshot');img.onerror=null;
       const tick=()=>{if(CAM.live!==c.entity_id)return;img.src=camSnap(camLow(c));setTimeout(tick,2000)};tick()};
     img.src=camStream(c)};
-  img.src=camSnap(camLow(c));
-  camRTC(c,vid).then(()=>{if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;camBadge('Live',true);camAudioStart(vid.srcObject)}).catch(()=>{camStop();mjpeg()});
+  img.src=camSnap(camLow(c));const t0=performance.now();
+  camRTC(c,vid).then(()=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:1,ms:vms(t0),au:(vid.srcObject&&vid.srcObject.getAudioTracks().length)||0});if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;camBadge('Live',true);camAudioStart(vid.srcObject)}).catch(e=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:0,ms:vms(t0),e:String(e&&e.message||e).slice(0,60)});camStop();mjpeg()});
   $('camSh').classList.add('open');$('backdrop').classList.add('open');
 });
 // Instant live view over WebRTC (Home Assistant's go2rtc), about half a second behind real time
@@ -1746,7 +1778,7 @@ function cryTick(){
   if(!$('babyMon').classList.contains('alert'))$('bmState').querySelector('small').textContent=over>BM.sens*.6?'Some sound':'Quiet';
   if(recent>=12&&Date.now()-BM.last>45000)cryAlert();
 }
-function cryAlert(){BM.last=Date.now();BM.hits=[];const name=BM.cam||'the camera';
+function cryAlert(){BM.last=Date.now();BM.hits=[];vlog('cry',{sens:BM.sens,floor:Math.round(BM.floor)});const name=BM.cam||'the camera';
   const m=$('babyMon');m.classList.add('alert');m.classList.remove('dim');$('bmState').innerHTML='<b>Crying detected</b><small>'+esc(name)+' · '+hhmm(Date.now())+' · tap to dismiss</small>';
   try{VestaNative.notify('👶 Crying detected','Heard on '+name+' at '+hhmm(Date.now()))}catch(_){}
   try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(_){}buzz();
@@ -1767,7 +1799,7 @@ $('camBaby').addEventListener('click',()=>{buzz();CA.ctx&&CA.ctx.resume&&CA.ctx.
 $('bmStop').addEventListener('click',()=>{buzz();babyStop()});
 $('bmSound').addEventListener('click',()=>{buzz();CA.on=!CA.on;camAudioMix()});
 $('bmDim').addEventListener('click',()=>{buzz();$('babyMon').classList.toggle('dim')});
-$('babyMon').addEventListener('click',e=>{if(e.target.closest('button,input'))return;if($('babyMon').classList.contains('alert'))cryClear();else if($('babyMon').classList.contains('dim'))$('babyMon').classList.remove('dim')});
+$('babyMon').addEventListener('click',e=>{if(e.target.closest('button,input'))return;if($('babyMon').classList.contains('alert')){vlog('cry_dismiss',{after:Math.round((Date.now()-BM.last)/1000)});cryClear()}else if($('babyMon').classList.contains('dim'))$('babyMon').classList.remove('dim')});
 $('bmSens').addEventListener('input',e=>{BM.sens=+e.target.value;localStorage.setItem('vestaCrySens',BM.sens)});
 // Back button closes the cry-alert screen first
 
@@ -1794,7 +1826,7 @@ function fsOpen(){if(FS.on||!CAM.live)return;const w=$('camWrap');FS.home=w.pare
 function fsClose(){if(!FS.on)return;FS.on=false;clearTimeout(FS.t);ptzEnd();const w=$('camWrap');FS.home.insertBefore(w,FS.next);
   $('camFs').hidden=true;$('camFs').classList.remove('hideui');document.documentElement.classList.remove('camfs');
   try{VestaNative.immersive(false,false)}catch(_){try{screen.orientation.unlock()}catch(__){}}const v=$('camVid');if(!v.hidden)v.play().catch(()=>{})}
-$('camFull').addEventListener('click',()=>{buzz();fsOpen()});
+$('camFull').addEventListener('click',()=>{buzz();vlog('fullscreen');fsOpen()});
 $('fsClose').addEventListener('click',e=>{e.stopPropagation();buzz();fsClose()});
 $('fsRotate').addEventListener('click',e=>{e.stopPropagation();buzz();FS.land=!FS.land;fsOrient();fsPoke()});
 $('camFs').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');
@@ -2120,8 +2152,9 @@ window.lumenResync=async()=>{
   try{if(WS){try{WS.close&&WS.close()}catch(e){}}WS=null}catch(e){}
   if(!HA.live)return connect(true);
   setStatus('','Syncing…');
-  try{const [,st]=await Promise.all([loadMeta(),haFetch('/api/states')]);await pull(st);render();setStatus('live','Home Assistant');HA.wsLive=false;haLive()}
-  catch(e){setStatus('err','Offline — retrying');clearTimeout(HA.retry);HA.retry=setTimeout(()=>{RS.at=0;window.lumenResync()},15000)}
+  const t0=performance.now();
+  try{const [,st]=await Promise.all([loadMeta(),haFetch('/api/states')]);await pull(st);render();setStatus('live','Home Assistant');HA.wsLive=false;haLive();vlog('sync',{ms:vms(t0),h:hostKind(S.ha.url)})}
+  catch(e){vlog('sync',{ok:0,ms:vms(t0),e:String(e.message||e).slice(0,80)});setStatus('err','Offline — retrying');clearTimeout(HA.retry);HA.retry=setTimeout(()=>{RS.at=0;window.lumenResync()},15000)}
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.lumenResync()});
 // ---------- live updates over the Home Assistant websocket ----------
@@ -2180,7 +2213,8 @@ async function bdStatus(){
   if(BD.has==null){try{const sv=await haFetch('/api/services');BD.has=sv.some(d=>d.domain==='rest_command'&&d.services&&d.services.sony_bluray_ircc)}catch(e){BD.has=false}}
   if(!BD.has||Date.now()-BD.at<(BD.power==='unreachable'?90000:8000))return; // player asleep: check rarely
   BD.at=Date.now();
-  try{const p=await bdApi('system','getPowerStatus','[]','1.1');BD.power=p.result?.[0]?.status||null}catch(e){BD.power='unreachable'}
+  const was=BD.power;try{const p=await bdApi('system','getPowerStatus','[]','1.1');BD.power=p.result?.[0]?.status||null}catch(e){BD.power='unreachable'}
+  if(was!==BD.power&&was!=null)vlog('bd',{from:was,to:BD.power});
   if(BD.power==='active'){try{const c=await bdApi('avContent','getPlayingContentInfo','[{}]','1.2');const i=c.result?.[0]?.[0];BD.state=i?{src:i.source||'',st:i.stateInfo?.state||''}:null}catch(e){BD.state=null}}else BD.state=null;
   renderBD();
 }
@@ -2305,7 +2339,8 @@ addEventListener('pointercancel',()=>{if(G){clearTimeout(G.lp);G=null;HA.draggin
 $('grid').addEventListener('contextmenu',e=>{if(e.target.closest('[data-tile]'))e.preventDefault()});
 
 // ---------- navigation & appearance ----------
-document.querySelectorAll('.bnav [data-view]').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render();scrollTo({top:0,behavior:'smooth'})});
+var VIEWT=Date.now();
+document.querySelectorAll('.bnav [data-view]').forEach(b=>b.onclick=()=>{if(S.view!==b.dataset.view){vlog('view',{from:S.view,to:b.dataset.view,s:Math.round((Date.now()-VIEWT)/1000)});VIEWT=Date.now()}S.view=b.dataset.view;render();scrollTo({top:0,behavior:'smooth'})});
 $('addTop').onclick=()=>openAdd();
 function renderLook(){
   $('presetGrid').innerHTML=PRESETS.map(p=>`<button data-preset="${p.k}" class="${S.look.preset===p.k?'active':''}"><div class="pv" style="background:${p.pv[0]}">${p.pv.slice(1).map(c=>`<span style="background:${c}"></span>`).join('')}</div><b>${p.n}</b><small>${p.d}</small></button>`).join('');
@@ -2487,7 +2522,7 @@ function haWS(){
       else if(m.type==='event'&&api.onEvent){try{api.onEvent(m.event)}catch(_){}}
       else if(m.type==='result'&&pend[m.id]){m.success?pend[m.id].ok(m.result):pend[m.id].no(new Error(m.error?.message||'Request failed'));delete pend[m.id]}};
     ws.onerror=()=>rej(new Error("Couldn't open a live connection to Home Assistant."));
-    ws.onclose=()=>{if(WS===api){WS=null;HA.wsLive=false}};
+    const born=Date.now();ws.onclose=()=>{if(WS===api){WS=null;HA.wsLive=false;if(!document.hidden)vlog('ws_drop',{up:Math.round((Date.now()-born)/1000)})}};
   });
 }
 async function loadTR(h){

@@ -1,8 +1,4 @@
-**Vesta 1.20.1**
+**Vesta 1.21.0 — usage log**
 
-- **Blu-ray player is movable.** It's now part of the Media list, so you can hold it and drag it like the speakers and TV.
-- **Cleaner Blu-ray card.** One power button; when it's on, a single row of controls (previous, play/pause, next, stop, eject) plus Remote, Disc menu and Pop-up menu. Its status reads "Home screen" or "Disc · Playing" instead of "extInput:others".
-- TV and Blu-ray buttons wrap onto a second line instead of running off the edge of the card.
-- Fixed: Vesta checks a sleeping Blu-ray player every 90 seconds as intended, not every few seconds.
-
-Includes 1.20.0: new full screen camera view, and camera labels no longer show through the video.
+- **Usage & reliability log.** Vesta records how it's working: how long connecting takes, how fast each light and speaker responds, which commands fail, whether camera live view and sound start, live-connection drops, cry alerts, and any app errors. Every few minutes it sends these to your own Home Assistant as `sensor.vesta_log_android` (or `_iphone`), which keeps 30 days of history for analysis. Nothing goes anywhere else. You can switch it off in Settings → "Send usage log to Home Assistant".
+- **Less background traffic.** While the live connection is working, Vesta no longer re-downloads every Home Assistant state every 30 seconds or after every media tap. It does a full refresh every 5 minutes as a safety net, and checks room and device info every 5 minutes instead of every minute.
