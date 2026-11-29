@@ -1,5 +1,5 @@
-**Vesta 1.11.1 — Cleaner, compact Sonos player**
+**Vesta 1.11.2 — New logo**
 
-- About half the height of 1.11.0: album art, song and artist sit in one row with play/pause on the right.
-- A thin progress bar (tap to jump) and a single control row: shuffle, previous, next, repeat, mute and a slim volume slider that fills as you drag.
-- Smaller Sonos favorite buttons; bass, treble, Loudness and Crossfade stay tucked behind the sliders icon.
+- A cleaner app icon: a simple amber "V" with a warm glowing light above it, on a dark background. Looks sharp as a round or rounded-square icon and stays readable at small sizes.
+
+Includes 1.11.1's compact Sonos player.
