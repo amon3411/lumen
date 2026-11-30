@@ -22,6 +22,8 @@ import android.view.HapticFeedbackConstants;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -39,6 +41,17 @@ public class MainActivity extends Activity {
     private boolean pageReady = false;
     private String sharedText = null;
     private boolean listening = false;
+    private PermissionRequest pendingCam = null;
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 8 && pendingCam != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingCam.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else pendingCam.deny();
+            pendingCam = null;
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -76,6 +89,20 @@ public class MainActivity extends Activity {
                     } else startActivity(new Intent(Intent.ACTION_VIEW, u));
                 } catch (Exception ignored) {}
                 return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest r) {
+                runOnUiThread(() -> {
+                    boolean cam = false;
+                    for (String x : r.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)) cam = true;
+                    if (!cam) { r.deny(); return; }
+                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.CAMERA") != PackageManager.PERMISSION_GRANTED) {
+                        pendingCam = r;
+                        requestPermissions(new String[]{"android.permission.CAMERA"}, 8);
+                    } else r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                });
             }
         });
         web.addJavascriptInterface(new Native(), "VestaNative");
