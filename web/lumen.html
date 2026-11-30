@@ -804,7 +804,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.23.0';
+const VESTA_V='1.23.1';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -940,6 +940,13 @@ function setStatus(cls,txt){$('pill').className='pill '+cls;$('pill').querySelec
 // If Home Assistant moved (new router, new IP), look for it at its other known addresses.
 // Last two are Tailscale: they reach Home Assistant from anywhere while the phone's Tailscale app is on.
 const HA_CANDIDATES=['http://192.168.1.104','http://thehousebutler.local','http://homeassistant.local','http://homeassistant.local:8123','http://100.85.250.71','http://thehousebutler'];
+// At home, always prefer the direct LAN address over Tailscale (Tailscale stays as the away fallback)
+async function preferLan(){
+  try{if(!S.ha.url||hostKind(S.ha.url)==='lan')return false;
+    const lan='http://192.168.1.104',c=new AbortController(),t=setTimeout(()=>c.abort(),1500);
+    const r=await fetch(lan+'/api/',{headers:{Authorization:'Bearer '+S.ha.token},signal:c.signal});clearTimeout(t);
+    if(r.status<500){S.ha.url=lan;save();vlog('moved',{to:'lan'});return true}}catch(e){}
+  return false}
 async function findHA(){
   const tried=S.ha.url.replace(/\/$/,'').toLowerCase();
   const list=[...(location.protocol.startsWith('http')&&!/claude/.test(location.hostname)?[location.origin]:[]),...HA_CANDIDATES].filter(u=>u.toLowerCase()!==tried);
@@ -953,6 +960,7 @@ async function findHA(){
 async function connect(quiet){
   $('haMsg').className='msg';$('haMsg').textContent='Connecting…';const t0=performance.now();
   try{
+    await preferLan();
     try{await haFetch('/api/')}catch(e){if(!(e&&e.name==='TypeError'&&S.ha.token&&await findHA()))throw e;vlog('moved',{to:hostKind(S.ha.url)});toast(/100\.85\.250\.71|\/\/thehousebutler$/.test(S.ha.url)?'Connected from away via Tailscale':'Found Home Assistant at its new address');await haFetch('/api/')}const [,st0]=await Promise.all([loadMeta(),haFetch('/api/states')]);HA.live=true;await pull(st0);
     S.ha.use=true;S.room='All';S.scene=null;save();vlog('conn',{ok:1,ms:vms(t0),h:hostKind(S.ha.url),n:(HA.all||[]).length,l:HA.lights.length});
     $('haMsg').className='msg ok';$('haMsg').textContent=`Connected — found ${HA.lights.length} device${HA.lights.length===1?'':'s'}${HA.lights.length?'':'. Add lights with the + button'}.`;
@@ -2247,12 +2255,14 @@ window.lumenResync=async()=>{
   if(Date.now()-RS.at<1500||!(S.ha.use&&S.ha.url&&S.ha.token))return;RS.at=Date.now();
   try{if(WS){try{WS.close&&WS.close()}catch(e){}}WS=null}catch(e){}
   if(!HA.live)return connect(true);
+  await preferLan();
   setStatus('','Syncing…');
   const t0=performance.now();
   try{const [,st]=await Promise.all([loadMeta(),haFetch('/api/states')]);await pull(st);render();setStatus('live','Home Assistant');HA.wsLive=false;haLive();vlog('sync',{ms:vms(t0),h:hostKind(S.ha.url)})}
   catch(e){vlog('sync',{ok:0,ms:vms(t0),e:String(e.message||e).slice(0,80)});setStatus('err','Offline — retrying');clearTimeout(HA.retry);HA.retry=setTimeout(()=>{RS.at=0;window.lumenResync()},15000)}
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.lumenResync()});
+addEventListener('online',()=>{RS.at=0;window.lumenResync()});
 // ---------- live updates over the Home Assistant websocket ----------
 function buzz(){try{if(window.VestaNative&&VestaNative.buzz)VestaNative.buzz();else if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}
 var LV={t:null};

@@ -1,7 +1,6 @@
-**Vesta 1.23.0 — Camera page**
+**Vesta 1.23.1 — Local first**
 
-- Cameras now open on their own full page instead of a swipe-up sheet: back arrow top left, full screen top right.
-- New joystick for pan/tilt cameras: drag the dot, farther means faster, release to stop.
-- Cleaner layout with the picture on top and sound, noise filter, cry alert and TV controls below.
+- At home Vesta now always switches to the direct local address, even if it was last connected over Tailscale. Tailscale is only used when you're away.
+- Reconnects right away when your phone joins Wi-Fi.
 
-Includes 1.22.0 (Frigate recordings).
+Includes 1.23.0 (full-page camera view with joystick) and 1.22.0 (Frigate recordings).
