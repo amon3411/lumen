@@ -833,7 +833,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.24.0';
+const VESTA_V='1.24.1';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -881,7 +881,7 @@ const setHTML=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
 let cur=null,partyTimer=null;
 
 // ---------- Home Assistant ----------
-const HA={cfgEnts:new Set(),live:false,lights:[],meta:{},lastLocal:0,timers:{},poll:null,dragging:false};
+const HA={cfgEnts:new Set(),live:false,lights:[],meta:{},lastLocal:0,pend:{},timers:{},poll:null,dragging:false};
 const LIGHTS=()=>(HA.live||S.ha.use?HA.lights:S.lights).filter(l=>!(String(l.id) in S.hidden)&&!(l.alias||[]).some(a=>a in S.hidden));
 async function haFetch(path,body,text){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);let r;
@@ -905,12 +905,18 @@ function fromHA(s,prev){
   if(s.entity_id.startsWith('switch.'))return {id:s.entity_id,name:a.friendly_name||s.entity_id,room:md.area||'Other',brand:md.maker||'',
     on:s.state==='on',na:s.state==='unavailable',b:100,mode:'white',t:p.t||3000,color:'#ffc857',w:8,sw:true,
     canDim:false,canColor:false,canTemp:false,minK:2200,maxK:6500};
-  return {id:s.entity_id,name:a.friendly_name||s.entity_id,room:md.area||'Other',brand:md.maker||'',
+  const o={id:s.entity_id,name:a.friendly_name||s.entity_id,room:md.area||'Other',brand:md.maker||'',
     on:s.state==='on',na:s.state==='unavailable',
     b:a.brightness?Math.max(1,Math.round(a.brightness/2.55)):(p.b||100),
     mode:a.color_mode&&a.color_mode!=='color_temp'&&canColor&&a.hs_color?'color':(a.color_mode==='color_temp'?'white':(p.mode||(canColor&&!canTemp?'color':'white'))),
     t:a.color_temp_kelvin||p.t||3000,color:a.hs_color?hsvToHex(a.hs_color[0],a.hs_color[1]/100):(p.color||'#ffc857'),
     w:8,canDim,canColor,canTemp,minK:a.min_color_temp_kelvin||2200,maxK:a.max_color_temp_kelvin||6500};
+  // Tuya bulbs take 10+ seconds to report a white/color switch. Until they do, keep showing what you asked for
+  // instead of snapping back to the old mode.
+  const pd=HA.pend[o.id];
+  if(pd){if(Date.now()>pd.until||!o.on||o.na||o.mode===pd.mode)delete HA.pend[o.id];
+    else{o.mode=pd.mode;o.b=pd.b;o.t=pd.t;o.color=pd.color}}
+  return o;
 }
 // Adaptive Lighting's main on/off switch (not its sleep / adapt-colour sub-switches)
 const alSwitch=()=>(HA.all||[]).find(x=>/^switch\.adaptive_lighting_/.test(x.entity_id)&&!/_(sleep_mode|adapt_color|adapt_brightness)$/.test(x.entity_id));
@@ -962,7 +968,8 @@ async function sendNow(l){
     if(l.canDim)d.brightness_pct=l.b;
     if(l.mode==='color'&&l.canColor){const[h,s]=hexToHs(l.color);d.hs_color=[Math.round(h),Math.round(s*100)]}
     else if(l.canTemp)d.color_temp_kelvin=Math.min(l.maxK,Math.max(l.minK,l.t));
-    await haFetch('/api/services/light/turn_on',d);
+    if(l.canColor&&l.canTemp)HA.pend[l.id]={mode:l.mode,b:l.b,t:l.t,color:l.color,until:Date.now()+25000};
+    try{await haFetch('/api/services/light/turn_on',d)}catch(e){delete HA.pend[l.id];throw e}
   }
 }
 function setStatus(cls,txt){$('pill').className='pill '+cls;$('pill').querySelector('span').textContent=txt}
