@@ -192,6 +192,21 @@
   .accents{display:flex;gap:10px;flex-wrap:wrap}
   .accents button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
   .accents button.active{border-color:var(--text)}
+
+  /* Settings: one consistent selected style for every option group */
+  #disp>label{display:block;font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--muted);margin:18px 0 8px}
+  #disp .seg{display:flex;gap:4px;background:var(--card2);border-radius:14px;padding:4px;margin:0}
+  #disp .seg button{flex:1;min-width:0;padding:10px 4px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;border-radius:11px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+  #disp .seg button.active,#disp .seg button.on{background:color-mix(in srgb,var(--accent) 20%,var(--card));color:var(--text);box-shadow:inset 0 0 0 2px var(--accent)}
+  #disp .presets,#disp .themes{gap:8px}
+  #disp .presets button,#disp .themes button{border:2px solid transparent;border-radius:14px;padding:8px;background:var(--card2);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+  #disp .themes button{font-size:12px;font-weight:600}
+  #disp .presets button.active,#disp .themes button.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card2))}
+  #disp .presets .pv,#disp .themes .pv{height:36px;border-radius:9px;margin-bottom:6px}
+  #disp .accents{gap:12px}
+  #disp .accents button{width:36px;height:36px;border:0;box-shadow:0 0 0 1px var(--line)}
+  #disp .accents button.active{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--accent)}
+  #disp .roomRow{margin:0}
   .sec{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 4px;font-weight:500}
   .ebig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
   .ebig div{background:var(--card2);border-radius:14px;padding:12px}
@@ -804,7 +819,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.23.1';
+const VESTA_V='1.23.2';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2370,7 +2385,7 @@ $('haDemo').onclick=useDemo;
 
 // ---------- display & rooms ----------
 function renderDisp(){
-  document.querySelectorAll('#disp .seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('active',S.display[s.dataset.opt]===b.dataset.v)));
+  document.querySelectorAll('#disp .seg[data-opt]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('active',S.display[s.dataset.opt]===b.dataset.v)));
   document.querySelectorAll('#disp [data-flag]').forEach(b=>b.classList.toggle('on',!!S.display[b.dataset.flag]));
   const rl=roomList();
   $('roomList').innerHTML=rl.map((r,i)=>{const n=LIGHTS().filter(l=>roomOf(l)===r).length;return `<div class="roomRow">
