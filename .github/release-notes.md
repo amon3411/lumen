@@ -1,8 +1,5 @@
-**Vesta 1.25.0 — Share your home**
+**Vesta 1.25.1**
 
-- **Share this home** (Settings → connection): shows a QR code and a link. On an iPhone, point the Camera app at the code and it opens Vesta already pointed at your home.
-- **Scan a code** inside the Android app to join a home. You can also paste a link.
-- The code holds your home's addresses (local and Tailscale). Your access key is only included if you switch on "Include my access key", which lets them control everything.
-- The Android app now asks for camera permission, only to scan.
+- "Include my access key" is now on by default when you share your home, so a scan connects straight away. Untick it to share the address only.
 
-Includes 1.24.x (camera features, white/color fix), 1.23.x and 1.22.0.
+Includes 1.25.0 (share your home by QR or link), 1.24.x, 1.23.x and 1.22.0.

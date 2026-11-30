@@ -594,7 +594,7 @@
   <h3>Share this home <button class="x" id="shareClose" aria-label="Close">×</button></h3>
   <p class="help" style="margin-top:0">Anyone on your Wi-Fi can scan this with their phone's Camera app, or in Vesta with <b>Scan a code</b>.</p>
   <div class="qrBox"><img id="qrImg" alt="QR code to join this home"></div>
-  <label class="keyRow"><input type="checkbox" id="shareKey"><span><b>Include my access key</b><small>Lets them control everything. Only share with people you trust, and don't post it anywhere public.</small></span></label>
+  <label class="keyRow"><input type="checkbox" id="shareKey" checked><span><b>Include my access key</b><small>Lets them control everything. Only share with people you trust, and don't post it anywhere public.</small></span></label>
   <input id="shareLink" readonly aria-label="Share link">
   <div class="shareRow"><button type="button" class="primary" id="shareCopy">Copy link</button><button type="button" class="ghost" id="shareSend">Share…</button></div>
   <p class="help" id="shareNote"></p>
@@ -861,7 +861,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.25.0';
+const VESTA_V='1.25.1';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2916,7 +2916,7 @@ function renderShare(){
   const key=$('shareKey').checked,l=joinLink(key);$('shareLink').value=l;
   try{const q=qrcode(0,'L');q.addData(l);q.make();$('qrImg').src=q.createDataURL(5,0)}catch(e){$('qrImg').removeAttribute('src');toast("Couldn't make the QR code")}
   $('shareNote').textContent=key?'This code contains your Home Assistant key. Treat it like a password.':'Without the key they can find your home, but still need to sign in.'}
-$('shareHome').onclick=()=>{if(!S.ha.url||!S.ha.token)return toast('Connect to Home Assistant first');$('shareKey').checked=false;renderShare();$('conn').classList.remove('open');$('shareSh').classList.add('open');$('backdrop').classList.add('open');vlog('feat',{k:'share_open'})};
+$('shareHome').onclick=()=>{if(!S.ha.url||!S.ha.token)return toast('Connect to Home Assistant first');$('shareKey').checked=true;renderShare();$('conn').classList.remove('open');$('shareSh').classList.add('open');$('backdrop').classList.add('open');vlog('feat',{k:'share_open'})};
 $('shareKey').onchange=renderShare;
 $('shareClose').onclick=closeAll;
 $('shareCopy').onclick=()=>{buzz();copyText($('shareLink').value).then(()=>toast('Link copied'),()=>{$('shareLink').select();toast('Press and hold the link to copy it')})};
