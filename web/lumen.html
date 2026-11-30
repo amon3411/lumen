@@ -240,7 +240,7 @@
   .primary{background:var(--accent);color:#1a1a1a;border:none;padding:11px;border-radius:10px;font-weight:700;font-family:inherit;cursor:pointer}
   .ghost{background:none;border:1px solid var(--line);color:var(--text);padding:11px;border-radius:10px;font-family:inherit;cursor:pointer}
   .x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
-  .toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(140px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;transition:transform .3s;z-index:9}
+  .toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(140px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;transition:transform .3s;z-index:90}
   .toast.show{transform:translateX(-50%)}
   .note{font-size:12px;color:var(--muted);margin-top:26px;text-align:center}
   .help{font-size:13px;color:var(--muted);line-height:1.5;margin-top:14px}
@@ -327,6 +327,29 @@
   .cam img{width:100%;height:100%;object-fit:cover;display:block}
   .cam b{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
   .cam .dot{position:absolute;top:8px;left:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px}
+
+  /* Camera page: full screen, not a swipe-up sheet */
+  .sheet.camPage{position:fixed;inset:0;max-width:none;max-height:none;height:100%;border-radius:0;border:0;padding:calc(8px + env(safe-area-inset-top)) 0 0;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden;background:var(--bg);z-index:60}
+  .sheet.camPage.open{transform:none}
+  .cpTop{display:flex;align-items:center;gap:8px;padding:4px 10px 10px}
+  .cpTop button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+  .cpTop button i{font-style:normal;font-size:18px}
+  .cpTitle{flex:1;min-width:0;display:flex;flex-direction:column}.cpTitle b{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpTitle small{font-size:12px;color:var(--muted)}
+  .camPage .camWrap{border-radius:0;aspect-ratio:16/9;width:100%;flex:none}
+  .camPage .camWrap img,.camPage .camWrap video{width:100%;height:100%;object-fit:contain;border-radius:0;min-height:0}
+  .cpBody{flex:1;overflow:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+  .camPage .camCtl{grid-template-columns:repeat(4,1fr);margin-top:0}
+  .camPage .camCtl button{border-radius:18px;padding:12px 2px 10px}
+  .camPage .hint{margin:0;text-align:center}
+  .camPage #camReboot{width:100%}
+  .joy{position:relative;width:200px;height:200px;margin:2px auto;border-radius:50%;background:radial-gradient(circle,var(--card) 0,var(--card2) 100%);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+  .joy b{position:absolute;font-size:16px;color:var(--muted);transition:color .15s}
+  .joy .ju{top:10px;left:50%;transform:translateX(-50%)}.joy .jd{bottom:10px;left:50%;transform:translateX(-50%)}.joy .jl{left:12px;top:50%;transform:translateY(-50%)}.joy .jr{right:12px;top:50%;transform:translateY(-50%)}
+  .joy b.held{color:var(--accent)}
+  .joy .knob{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .18s cubic-bezier(.2,.8,.2,1);pointer-events:none;opacity:.9}
+  .joy.drag .knob{transition:none}
+  .camPage .ptzSpeed{max-width:320px;margin:0 auto;width:100%}
+  html.camopen body{overflow:hidden}
   #camSh img,#camSh video{width:100%;border-radius:12px;background:#000;display:block;min-height:120px}
   .recRow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
   .rec{flex:none;width:168px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 0 9px;text-align:left;color:var(--text);font-family:inherit;cursor:pointer;overflow:hidden}
@@ -702,31 +725,28 @@
   <div class="camBar"><a class="ghost" id="recSave" href="#" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;display:grid;place-items:center">⬇ Download</a><button class="ghost" id="recKeep">★ Keep forever</button></div>
   <p class="hint" style="text-align:left">Recorded by Frigate on your Home Assistant box. Clips are kept for 30 days unless you keep them.</p>
 </div>
-<div class="sheet" id="camSh">
-  <div class="grab"></div>
-  <h3><span id="camName">Camera</span><span class="meta" id="camLive">Live</span></h3>
+<div class="sheet camPage" id="camSh">
+  <div class="cpTop"><button id="camBack" aria-label="Back">‹</button><div class="cpTitle"><b id="camName">Camera</b><small class="meta" id="camLive">Live</small></div><button id="camFull" aria-label="Full screen"><i>⛶</i></button></div>
   <div class="camWrap" id="camWrap"><video id="camVid" playsinline muted autoplay hidden></video><img id="camImg" alt="">
     <div class="camOv"><span id="camBadge">Connecting…</span><span id="camClock"></span></div>
     <div class="camMeter" id="camMeter" hidden><i></i></div></div>
-  <div id="camPtz" hidden>
-    <div class="ptz" id="ptzPad">
-      <span></span><button data-ptz="UP" aria-label="Tilt up">▲</button><span></span>
-      <button data-ptz="LEFT" aria-label="Pan left">◀</button><span class="mid">Hold to<br>move</span><button data-ptz="RIGHT" aria-label="Pan right">▶</button>
-      <span></span><button data-ptz="DOWN" aria-label="Tilt down">▼</button><span></span>
+  <div class="cpBody">
+    <div class="camCtl">
+      <button id="camSound" disabled><i>🔇</i><span>Sound</span></button>
+      <button id="camNoise" disabled><i>〰️</i><span>Noise filter</span></button>
+      <button id="camBaby" disabled><i>👶</i><span>Cry alert</span></button>
+      <button id="camToTv"><i>📺</i><span>On TV</span></button>
     </div>
-    <label class="ptzSpeed">Slow<input type="range" id="ptzSpeed" min="0.1" max="1" step="0.1" value="0.5">Fast</label>
+    <div id="camPtz" hidden>
+      <div class="joy" id="ptzPad"><b class="ju">▲</b><b class="jl">◀</b><b class="jr">▶</b><b class="jd">▼</b><i class="knob"></i></div>
+      <label class="ptzSpeed">Slow<input type="range" id="ptzSpeed" min="0.1" max="1" step="0.1" value="0.5">Fast</label>
+      <p class="hint" style="margin:6px 0 0">Drag the dot to pan and tilt</p>
+    </div>
+    <p class="hint" id="camAudioHint"></p>
+    <button class="ghost" id="camReboot" hidden>Restart camera</button>
+    <div id="camInfo" class="hint" style="text-align:left"></div>
+    <p class="hint" id="camHint">If live view doesn't start, the picture refreshes every few seconds instead.</p>
   </div>
-  <div class="camCtl">
-    <button id="camSound" disabled><i>🔇</i><span>Sound</span></button>
-    <button id="camNoise" disabled><i>〰️</i><span>Noise filter</span></button>
-    <button id="camBaby" disabled><i>👶</i><span>Cry alert</span></button>
-    <button id="camFull"><i>⛶</i><span>Full screen</span></button>
-    <button id="camToTv"><i>📺</i><span>On TV</span></button>
-  </div>
-  <p class="hint" id="camAudioHint" style="margin-top:8px"></p>
-  <button class="ghost" id="camReboot" hidden style="width:100%;margin-top:8px">Restart camera</button>
-  <div id="camInfo" class="hint" style="text-align:left"></div>
-  <p class="hint" id="camHint" style="margin-top:10px">If live view doesn't start, the picture refreshes every few seconds instead.</p>
 </div>
 
 <div id="camFs" hidden>
@@ -784,7 +804,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.21.0';
+const VESTA_V='1.23.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1201,7 +1221,7 @@ $('backdrop').onclick=closeAll;
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeAll()});
 $('pill').onclick=()=>$('gearBtn').click();
 // swipe a sheet down to close it
-document.querySelectorAll('.sheet').forEach(sh=>{
+document.querySelectorAll('.sheet:not(.camPage)').forEach(sh=>{
   let y0=0,dy=0,t0=0,drag=false;
   sh.addEventListener('touchstart',e=>{
     if(e.touches.length!==1||e.target.closest('input,select,textarea,canvas,.wheelWrap,.scenes,.tabs,.ptz'))return;
@@ -1694,7 +1714,7 @@ $('camList').addEventListener('click',e=>{
   const info=CAM.info[c.entity_id]||{};
   CAM.live=c.entity_id;$('camName').textContent=camName(c);$('camLive').textContent=camExtra(c);camBadge('Connecting…');camAudioReset();
   $('camPtz').hidden=!info.ptz;$('camReboot').hidden=!info.reboot;$('camReboot').textContent='Restart camera';
-  $('camInfo').textContent=[[info.maker,info.model].filter(Boolean).join(' '),info.area,info.ptz?'Hold an arrow to pan or tilt':''].filter(Boolean).join(' · ');
+  $('camInfo').textContent=[[info.maker,info.model].filter(Boolean).join(' '),info.area,''].filter(Boolean).join(' · ');
   const img=$('camImg'),vid=$('camVid');vid.hidden=true;img.hidden=false;
   const mjpeg=()=>{if(CAM.live!==c.entity_id)return;vid.hidden=true;img.hidden=false;camBadge('Live',true);camAudioHint('This camera’s live view here has no sound, so the noise filter and cry alert aren’t available.');
     img.onerror=()=>{if(CAM.live!==c.entity_id)return;camBadge('Snapshot');img.onerror=null;
@@ -1702,7 +1722,7 @@ $('camList').addEventListener('click',e=>{
     img.src=camStream(c)};
   img.src=camSnap(camLow(c));const t0=performance.now();
   camRTC(c,vid).then(()=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:1,ms:vms(t0),au:(vid.srcObject&&vid.srcObject.getAudioTracks().length)||0});if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;camBadge('Live',true);camAudioStart(vid.srcObject)}).catch(e=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:0,ms:vms(t0),e:String(e&&e.message||e).slice(0,60)});camStop();mjpeg()});
-  $('camSh').classList.add('open');$('backdrop').classList.add('open');
+  $('camSh').classList.add('open');
 });
 // ---------- Recordings from Frigate (the home video recorder on the ZBOX) ----------
 var FRG={on:null,ev:[],at:0,busy:false,inst:'frigate',err:''};
@@ -1867,12 +1887,29 @@ function ptzSend(dir,stop){const id=CAM.live;if(!id)return;
   if(!stop){d[dir==='UP'||dir==='DOWN'?'tilt':'pan']=dir;d.continuous_duration=0.6;d.speed=+$('ptzSpeed').value||0.5}
   return haFetch('/api/services/onvif/ptz',d).catch(()=>{if(!stop)toast("The camera didn't respond to the move")})}
 function ptzEnd(){const h=CAM.hold;if(!h)return;clearInterval(h.t);h.b.classList.remove('held');CAM.hold=null;ptzSend(h.dir,true)}
-['ptzPad','fsPtz'].forEach(pid=>{const pad=$(pid);
+['fsPtz'].forEach(pid=>{const pad=$(pid);
   pad.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-ptz]');if(!b)return;e.preventDefault();e.stopPropagation();ptzEnd();buzz();fsPoke();
     try{b.setPointerCapture(e.pointerId)}catch(_){}
     const dir=b.dataset.ptz;b.classList.add('held');ptzSend(dir);CAM.hold={b,dir,t:setInterval(()=>ptzSend(dir),500)}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,ptzEnd));
   pad.addEventListener('contextmenu',e=>e.preventDefault())});
+
+// Joystick: drag the dot; direction follows the finger, distance sets speed
+(function(){const pad=$('ptzPad'),knob=pad.querySelector('.knob');let act=false,cur=null,lastSpeed=0;
+  const mark=d=>pad.querySelectorAll('b').forEach(b=>b.classList.toggle('held',!!d&&b.className.replace(' held','')==={UP:'ju',DOWN:'jd',LEFT:'jl',RIGHT:'jr'}[d]));
+  function send(dir,sp){const id=CAM.live;if(!id)return;const d={entity_id:id,move_mode:'ContinuousMove',continuous_duration:0.6,speed:sp};d[dir==='UP'||dir==='DOWN'?'tilt':'pan']=dir;haFetch('/api/services/onvif/ptz',d).catch(()=>toast("The camera didn't respond to the move"))}
+  function stop(){if(!act)return;act=false;clearInterval(pad._t);pad._t=null;pad.classList.remove('drag');knob.style.transform='';mark(null);if(cur){cur=null;ptzSend(null,true)}}
+  function move(e){const r=pad.getBoundingClientRect(),R=r.width/2;let x=e.clientX-(r.left+R),y=e.clientY-(r.top+R);const dist=Math.hypot(x,y),m=R-34;
+    const k=dist>m?m/dist:1;knob.style.transform='translate('+x*k+'px,'+y*k+'px)';
+    const f=Math.min(1,dist/m);if(f<.25){if(cur){cur=null;mark(null);ptzSend(null,true)}return}
+    const dir=Math.abs(x)>Math.abs(y)?(x>0?'RIGHT':'LEFT'):(y>0?'DOWN':'UP');
+    lastSpeed=Math.max(.1,Math.min(1,(+$('ptzSpeed').value||.5)*(.5+f)));
+    if(dir!==cur){cur=dir;mark(dir);buzz();send(dir,lastSpeed);clearInterval(pad._t);pad._t=setInterval(()=>cur&&send(cur,lastSpeed),450)}}
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();act=true;pad.classList.add('drag');try{pad.setPointerCapture(e.pointerId)}catch(_){}move(e)});
+  pad.addEventListener('pointermove',e=>{if(act)move(e)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,stop));
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+  window.joyStop=stop})();
 var FS={on:false,t:null,land:true,home:null};
 function fsSync(){if(!FS.on)return;document.querySelectorAll('#camFs [data-fs]').forEach(b=>{const o=$(b.dataset.fs);b.disabled=o.disabled;b.classList.toggle('on',o.classList.contains('on'));b.querySelector('i').textContent=o.querySelector('i').textContent})}
 function fsPoke(){const f=$('camFs');f.classList.remove('hideui');clearTimeout(FS.t);FS.t=setTimeout(()=>{if(FS.on&&!CAM.hold)f.classList.add('hideui')},3500)}
@@ -1884,6 +1921,7 @@ function fsOpen(){if(FS.on||!CAM.live)return;const w=$('camWrap');FS.home=w.pare
 function fsClose(){if(!FS.on)return;FS.on=false;clearTimeout(FS.t);ptzEnd();const w=$('camWrap');FS.home.insertBefore(w,FS.next);
   $('camFs').hidden=true;$('camFs').classList.remove('hideui');document.documentElement.classList.remove('camfs');
   try{VestaNative.immersive(false,false)}catch(_){try{screen.orientation.unlock()}catch(__){}}const v=$('camVid');if(!v.hidden)v.play().catch(()=>{})}
+$('camBack').addEventListener('click',()=>{buzz();closeAll()});
 $('camFull').addEventListener('click',()=>{buzz();vlog('fullscreen');fsOpen()});
 $('fsClose').addEventListener('click',e=>{e.stopPropagation();buzz();fsClose()});
 $('fsRotate').addEventListener('click',e=>{e.stopPropagation();buzz();FS.land=!FS.land;fsOrient();fsPoke()});
@@ -1897,7 +1935,7 @@ $('camReboot').addEventListener('click',async()=>{const info=CAM.info[CAM.live]|
   try{await haFetch('/api/services/button/press',{entity_id:info.reboot});toast('Restarting — back in about 3 minutes')}catch(e){toast("Couldn't restart the camera")}});
 $('camToTv').addEventListener('click',async()=>{const d=firstTV();if(!d||!CAM.live)return toast('No TV found');buzz();
   try{await haFetch('/api/services/camera/play_stream',{entity_id:CAM.live,media_player:d.castId,format:'hls'});toast('Showing on '+d.n)}catch(e){toast("Couldn't send the camera to the TV")}});
-new MutationObserver(()=>{document.documentElement.classList.toggle('camopen',$('camSh').classList.contains('open'));if(!$('camSh').classList.contains('open')&&CAM.live){fsClose();ptzEnd();camAudioStop();camStop();CAM.live=null;$('camImg').removeAttribute('src');$('camVid').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{document.documentElement.classList.toggle('camopen',$('camSh').classList.contains('open'));if(!$('camSh').classList.contains('open')&&CAM.live){fsClose();ptzEnd();window.joyStop&&joyStop();camAudioStop();camStop();CAM.live=null;$('camImg').removeAttribute('src');$('camVid').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
 
 // ---------- Network ----------
 var NET={hist:null,histAt:0,lat:null,haLat:null,latAt:0};

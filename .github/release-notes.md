@@ -1,7 +1,7 @@
-**Vesta 1.22.0 — Recordings**
+**Vesta 1.23.0 — Camera page**
 
-- **Recordings on the Security tab:** clips from Frigate, the home video recorder on your Home Assistant box, show up as a row of thumbnails labelled Person, Car, Dog or Cat with the camera and time.
-- **Play, download or keep:** tap a clip to watch it, download the video, or mark it to keep forever (other clips are deleted after 30 days).
-- Frigate's person and motion sensors appear in the Sensors list automatically, and its duplicate camera is hidden so each camera shows once.
+- Cameras now open on their own full page instead of a swipe-up sheet: back arrow top left, full screen top right.
+- New joystick for pan/tilt cameras: drag the dot, farther means faster, release to stop.
+- Cleaner layout with the picture on top and sound, noise filter, cry alert and TV controls below.
 
-Includes 1.21.0.
+Includes 1.22.0 (Frigate recordings).
