@@ -207,6 +207,18 @@
   #disp .accents button{width:36px;height:36px;border:0;box-shadow:0 0 0 1px var(--line)}
   #disp .accents button.active{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--accent)}
   #disp .roomRow{margin:0}
+
+  #camFeat{display:flex;flex-direction:column;gap:8px}
+  #camFeat:empty{display:none}
+  .cfRow{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;min-height:52px}
+  .cfRow .ci{width:34px;height:34px;border-radius:11px;background:var(--card);display:grid;place-items:center;font-size:17px;flex:none}
+  .cfRow .ct{flex:1;min-width:0;font-size:14px;font-weight:600}.cfRow .ct small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
+  .cfRow button.cb{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:none}
+  .cfRow button.cb.on{background:color-mix(in srgb,var(--accent) 22%,var(--card));border-color:var(--accent)}
+  .cfRow button.cb.warn{background:color-mix(in srgb,var(--bad) 25%,var(--card));border-color:var(--bad)}
+  .cfRow input[type=range]{width:46%;flex:none;background:var(--card);border-radius:8px;height:10px}
+  .camWrap{touch-action:none}
+  .camWrap img,.camWrap video{transform-origin:0 0;will-change:transform}
   .sec{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 4px;font-weight:500}
   .ebig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
   .ebig div{background:var(--card2);border-radius:14px;padding:12px}
@@ -353,7 +365,7 @@
   .camPage .camWrap{border-radius:0;aspect-ratio:16/9;width:100%;flex:none}
   .camPage .camWrap img,.camPage .camWrap video{width:100%;height:100%;object-fit:contain;border-radius:0;min-height:0}
   .cpBody{flex:1;overflow:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-  .camPage .camCtl{grid-template-columns:repeat(4,1fr);margin-top:0}
+  .camPage .camCtl{grid-template-columns:repeat(5,1fr);margin-top:0}
   .camPage .camCtl button{border-radius:18px;padding:12px 2px 10px}
   .camPage .hint{margin:0;text-align:center}
   .camPage #camReboot{width:100%}
@@ -751,7 +763,9 @@
       <button id="camNoise" disabled><i>〰️</i><span>Noise filter</span></button>
       <button id="camBaby" disabled><i>👶</i><span>Cry alert</span></button>
       <button id="camToTv"><i>📺</i><span>On TV</span></button>
+      <button id="camSnapBtn"><i>📷</i><span>Save photo</span></button>
     </div>
+    <div id="camFeat"></div>
     <div id="camPtz" hidden>
       <div class="joy" id="ptzPad"><b class="ju">▲</b><b class="jl">◀</b><b class="jr">▶</b><b class="jd">▼</b><i class="knob"></i></div>
       <label class="ptzSpeed">Slow<input type="range" id="ptzSpeed" min="0.1" max="1" step="0.1" value="0.5">Fast</label>
@@ -819,7 +833,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.23.2';
+const VESTA_V='1.24.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1745,6 +1759,7 @@ $('camList').addEventListener('click',e=>{
     img.src=camStream(c)};
   img.src=camSnap(camLow(c));const t0=performance.now();
   camRTC(c,vid).then(()=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:1,ms:vms(t0),au:(vid.srcObject&&vid.srcObject.getAudioTracks().length)||0});if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;camBadge('Live',true);camAudioStart(vid.srcObject)}).catch(e=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:0,ms:vms(t0),e:String(e&&e.message||e).slice(0,60)});camStop();mjpeg()});
+  zReset();openCamFeat(c);
   $('camSh').classList.add('open');
 });
 // ---------- Recordings from Frigate (the home video recorder on the ZBOX) ----------
@@ -1933,6 +1948,56 @@ function ptzEnd(){const h=CAM.hold;if(!h)return;clearInterval(h.t);h.b.classList
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,stop));
   pad.addEventListener('contextmenu',e=>e.preventDefault());
   window.joyStop=stop})();
+
+// ---------- Per-camera extras: only what the camera's own device supports ----------
+CAM.ft=null;CAM.sib=null;
+async function camSiblings(c){
+  if(!CAM.reg){try{const w=await haWS();CAM.reg=await w.call('config/entity_registry/list')}catch(e){CAM.reg=[]}}
+  const me=CAM.reg.find(x=>x.entity_id===c.entity_id);
+  if(me&&me.device_id)return CAM.reg.filter(x=>x.device_id===me.device_id).map(x=>x.entity_id);
+  const b=c.entity_id.slice(7).replace(/_live_view$|_profile_\d+$/,'');return (HA.all||[]).map(x=>x.entity_id).filter(i=>i.includes('.'+b+'_'))}
+function camFeatHTML(){
+  const ids=CAM.sib||[],g=id=>(HA.all||[]).find(x=>x.entity_id===id),by=(p,re)=>ids.filter(i=>i.startsWith(p)&&(!re||re.test(i))).map(g).filter(Boolean),out=[];
+  by('siren.').forEach(x=>{const on=x.state==='on';out.push(`<div class="cfRow"><span class="ci">🚨</span><span class="ct">Siren<small>${on?'Sounding now':'Scare off a visitor'}</small></span><button class="cb ${on?'warn':''}" data-cf="siren" data-id="${esc(x.entity_id)}">${on?'Stop':'Sound'}</button></div>`)});
+  by('switch.',/motion/).forEach(x=>{const on=x.state==='on';out.push(`<div class="cfRow"><span class="ci">🏃</span><span class="ct">Motion alerts<small>${on?'On':'Off'} in Ring</small></span><button class="cb ${on?'on':''}" data-cf="sw" data-id="${esc(x.entity_id)}">${on?'On':'Off'}</button></div>`)});
+  by('number.',/volume/).forEach(x=>{const a=x.attributes;out.push(`<div class="cfRow"><span class="ci">🔔</span><span class="ct">Volume<small>Doorbell chime and speaker</small></span><input type="range" data-cf="num" data-id="${esc(x.entity_id)}" min="${a.min??0}" max="${a.max??10}" step="${a.step??1}" value="${esc(x.state)}"></div>`)});
+  const sig=by('sensor.',/signal_strength/).find(x=>!isNaN(+x.state)),cat=by('sensor.',/wi_fi_signal_category/).find(x=>!['unknown','unavailable','undefined'].includes(x.state)),bat=by('sensor.',/battery/).find(x=>!isNaN(+x.state));
+  if(sig||cat||bat)out.push(`<div class="cfRow"><span class="ci">📶</span><span class="ct">Connection<small>${[cat&&cat.state,sig&&Math.round(sig.state)+' dBm',bat&&'Battery '+Math.round(bat.state)+'%'].filter(Boolean).join(' · ')}</small></span></div>`);
+  by('button.',/set_system_date|sync/).forEach(x=>out.push(`<div class="cfRow"><span class="ci">🕐</span><span class="ct">Camera clock<small>Fixes a wrong time stamp</small></span><button class="cb" data-cf="btn" data-id="${esc(x.entity_id)}">Sync</button></div>`));
+  return out.join('')}
+function renderCamFeat(){const b=$('camFeat');if(!CAM.live||CAM.featDrag)return;const h=camFeatHTML();if(b._h!==h){b._h=h;b.innerHTML=h}}
+async function openCamFeat(c){const b=$('camFeat');b._h=null;b.innerHTML='';CAM.sib=null;clearInterval(CAM.ft);
+  try{const sib=await camSiblings(c);if(CAM.live!==c.entity_id)return;CAM.sib=sib;renderCamFeat();CAM.ft=setInterval(renderCamFeat,2500)}catch(e){}}
+$('camFeat').addEventListener('click',async e=>{const t=e.target.closest('[data-cf]');if(!t||t.dataset.cf==='num')return;buzz();const id=t.dataset.id,k=t.dataset.cf,st=(HA.all||[]).find(x=>x.entity_id===id);
+  try{
+    if(k==='siren'){if(st&&st.state==='on'){await haFetch('/api/services/siren/turn_off',{entity_id:id});vlog('feat',{k:'siren_off'})}
+      else{if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Tap again';setTimeout(()=>{delete t.dataset.sure;t.textContent='Sound'},3000);return}
+        delete t.dataset.sure;await haFetch('/api/services/siren/turn_on',{entity_id:id});vlog('feat',{k:'siren_on'});toast('Siren sounding')}}
+    else if(k==='sw'){await haFetch('/api/services/switch/turn_'+(st&&st.state==='on'?'off':'on'),{entity_id:id});vlog('feat',{k:'motion'})}
+    else if(k==='btn'){await haFetch('/api/services/button/press',{entity_id:id});toast('Camera clock synced');vlog('feat',{k:'clock'})}
+    setTimeout(()=>{try{pull&&loadMeta().then(()=>haFetch('/api/states')).then(pull).then(renderCamFeat).catch(()=>{})}catch(_){}},900);
+  }catch(err){toast("The camera didn't respond")}});
+$('camFeat').addEventListener('input',e=>{const t=e.target.closest('[data-cf="num"]');if(!t)return;CAM.featDrag=true;clearTimeout(t._t);t._t=setTimeout(async()=>{try{await haFetch('/api/services/number/set_value',{entity_id:t.dataset.id,value:+t.value});vlog('feat',{k:'volume'})}catch(_){toast("Couldn't change the volume")}CAM.featDrag=false},350)});
+// Snapshot: save the current picture
+function camSnapSave(){const v=$('camVid'),im=$('camImg'),src=!v.hidden&&v.videoWidth?v:im;if(!src||!(src.videoWidth||src.naturalWidth))return toast('Nothing to save yet');
+  try{const cv=document.createElement('canvas');cv.width=src.videoWidth||src.naturalWidth;cv.height=src.videoHeight||src.naturalHeight;cv.getContext('2d').drawImage(src,0,0);
+    cv.toBlob(b=>{if(!b)return toast("Couldn't save the picture");const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=($('camName').textContent||'camera').replace(/\W+/g,'_')+'_'+new Date().toISOString().slice(0,16).replace(/\D/g,'')+'.jpg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Picture saved');vlog('feat',{k:'snapshot'})},'image/jpeg',.92)}
+  catch(e){toast("This camera's picture can't be saved from here")}}
+$('camSnapBtn').addEventListener('click',()=>{buzz();camSnapSave()});
+// Pinch or double-tap to zoom the picture, drag to move around
+var Z={s:1,x:0,y:0,p:{},d0:0,s0:1,last:0};
+function zApply(){const w=$('camWrap'),r=w.getBoundingClientRect();Z.s=Math.max(1,Math.min(5,Z.s));
+  const mx=(Z.s-1)*r.width,my=(Z.s-1)*r.height;Z.x=Math.min(0,Math.max(-mx,Z.x));Z.y=Math.min(0,Math.max(-my,Z.y));
+  const t=Z.s===1?'':`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;$('camVid').style.transform=$('camImg').style.transform=t;w.classList.toggle('zoomed',Z.s>1)}
+function zReset(){Z.s=1;Z.x=Z.y=0;Z.p={};zApply()}
+(function(){const w=$('camWrap');
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;Z.p[e.pointerId]=[e.clientX,e.clientY];try{w.setPointerCapture(e.pointerId)}catch(_){}
+    const k=Object.keys(Z.p);if(k.length===2){const a=Z.p[k[0]],b=Z.p[k[1]];Z.d0=Math.hypot(a[0]-b[0],a[1]-b[1]);Z.s0=Z.s}
+    if(k.length===1){const n=Date.now();if(n-Z.last<300){if(Z.s>1)zReset();else{const r=w.getBoundingClientRect();Z.s=2.5;Z.x=-(e.clientX-r.left)*1.5;Z.y=-(e.clientY-r.top)*1.5;zApply()}Z.last=0}else Z.last=n}});
+  w.addEventListener('pointermove',e=>{const q=Z.p[e.pointerId];if(!q)return;const k=Object.keys(Z.p),r=w.getBoundingClientRect();
+    if(k.length===2){Z.p[e.pointerId]=[e.clientX,e.clientY];const a=Z.p[k[0]],b=Z.p[k[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(Z.d0){const cx=(a[0]+b[0])/2-r.left,cy=(a[1]+b[1])/2-r.top,ns=Math.max(1,Math.min(5,Z.s0*d/Z.d0)),f=ns/Z.s;Z.x=cx-(cx-Z.x)*f;Z.y=cy-(cy-Z.y)*f;Z.s=ns;zApply()}}
+    else if(Z.s>1){Z.x+=e.clientX-q[0];Z.y+=e.clientY-q[1];Z.p[e.pointerId]=[e.clientX,e.clientY];zApply()}});
+  ['pointerup','pointercancel'].forEach(ev=>w.addEventListener(ev,e=>{delete Z.p[e.pointerId];Z.d0=0}));})();
 var FS={on:false,t:null,land:true,home:null};
 function fsSync(){if(!FS.on)return;document.querySelectorAll('#camFs [data-fs]').forEach(b=>{const o=$(b.dataset.fs);b.disabled=o.disabled;b.classList.toggle('on',o.classList.contains('on'));b.querySelector('i').textContent=o.querySelector('i').textContent})}
 function fsPoke(){const f=$('camFs');f.classList.remove('hideui');clearTimeout(FS.t);FS.t=setTimeout(()=>{if(FS.on&&!CAM.hold)f.classList.add('hideui')},3500)}
@@ -1958,7 +2023,7 @@ $('camReboot').addEventListener('click',async()=>{const info=CAM.info[CAM.live]|
   try{await haFetch('/api/services/button/press',{entity_id:info.reboot});toast('Restarting — back in about 3 minutes')}catch(e){toast("Couldn't restart the camera")}});
 $('camToTv').addEventListener('click',async()=>{const d=firstTV();if(!d||!CAM.live)return toast('No TV found');buzz();
   try{await haFetch('/api/services/camera/play_stream',{entity_id:CAM.live,media_player:d.castId,format:'hls'});toast('Showing on '+d.n)}catch(e){toast("Couldn't send the camera to the TV")}});
-new MutationObserver(()=>{document.documentElement.classList.toggle('camopen',$('camSh').classList.contains('open'));if(!$('camSh').classList.contains('open')&&CAM.live){fsClose();ptzEnd();window.joyStop&&joyStop();camAudioStop();camStop();CAM.live=null;$('camImg').removeAttribute('src');$('camVid').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{document.documentElement.classList.toggle('camopen',$('camSh').classList.contains('open'));if(!$('camSh').classList.contains('open')&&CAM.live){fsClose();ptzEnd();window.joyStop&&joyStop();clearInterval(CAM.ft);zReset();camAudioStop();camStop();CAM.live=null;$('camImg').removeAttribute('src');$('camVid').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}}).observe($('camSh'),{attributes:true,attributeFilter:['class']});
 
 // ---------- Network ----------
 var NET={hist:null,histAt:0,lat:null,haLat:null,latAt:0};
