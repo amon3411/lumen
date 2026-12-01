@@ -1,5 +1,7 @@
-**Vesta 1.25.3**
+**Vesta 1.26.0 — Share links join by themselves**
 
-- The iPhone/web copy now checks for a newer version on its own and reloads into it, since Home Assistant lets browsers cache the page for a month.
+- Opening a share link on an iPhone now connects to your home straight away (no extra tap) when it points at your home network or Tailscale and includes the key.
+- The link stays in Safari's address bar, so "Add to Home Screen" saves it and the new app opens already connected. A small tip shows how.
+- Links to other addresses still ask you to tap Connect first.
 
-Includes 1.25.2, 1.25.1, 1.25.0 (share your home by QR or link), 1.24.x, 1.23.x and 1.22.0.
+Includes 1.25.x (share by QR or link), 1.24.x, 1.23.x and 1.22.0.
