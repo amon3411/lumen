@@ -861,7 +861,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.25.1';
+const VESTA_V='1.25.2';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2909,7 +2909,7 @@ function joinLink(withKey){
   const urls=[S.ha.url,...HA_CANDIDATES].map(u=>String(u||'').replace(/\/$/,'')).filter((u,i,a)=>u&&a.indexOf(u)===i&&['lan','tailscale'].includes(hostKind(u))).slice(0,2);
   const o={u:urls,n:'Home'};if(withKey&&S.ha.token)o.t=S.ha.token;
   const lan=urls.find(u=>hostKind(u)==='lan')||urls[0]||S.ha.url;
-  return lan.replace(/\/$/,'')+'/local/vesta.html#join='+b64e(o)}
+  return lan.replace(/\/$/,'')+'/local/vesta.html?v='+VESTA_V+'#join='+b64e(o)}
 function copyText(t){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t)}catch(e){}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok?Promise.resolve():Promise.reject()}
 function renderShare(){
