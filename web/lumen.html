@@ -866,7 +866,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.27.1';
+const VESTA_V='1.28.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -914,7 +914,7 @@ const setHTML=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
 let cur=null,partyTimer=null;
 
 // ---------- Home Assistant ----------
-const HA={cfgEnts:new Set(),live:false,lights:[],meta:{},lastLocal:0,pend:{},timers:{},poll:null,dragging:false};
+const HA={cfgEnts:new Set(),live:false,lights:[],meta:{},lastLocal:0,pend:{},flaky:{},timers:{},poll:null,dragging:false};
 const LIGHTS=()=>(HA.live||S.ha.use?HA.lights:S.lights).filter(l=>!(String(l.id) in S.hidden)&&!(l.alias||[]).some(a=>a in S.hidden));
 async function haFetch(path,body,text){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);let r;
@@ -965,7 +965,7 @@ function buildLights(st,prev){
   const by={};all.forEach(l=>{const k=l.name.trim().toLowerCase().replace(/\s+(socket|switch|plug)$/,'');(by[k]=by[k]||[]).push(l)});
   HA.twins={};
   const out=Object.values(by).map(g=>{if(g.length<2)return g[0];
-    g.sort((a,b)=>(a.na-b.na)||(b.local-a.local));const pick=g[0];
+    const fl=x=>(HA.flaky[x.id]||0)>Date.now()?1:0;g.sort((a,b)=>(a.na-b.na)||(fl(a)-fl(b))||(b.local-a.local));const pick=g[0];
     const roomed=g.find(x=>x.room!=='Other');if(pick.room==='Other'&&roomed)pick.room=roomed.room;
     pick.alias=g.slice(1).map(x=>x.id);g.slice(1).forEach(x=>HA.twins[x.id]=pick.id);return pick});
   return out.sort((a,b)=>a.room.localeCompare(b.room)||(a.na-b.na)||a.name.localeCompare(b.name));
@@ -990,8 +990,13 @@ async function send(l){
   const t0=performance.now(),loc=(HA.meta[l.id]||{}).local?1:0;
   try{await sendNow(l);vlog('cmd',{id:l.id.split('.')[1].slice(0,32),loc,on:l.on?1:0,ms:vms(t0)})}
   catch(e){vlog('cmd',{id:l.id.split('.')[1].slice(0,32),loc,ok:0,ms:vms(t0),e:String(e.message||e).slice(0,80)});
-    if(e instanceof TypeError){setStatus('err','Offline — retrying');toast("Couldn't reach Home Assistant")}
-    else toast(`${l.name} didn't respond — it may be out of range or offline`)}
+    if(e instanceof TypeError){setStatus('err','Offline — retrying');toast("Couldn't reach Home Assistant");return}
+    // Local copy failed: send the same command through its cloud twin, and prefer the twin for 15 minutes.
+    const tw=(l.alias||[]).find(id=>{const x=(HA.all||[]).find(s=>s.entity_id===id);return x&&x.state!=='unavailable'});
+    if(tw){HA.flaky[l.id]=Date.now()+15*60000;
+      try{const t1=performance.now();await sendNow({...l,id:tw,minK:Math.max(l.minK,2000),maxK:Math.min(l.maxK,6500)});vlog('cmd',{id:tw.split('.')[1].slice(0,32),loc:0,fb:1,on:l.on?1:0,ms:vms(t1)});
+        setTimeout(()=>{try{HA.lights=buildLights(HA.all,Object.fromEntries(HA.lights.map(x=>[x.id,x])));render()}catch(_){}},300);return}catch(e2){}}
+    toast(`${l.name} didn't respond — it may be out of range or offline`)}
 }
 async function sendNow(l){
   {
@@ -1036,7 +1041,7 @@ async function connect(quiet){
     setStatus('live','Home Assistant');
     clearInterval(HA.poll);
     HA.poll=setInterval(async()=>{
-      if(!HA.live||HA.dragging||Date.now()-HA.lastLocal<3000||partyTimer)return;
+      if(document.hidden||!HA.live||HA.dragging||Date.now()-HA.lastLocal<3000||partyTimer)return;
       if(!HA.wsLive)haLive();
       if(HA.wsLive&&Date.now()-(HA.lastFull||0)<300000)return; // live updates cover changes; full refresh every 5 min as a safety net
       try{await pull();render();setStatus('live','Home Assistant')}catch(e){setStatus('err','Offline — retrying')}
@@ -2481,7 +2486,7 @@ async function bdSend(name){
 $('mediaList').addEventListener('click',e=>{const b=e.target.closest('[data-bdcard]');if(!b)return;const k=b.dataset.bdcard;
   if(k==='remote'){$('bdMeta').textContent=bdLabel();$('bdSh').classList.add('open');$('backdrop').classList.add('open');return}bdSend(k)});
 $('bdSh').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(b)bdSend(b.dataset.bd)});
-setInterval(()=>{if(S.view==='media'||$('bdSh').classList.contains('open'))bdStatus()},5000);
+setInterval(()=>{if(!document.hidden&&(S.view==='media'||$('bdSh').classList.contains('open')))bdStatus()},5000);
 
 window.lumenBack=()=>{if(window.BM&&BM.on){babyStop();return true}if(window.FS&&FS.on){fsClose();return true}if(document.querySelector('.sheet.open')){closeAll();return true}return false};;$('connClose').onclick=closeAll;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
@@ -2624,7 +2629,7 @@ async function loadEnergy(){
   }catch(e){HA.energyErr=e.message}
   $('sDay').textContent=fmtWh(avgDaily());if($('energy').classList.contains('open'))renderEnergy();
 }
-setInterval(loadEnergy,10*60000);
+setInterval(()=>{if(!document.hidden)loadEnergy()},10*60000);
 function renderEnergy(){
   const E=energyLog(),avg=avgDaily(),today=E[dayKey(Date.now())];
   $('eAvg').textContent=fmtWh(avg);$('eToday').textContent=fmtWh(today??0);
