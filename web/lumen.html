@@ -489,6 +489,23 @@
   .capbar{height:8px;border-radius:4px;background:rgba(128,128,128,.25);margin-top:8px;overflow:hidden}.capbar i{display:block;height:100%;border-radius:4px}
   .capcard{cursor:pointer;margin-bottom:12px}
   .mempty{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
+
+  /* TV remote: uniform buttons, no inherited row box */
+  #tvSh h3{align-items:flex-start;gap:12px}
+  #tvSh .meta{margin:4px 0 14px}
+  #tvSh .seg{margin:0 0 18px}
+  #tvSh .pad{grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:10px;margin:0 0 22px}
+  #tvSh .pad .mbtn{width:72px;height:72px}
+  #tvSh .pad .ok{font-size:17px}
+  #tvSh .rcRow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center;background:var(--card2);border-radius:18px;padding:10px 8px;margin:0 0 14px}
+  #tvSh .rcRow .mbtn{width:46px;height:46px;background:transparent}
+  #tvSh .rcRow .mbtn:active,#tvSh .pad .mbtn:active{transform:scale(.92);background:color-mix(in srgb,var(--accent) 25%,var(--card2))}
+  #tvSh .rcAct{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+  #tvSh .rcAct .ghost,#tvSh .rcAct .primary{height:48px;padding:0 10px;border-radius:14px;font-size:14px;font-weight:600;background:var(--card2);border:0;color:var(--text)}
+  #tvSh .rcAct .ghost:active{background:color-mix(in srgb,var(--accent) 25%,var(--card2))}
+  /* lock page scroll behind any open sheet */
+  html.sheetOpen,html.sheetOpen body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+  .sheet{overscroll-behavior:contain;touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -711,7 +728,7 @@
     <button class="mbtn" data-key="DPAD_RIGHT" aria-label="Right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <span></span><button class="mbtn" data-key="DPAD_DOWN" aria-label="Down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><span></span>
   </div>
-  <div class="mrow">
+  <div class="rcRow">
     <button class="mbtn" data-key="BACK" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="mbtn" data-key="HOME" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></svg></button>
     <button class="mbtn" data-key="MEDIA_PLAY_PAUSE" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l9 8-9 8zM15 5h3v14h-3z"/></svg></button>
@@ -719,7 +736,7 @@
     <button class="mbtn" data-rc="mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/></svg></button>
     <button class="mbtn" data-rc="volup" aria-label="Volume up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4zM16 12h6M19 9v6"/></svg></button>
   </div>
-  <div class="apps" style="margin-top:14px">
+  <div class="rcAct">
     <button class="ghost" data-rc="aspect">4:3 / Wide</button>
     <button class="ghost" data-key="SETTINGS">Picture settings</button>
   </div>
@@ -727,7 +744,7 @@
   <div class="tvpane" data-pane="apps" hidden><div id="tvAppsBox"></div></div>
   <div class="tvpane" data-pane="inputs" hidden><div id="tvAdbBox"></div></div>
   <div class="tvpane" data-pane="cast" hidden>
-  <div class="apps" style="margin-top:14px">
+  <div class="rcAct">
     <button class="ghost" data-cast="mirror" id="mirrorBtn">Mirror this phone</button>
     <button class="ghost" data-cast="stop">Stop casting</button>
   </div>
@@ -866,7 +883,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.28.0';
+const VESTA_V='1.28.1';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2989,6 +3006,10 @@ setTimeout(()=>{if(/[#&]join=/.test(location.hash)){const h=location.hash;if(isS
   async function chk(){try{const t=await fetch(location.pathname+'?chk='+Date.now(),{cache:'reload'}).then(r=>r.text()),m=t.match(/const VESTA_V='([\d.]+)'/);
     if(m&&cmp(m[1],VESTA_V)>0&&!sessionStorage.getItem('vup'+m[1])){sessionStorage.setItem('vup'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}}
   setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+</script>
+<script>
+(function(){const upd=()=>document.documentElement.classList.toggle('sheetOpen',!!document.querySelector('.sheet.open:not(.camPage)'));
+const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['class']}));})();
 </script>
 </body>
 </html>
