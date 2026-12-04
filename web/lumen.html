@@ -477,6 +477,8 @@
   .bdbar{margin-top:10px;justify-content:space-around}.mcard.na{opacity:.6}
   .fav{flex:none;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
   .fav.on{background:var(--accent);color:#1a1a1a;border-color:transparent}
+  .spkapp{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;height:38px;border:0;border-radius:12px;background:rgba(128,128,128,.16);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;position:relative}
+  .spkapp svg{width:15px;height:15px}.spkapp:active{background:rgba(128,128,128,.3)}
   .spkset{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:2px}
   .spkset label{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);height:26px;margin:0}.spkset label span{width:52px}
   .spkset input[type=range]{flex:1;height:4px;border-radius:2px;background:rgba(128,128,128,.28)}.spkset input[type=range]::-webkit-slider-thumb{width:14px;height:14px;border:none}
@@ -883,7 +885,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.28.1';
+const VESTA_V='1.29.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1456,11 +1458,16 @@ function spkHTML(d,i){
         ${ex.toggles.length?`<div class="tg">${ex.toggles.map(([e,l])=>`<button class="fav ${e.state==='on'?'on':''}" data-sw="${e.entity_id}">${l}</button>`).join('')}</div>`:''}</div>`;
     }
   }
-  return h+'</div>';
+  return h+`<button class="spkapp" data-m="sonosapp">Open Sonos app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>`;
 }
 // keep the progress bar moving without redrawing the card
 setInterval(()=>{if(S.view!=='media'||!MP.list)return;document.querySelectorAll('#mediaList .spk').forEach(el=>{const d=MP.list[+el.dataset.mi];if(!d)return;const a=d.s.attributes,dur=+a.media_duration||0;if(!dur||d.s.state!=='playing')return;
   const p=spkPos(a,true),bar=el.querySelector('[data-bar]');if(bar&&!MP.seeking)bar.style.width=(p/dur*100).toFixed(1)+'%';const pe=el.querySelector('[data-pos]');if(pe)pe.textContent=fmtT(p)})},1000);
+function openSonos(){
+  try{if(window.VestaNative&&VestaNative.openApp){if(!VestaNative.openApp('com.sonos.acr2')&&!VestaNative.openApp('com.sonos.acr')){toast('Sonos app not installed');location.href='https://play.google.com/store/apps/details?id=com.sonos.acr2'}return}}catch(e){}
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){location.href='sonos://';setTimeout(()=>{if(!document.hidden)location.href='https://apps.apple.com/app/sonos/id1488977981'},1500);return}
+  window.open('https://www.sonos.com/en-us/sonos-app','_blank')
+}
 let volT=null;
 async function mpCall(svc,d,data={},domain='media_player'){
   HA.lastLocal=Date.now();const t0=performance.now();
@@ -1482,6 +1489,7 @@ $('mediaList').addEventListener('click',e=>{
     case 'shuffle':buzz();mpCall('shuffle_set',id,{shuffle:!a.shuffle});break;
     case 'repeat':{buzz();const n={off:'all',all:'one',one:'off'}[a.repeat||'off'];mpCall('repeat_set',id,{repeat:n});toast('Repeat '+({all:'all',one:'this track',off:'off'})[n]);break}
     case 'volup':case 'voldn':{const v=Math.max(0,Math.min(1,(a.volume_level||0)+(b.dataset.m==='volup'?.05:-.05)));a.volume_level=v;const c=b.closest('.spk');c.querySelector('[data-m="vol"]').value=Math.round(v*100);c.querySelector('[data-pct]').textContent=Math.round(v*100)+'%';mpCall('volume_set',id,{volume_level:+v.toFixed(2)});break}
+    case 'sonosapp':openSonos();break;
     case 'spkset':MP.spkOpen[d.n]=!MP.spkOpen[d.n];renderMedia();break;
   }
 });
