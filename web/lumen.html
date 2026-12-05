@@ -1210,7 +1210,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.37.2';
+const VESTA_V='1.37.3';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -3066,6 +3066,18 @@ function renderDisp(){
 $('dispBtn').onclick=()=>{renderLook();renderDisp();$('disp').classList.add('open');$('backdrop').classList.add('open')};
 $('dispClose').onclick=closeAll;
 $('newFxBtn').onclick=()=>openFxEd(null);
+// Only offer colours that read well on the selected theme (enough contrast against its background and cards).
+const ACCENT_POOL=['#f7c948','#ffc857','#f0a43a','#ff9f0a','#ff7a45','#ff5a3c','#e5484d','#f28b82','#ff8fb1','#e255a1','#c58af9','#8b7bff','#6b5bb5','#3d6fa8','#3695dd','#1f7fd1','#6fb7ff','#78d9ec','#00caff','#2f8f8f','#1fa8a0','#5fd6a4','#81c995','#5f7f4a','#3c9d5a','#d19a1c','#b5546b','#8a3d6b','#4a5563'];
+const cssRgb=v=>{v=(v||'').trim();if(/^#[0-9a-f]{6}$/i.test(v))return hexRgb(v);if(/^#[0-9a-f]{3}$/i.test(v))return [1,2,3].map(i=>parseInt(v[i]+v[i],16));const m=v.match(/[\d.]+/g);return m&&m.length>=3?m.slice(0,3).map(Number):null};
+const relL=c=>{const f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const ctr=(a,b)=>{const x=relL(a),y=relL(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function accentChoices(){
+  const cs=getComputedStyle(document.documentElement),bg=cssRgb(cs.getPropertyValue('--bg')),card=cssRgb(cs.getPropertyValue('--card'))||bg;
+  if(!bg)return ACCENTS;
+  const sc=h=>{const c=hexRgb(h);return Math.min(ctr(c,bg),ctr(c,card)+.4)};
+  const ok=ACCENT_POOL.filter(h=>sc(h)>=3);
+  return ok.length>=6?ok:ACCENT_POOL.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,8)}
+const nearestOf=(list,hex)=>{if(!list.length||!/^#[0-9a-f]{6}$/i.test(hex||''))return hex;const a=hexRgb(hex);return list.map(h=>[h,hexRgb(h).reduce((t,x,m)=>t+(x-a[m])**2,0)]).sort((x,y)=>x[1]-y[1])[0][0]};
 // Picking a theme keeps your colour. Colours only change when you pick a colour (or a preset).
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const nearestScheme=(th,hex)=>{const sc=SCHEMES[th];if(!sc||!/^#[0-9a-f]{6}$/i.test(hex||''))return 0;const a=hexRgb(hex);let best=0,bd=1e9;sc.forEach(([n,v],k)=>{const b=hexRgb(v['--ta']),d=a.reduce((t,x,m)=>t+(x-b[m])**2,0);if(d<bd){bd=d;best=k}});return best};
@@ -3136,7 +3148,7 @@ $('addTop').onclick=()=>openAdd();
 function renderLook(){
   $('presetGrid').innerHTML=PRESETS.map(p=>`<button data-preset="${p.k}" class="${S.look.preset===p.k?'active':''}"><div class="pv" style="background:${p.pv[0]}">${p.pv.slice(1).map(c=>`<span style="background:${c}"></span>`).join('')}</div><b>${p.n}</b><small>${p.d}</small></button>`).join('');
   $('themeGrid').innerHTML=THEMES.map(([k,n,c])=>`<button data-theme-opt="${k}" class="${S.look.theme===k?'active':''}"><div class="pv">${c.map(x=>`<span style="background:${x}"></span>`).join('')}</div>${n}</button>`).join('');
-  {const sc=SCHEMES[S.look.theme];$('accLbl').textContent=sc?'Color scheme':'Accent color';if(sc)$('accentRow').innerHTML=sc.map(([n,v],i)=>`<button data-scheme="${i}" class="${(S.look.scheme||0)===i?'active':''}" style="background:${v['--ta']}" title="${n}" aria-label="${n}"></button>`).join('');else $('accentRow').innerHTML=ACCENTS.map(a=>`<button data-accent="${a}" class="${S.look.accent===a?'active':''}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('')}
+  {const sc=SCHEMES[S.look.theme];$('accLbl').textContent=sc?'Color scheme':'Accent color';if(sc)$('accentRow').innerHTML=sc.map(([n,v],i)=>`<button data-scheme="${i}" class="${(S.look.scheme||0)===i?'active':''}" style="background:${v['--ta']}" title="${n}" aria-label="${n}"></button>`).join('');else $('accentRow').innerHTML=accentChoices().map(a=>`<button data-accent="${a}" class="${S.look.accent===a?'active':''}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('')}
   document.querySelectorAll('[data-look]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('active',S.look[sg.dataset.look]===b.dataset.v)));
   $('homeIn').value=S.look.home;
 }
@@ -3144,7 +3156,7 @@ $('disp').addEventListener('click',e=>{
   const th=e.target.closest('[data-theme-opt]'),ac=e.target.closest('[data-accent]'),sch=e.target.closest('[data-scheme]'),lk=e.target.closest('[data-look] button'),pr=e.target.closest('[data-preset]');
   if(!th&&!ac&&!sch&&!lk&&!pr)return;
   if(pr){const p=PRESETS.find(x=>x.k===pr.dataset.preset);S.look.preset=p.k;Object.assign(S.look,p.look);Object.assign(S.display,p.disp);renderDisp()}e.stopImmediatePropagation();
-  if(th){S.look.theme=th.dataset.themeOpt;if(SCHEMES[S.look.theme])S.look.scheme=nearestScheme(S.look.theme,S.look.accent)}
+  if(th){S.look.theme=th.dataset.themeOpt;if(SCHEMES[S.look.theme])S.look.scheme=nearestScheme(S.look.theme,S.look.accent);else{applyLook();const bg=cssRgb(getComputedStyle(document.documentElement).getPropertyValue('--bg'));if(bg&&/^#[0-9a-f]{6}$/i.test(S.look.accent||'')&&ctr(hexRgb(S.look.accent),bg)<3)S.look.accent=nearestOf(accentChoices(),S.look.accent)}}
   if(ac)S.look.accent=ac.dataset.accent;
   if(sch){S.look.scheme=+sch.dataset.scheme;S.look.accent=SCHEMES[S.look.theme][S.look.scheme][1]['--ta']}
   if(lk)S.look[lk.parentElement.dataset.look]=lk.dataset.v;
