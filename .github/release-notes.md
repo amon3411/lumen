@@ -1,5 +1,3 @@
-**Vesta 1.37.0 — Type on the TV with your phone keyboard**
+**Vesta 1.37.1 — Colours stay with their own theme**
 
-- TV remote > **Keyboard**: opens a text box with your phone keyboard. What you type is sent to the TV's text box as you type, with Delete, Clear and Enter buttons.
-- While the TV remote is open, Vesta also checks every few seconds whether the TV is showing its on-screen keyboard, and pops the phone keyboard up for you.
-- Needs Home Assistant's ADB connection to the TV (already set up for yours).
+- Picking an accent colour or a colour scheme now changes only the theme you're on. Each theme remembers its own colour, and switching themes no longer carries colours across or resets them.
