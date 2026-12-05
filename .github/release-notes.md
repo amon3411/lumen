@@ -1,5 +1,4 @@
-**Vesta 1.34.0 — Browse and download all Frigate footage**
+**Vesta 1.35.0 — Camera settings and position lock**
 
-- Security tab > Recordings > "Browse all footage": pick a camera, day and hour, then play any 5-minute part. It plays on to the next part by itself.
-- Download a 5-minute part or a whole hour to your phone's Downloads/Vesta folder.
-- The existing clip "Download" button now saves to the same folder in the Android app.
+- Camera screen: new **Lock position** button. While locked, the joystick, arrows and full-screen controls can't move the camera. It is remembered per camera, and there is a matching lock button in full screen.
+- New **Camera settings** section on each camera: switches (night vision, status LED and similar), dropdowns (like sensitivity) and sliders, taken from whatever the camera exposes in Home Assistant.

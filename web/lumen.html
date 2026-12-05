@@ -398,6 +398,10 @@
   .camPage .ptzSpeed{max-width:320px;margin:0 auto;width:100%}
   html.camopen body{overflow:hidden}
   #camSh img,#camSh video{width:100%;border-radius:12px;background:#000;display:block;min-height:120px}
+  #ptzLock{width:100%;min-height:44px;margin-bottom:10px;font-weight:600}#ptzLock.on{background:var(--accent);border-color:var(--accent);color:var(--tf,#fff)}
+  #camPtz.locked .joy,#camPtz.locked .ptzSpeed{opacity:.3;pointer-events:none}.fsPtz.locked{opacity:.3;pointer-events:none}
+  .cfHead{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:10px 2px 2px;font-weight:700}
+  .cfRow select{max-width:48%;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:13px;padding:0 8px}
   .vodChips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;flex:none}
   .vodChips button{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .vodChips button.on{background:var(--accent);border-color:var(--accent);color:var(--tf,#fff)}
@@ -1129,6 +1133,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
     </div>
     <div id="camFeat"></div>
     <div id="camPtz" hidden>
+      <button class="ghost" id="ptzLock" aria-pressed="false">🔓 Lock position</button>
       <div class="joy" id="ptzPad"><b class="ju">▲</b><b class="jl">◀</b><b class="jr">▶</b><b class="jd">▼</b><i class="knob"></i></div>
       <label class="ptzSpeed">Slow<input type="range" id="ptzSpeed" min="0.1" max="1" step="0.1" value="0.5">Fast</label>
       <p class="hint" style="margin:6px 0 0">Drag the dot to pan and tilt</p>
@@ -1148,6 +1153,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
     <button data-fs="camSound" aria-label="Sound"><i>🔇</i></button>
     <button data-fs="camNoise" aria-label="Noise filter"><i>〰️</i></button>
     <button data-fs="camBaby" aria-label="Cry alert"><i>👶</i></button>
+    <button id="fsLock" aria-label="Lock position"><i>🔓</i></button>
     <button id="fsRotate" aria-label="Rotate"><i>⟳</i></button>
   </div>
 </div>
@@ -1195,7 +1201,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.34.0';
+const VESTA_V='1.35.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2190,7 +2196,7 @@ $('camList').addEventListener('click',e=>{
   const t=e.target.closest('[data-cam]');if(!t)return;const c=camStates().find(x=>x.entity_id===t.dataset.cam);if(!c)return;
   const info=CAM.info[c.entity_id]||{};
   CAM.live=c.entity_id;$('camName').textContent=camName(c);$('camLive').textContent=camExtra(c);camBadge('Connecting…');camAudioReset();
-  $('camPtz').hidden=!info.ptz;$('camReboot').hidden=!info.reboot;$('camReboot').textContent='Restart camera';
+  $('camPtz').hidden=!info.ptz;ptzLockApply();$('camReboot').hidden=!info.reboot;$('camReboot').textContent='Restart camera';
   $('camInfo').textContent=[[info.maker,info.model].filter(Boolean).join(' '),info.area,''].filter(Boolean).join(' · ');
   const img=$('camImg'),vid=$('camVid');vid.hidden=true;img.hidden=false;
   const mjpeg=()=>{if(CAM.live!==c.entity_id)return;vid.hidden=true;img.hidden=false;camBadge('Live',true);camAudioHint('This camera’s live view here has no sound, so the noise filter and cry alert aren’t available.');
@@ -2420,8 +2426,16 @@ $('babyMon').addEventListener('click',e=>{if(e.target.closest('button,input'))re
 $('bmSens').addEventListener('input',e=>{BM.sens=+e.target.value;localStorage.setItem('vestaCrySens',BM.sens)});
 // Back button closes the cry-alert screen first
 
+// Position lock: stops accidental pan/tilt. Remembered per camera on this phone.
+function ptzLocks(){try{return JSON.parse(localStorage.getItem('vestaPtzLock')||'{}')}catch(e){return {}}}
+function ptzLocked(){return !!ptzLocks()[CAM.live]}
+function ptzLockApply(){const L=ptzLocked();$('camPtz').classList.toggle('locked',L);$('fsPtz').classList.toggle('locked',L);
+  const b=$('ptzLock');b.classList.toggle('on',L);b.setAttribute('aria-pressed',L?'true':'false');b.textContent=L?'🔒 Position locked · tap to unlock':'🔓 Lock position';
+  $('fsLock').querySelector('i').textContent=L?'🔒':'🔓';$('fsLock').classList.toggle('on',L)}
+function ptzLockToggle(){buzz();const m=ptzLocks(),id=CAM.live;if(!id)return;if(m[id])delete m[id];else{m[id]=1;try{ptzEnd();window.joyStop&&window.joyStop()}catch(e){}}
+  try{localStorage.setItem('vestaPtzLock',JSON.stringify(m))}catch(e){}ptzLockApply();toast(m[id]?'Position locked — the camera won’t move':'Position unlocked')}
 // Pan/tilt: keep nudging the camera while an arrow is held, stop on release
-function ptzSend(dir,stop){const id=CAM.live;if(!id)return;
+function ptzSend(dir,stop){const id=CAM.live;if(!id)return;if(!stop&&ptzLocked())return;
   const d={entity_id:id,move_mode:stop?'Stop':'ContinuousMove'};
   if(!stop){d[dir==='UP'||dir==='DOWN'?'tilt':'pan']=dir;d.continuous_duration=0.6;d.speed=+$('ptzSpeed').value||0.5}
   return haFetch('/api/services/onvif/ptz',d).catch(()=>{if(!stop)toast("The camera didn't respond to the move")})}
@@ -2429,14 +2443,14 @@ function ptzEnd(){const h=CAM.hold;if(!h)return;clearInterval(h.t);h.b.classList
 ['fsPtz'].forEach(pid=>{const pad=$(pid);
   pad.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-ptz]');if(!b)return;e.preventDefault();e.stopPropagation();ptzEnd();buzz();fsPoke();
     try{b.setPointerCapture(e.pointerId)}catch(_){}
-    const dir=b.dataset.ptz;b.classList.add('held');ptzSend(dir);CAM.hold={b,dir,t:setInterval(()=>ptzSend(dir),500)}});
+    if(ptzLocked()){toast('Position is locked');return}const dir=b.dataset.ptz;b.classList.add('held');ptzSend(dir);CAM.hold={b,dir,t:setInterval(()=>ptzSend(dir),500)}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,ptzEnd));
   pad.addEventListener('contextmenu',e=>e.preventDefault())});
 
 // Joystick: drag the dot; direction follows the finger, distance sets speed
 (function(){const pad=$('ptzPad'),knob=pad.querySelector('.knob');let act=false,cur=null,lastSpeed=0;
   const mark=d=>pad.querySelectorAll('b').forEach(b=>b.classList.toggle('held',!!d&&b.className.replace(' held','')==={UP:'ju',DOWN:'jd',LEFT:'jl',RIGHT:'jr'}[d]));
-  function send(dir,sp){const id=CAM.live;if(!id)return;const d={entity_id:id,move_mode:'ContinuousMove',continuous_duration:0.6,speed:sp};d[dir==='UP'||dir==='DOWN'?'tilt':'pan']=dir;haFetch('/api/services/onvif/ptz',d).catch(()=>toast("The camera didn't respond to the move"))}
+  function send(dir,sp){const id=CAM.live;if(!id||ptzLocked())return;const d={entity_id:id,move_mode:'ContinuousMove',continuous_duration:0.6,speed:sp};d[dir==='UP'||dir==='DOWN'?'tilt':'pan']=dir;haFetch('/api/services/onvif/ptz',d).catch(()=>toast("The camera didn't respond to the move"))}
   function stop(){if(!act)return;act=false;clearInterval(pad._t);pad._t=null;pad.classList.remove('drag');knob.style.transform='';mark(null);if(cur){cur=null;ptzSend(null,true)}}
   function move(e){const r=pad.getBoundingClientRect(),R=r.width/2;let x=e.clientX-(r.left+R),y=e.clientY-(r.top+R);const dist=Math.hypot(x,y),m=R-34;
     const k=dist>m?m/dist:1;knob.style.transform='translate('+x*k+'px,'+y*k+'px)';
@@ -2465,11 +2479,19 @@ function camFeatHTML(){
   const sig=by('sensor.',/signal_strength/).find(x=>!isNaN(+x.state)),cat=by('sensor.',/wi_fi_signal_category/).find(x=>!['unknown','unavailable','undefined'].includes(x.state)),bat=by('sensor.',/battery/).find(x=>!isNaN(+x.state));
   if(sig||cat||bat)out.push(`<div class="cfRow"><span class="ci">📶</span><span class="ct">Connection<small>${[cat&&cat.state,sig&&Math.round(sig.state)+' dBm',bat&&'Battery '+Math.round(bat.state)+'%'].filter(Boolean).join(' · ')}</small></span></div>`);
   by('button.',/set_system_date|sync/).forEach(x=>out.push(`<div class="cfRow"><span class="ci">🕐</span><span class="ct">Camera clock<small>Fixes a wrong time stamp</small></span><button class="cb" data-cf="btn" data-id="${esc(x.entity_id)}">Sync</button></div>`));
+  const reg=CAM.reg||[],okid=id=>{const r=reg.find(x=>x.entity_id===id);return !r||(!r.disabled_by&&!r.hidden_by&&r.entity_category!=='diagnostic')};
+  const nm=x=>{let n=(x.attributes.friendly_name||x.entity_id.split('.')[1].replace(/_/g,' ')),cn=($('camName').textContent||'').trim();if(cn&&n.toLowerCase().startsWith(cn.toLowerCase()))n=n.slice(cn.length).trim();return (n||'Setting').replace(/^./,m=>m.toUpperCase())};
+  const ic=n=>/night|infra|\bir\b/i.test(n)?'🌙':/led|light|lamp/i.test(n)?'💡':/flip|rotat|mirror/i.test(n)?'🔄':/sensitiv/i.test(n)?'🎚️':/record/i.test(n)?'⏺️':/audio|sound|mic/i.test(n)?'🔊':/privacy|cover/i.test(n)?'🙈':'⚙️';
+  const set=[];
+  by('switch.').filter(x=>!/motion/.test(x.entity_id)&&okid(x.entity_id)).forEach(x=>{const on=x.state==='on',n=nm(x);set.push(`<div class="cfRow"><span class="ci">${ic(n)}</span><span class="ct">${esc(n)}<small>${x.state==='unavailable'?'Unavailable':on?'On':'Off'}</small></span><button class="cb ${on?'on':''}" data-cf="sw" data-id="${esc(x.entity_id)}">${on?'On':'Off'}</button></div>`)});
+  by('select.').filter(x=>okid(x.entity_id)).forEach(x=>{const n=nm(x);set.push(`<div class="cfRow"><span class="ci">${ic(n)}</span><span class="ct">${esc(n)}</span><select data-cf="sel" data-id="${esc(x.entity_id)}">${(x.attributes.options||[]).map(o=>`<option ${o===x.state?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`)});
+  by('number.').filter(x=>!/volume/.test(x.entity_id)&&okid(x.entity_id)&&!isNaN(+x.state)).forEach(x=>{const a=x.attributes,n=nm(x);set.push(`<div class="cfRow"><span class="ci">${ic(n)}</span><span class="ct">${esc(n)}<small>${esc(x.state)}</small></span><input type="range" data-cf="num" data-id="${esc(x.entity_id)}" min="${a.min??0}" max="${a.max??100}" step="${a.step??1}" value="${esc(x.state)}"></div>`)});
+  if(set.length)out.push('<div class="cfHead">Camera settings</div>',...set);
   return out.join('')}
 function renderCamFeat(){const b=$('camFeat');if(!CAM.live||CAM.featDrag)return;const h=camFeatHTML();if(b._h!==h){b._h=h;b.innerHTML=h}}
 async function openCamFeat(c){const b=$('camFeat');b._h=null;b.innerHTML='';CAM.sib=null;clearInterval(CAM.ft);
   try{const sib=await camSiblings(c);if(CAM.live!==c.entity_id)return;CAM.sib=sib;renderCamFeat();CAM.ft=setInterval(renderCamFeat,2500)}catch(e){}}
-$('camFeat').addEventListener('click',async e=>{const t=e.target.closest('[data-cf]');if(!t||t.dataset.cf==='num')return;buzz();const id=t.dataset.id,k=t.dataset.cf,st=(HA.all||[]).find(x=>x.entity_id===id);
+$('camFeat').addEventListener('click',async e=>{const t=e.target.closest('[data-cf]');if(!t||t.dataset.cf==='num'||t.dataset.cf==='sel')return;buzz();const id=t.dataset.id,k=t.dataset.cf,st=(HA.all||[]).find(x=>x.entity_id===id);
   try{
     if(k==='siren'){if(st&&st.state==='on'){await haFetch('/api/services/siren/turn_off',{entity_id:id});vlog('feat',{k:'siren_off'})}
       else{if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Tap again';setTimeout(()=>{delete t.dataset.sure;t.textContent='Sound'},3000);return}
@@ -2479,11 +2501,15 @@ $('camFeat').addEventListener('click',async e=>{const t=e.target.closest('[data-
     setTimeout(()=>{try{pull&&loadMeta().then(()=>haFetch('/api/states')).then(pull).then(renderCamFeat).catch(()=>{})}catch(_){}},900);
   }catch(err){toast("The camera didn't respond")}});
 $('camFeat').addEventListener('input',e=>{const t=e.target.closest('[data-cf="num"]');if(!t)return;CAM.featDrag=true;clearTimeout(t._t);t._t=setTimeout(async()=>{try{await haFetch('/api/services/number/set_value',{entity_id:t.dataset.id,value:+t.value});vlog('feat',{k:'volume'})}catch(_){toast("Couldn't change the volume")}CAM.featDrag=false},350)});
+$('camFeat').addEventListener('change',async e=>{const t=e.target.closest('[data-cf="sel"]');if(!t)return;buzz();CAM.featDrag=true;
+  try{await haFetch('/api/services/select/select_option',{entity_id:t.dataset.id,option:t.value});vlog('feat',{k:'select'})}catch(_){toast("The camera didn't accept that setting")}
+  setTimeout(()=>{CAM.featDrag=false;try{pull&&loadMeta().then(()=>haFetch('/api/states')).then(pull).then(renderCamFeat).catch(()=>{})}catch(_){}},900)});
 // Snapshot: save the current picture
 function camSnapSave(){const v=$('camVid'),im=$('camImg'),src=!v.hidden&&v.videoWidth?v:im;if(!src||!(src.videoWidth||src.naturalWidth))return toast('Nothing to save yet');
   try{const cv=document.createElement('canvas');cv.width=src.videoWidth||src.naturalWidth;cv.height=src.videoHeight||src.naturalHeight;cv.getContext('2d').drawImage(src,0,0);
     cv.toBlob(b=>{if(!b)return toast("Couldn't save the picture");const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=($('camName').textContent||'camera').replace(/\W+/g,'_')+'_'+new Date().toISOString().slice(0,16).replace(/\D/g,'')+'.jpg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Picture saved');vlog('feat',{k:'snapshot'})},'image/jpeg',.92)}
   catch(e){toast("This camera's picture can't be saved from here")}}
+$('ptzLock').addEventListener('click',ptzLockToggle);$('fsLock').addEventListener('click',()=>{ptzLockToggle();fsPoke()});
 $('camSnapBtn').addEventListener('click',()=>{buzz();camSnapSave()});
 // Pinch or double-tap to zoom the picture, drag to move around
 var Z={s:1,x:0,y:0,p:{},d0:0,s0:1,last:0};
