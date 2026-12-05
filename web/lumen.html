@@ -398,6 +398,18 @@
   .camPage .ptzSpeed{max-width:320px;margin:0 auto;width:100%}
   html.camopen body{overflow:hidden}
   #camSh img,#camSh video{width:100%;border-radius:12px;background:#000;display:block;min-height:120px}
+  .vodChips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;flex:none}
+  .vodChips button{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .vodChips button.on{background:var(--accent);border-color:var(--accent);color:var(--tf,#fff)}
+  .vodChips button small{display:block;font-weight:400;opacity:.7;font-size:10px}
+  .vodGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+  .vodGrid button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 2px}
+  .vodGrid button small{display:block;font-weight:400;color:var(--muted);font-size:10px}
+  .vodGrid button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .vodGrid button.none{opacity:.35}
+  #vodSh h4{margin:4px 0 0;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+  #vodWrap{background:#000;aspect-ratio:16/9;width:100%;flex:none}#vodVid{width:100%;height:100%;object-fit:contain}
+  #vodSh .vodAct{display:flex;gap:8px}#vodSh .vodAct button{flex:1;min-height:44px;border:0;border-radius:14px;background:var(--card2);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
   .recRow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
   .rec{flex:none;width:168px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 0 9px;text-align:left;color:var(--text);font-family:inherit;cursor:pointer;overflow:hidden}
   .rec img,.rec .noimg{width:100%;aspect-ratio:16/9;object-fit:cover;display:grid;place-items:center;background:#000;font-size:26px}
@@ -1097,6 +1109,11 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <div class="camBar"><a class="ghost" id="recSave" href="#" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;display:grid;place-items:center">⬇ Download</a><button class="ghost" id="recKeep">★ Keep forever</button></div>
   <p class="hint" style="text-align:left">Recorded by Frigate on your Home Assistant box. Clips are kept for 30 days unless you keep them.</p>
 </div>
+<div class="sheet camPage" id="vodSh">
+  <div class="cpTop"><button id="vodBack" aria-label="Back">‹</button><div class="cpTitle"><b>All footage</b><small class="meta" id="vodMeta">Frigate</small></div><span style="width:44px"></span></div>
+  <div class="camWrap" id="vodWrap" hidden><video id="vodVid" controls playsinline></video></div>
+  <div class="cpBody" id="vodBody"></div>
+</div>
 <div class="sheet camPage" id="camSh">
   <div class="cpTop"><button id="camBack" aria-label="Back">‹</button><div class="cpTitle"><b id="camName">Camera</b><small class="meta" id="camLive">Live</small></div><button id="camFull" aria-label="Full screen"><i>⛶</i></button></div>
   <div class="camWrap" id="camWrap"><video id="camVid" playsinline muted autoplay hidden></video><img id="camImg" alt="">
@@ -1178,7 +1195,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.33.2';
+const VESTA_V='1.34.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1582,7 +1599,7 @@ function stopParty(){if(partyTimer){clearInterval(partyTimer);partyTimer=null}}
 
 // ---------- light sheet ----------
 function openSheet(id){cur=viewItems().find(x=>String(x.id)===String(id))||byId(id);if(!cur)return;drawWheel();renderSheet();$('sheet').classList.add('open');$('backdrop').classList.add('open')}
-function closeAll(){if($('add').classList.contains('open'))abortFlow();cur=null;['sheet','conn','shareSh','disp','add','fxEd','energy','presetSh','tvSh','camSh','recSh','rtrSh','bdSh'].forEach(i=>$(i).classList.remove('open'));$('backdrop').classList.remove('open');if(window.scanClose)scanClose()}
+function closeAll(){if($('add').classList.contains('open'))abortFlow();cur=null;['sheet','conn','shareSh','disp','add','fxEd','energy','presetSh','tvSh','camSh','recSh','vodSh','rtrSh','bdSh'].forEach(i=>$(i).classList.remove('open'));$('backdrop').classList.remove('open');if(window.scanClose)scanClose()}
 function renderSheet(){
   const l=cur;$('shName').textContent=l.name;
   const pf=!l.isFx&&fxOf(l.id);
@@ -2210,7 +2227,7 @@ function renderSecRec(){
   if(!FRG.on){setHTML(box,'');return}
   const dur=e=>e.end?Math.max(1,Math.round((e.end-e.start)/1000))+'s':'recording';
   const day=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?'':d.toDateString()===new Date(n-86400000).toDateString()?'Yesterday ':d.toLocaleDateString([],{month:'short',day:'numeric'})+' '};
-  const h='<h2>Recordings</h2>'+(FRG.ev.length?'<div class="recRow">'+FRG.ev.map(e=>`<button class="rec" data-rec="${esc(e.id)}">
+  const h='<h2>Recordings</h2><button class="ghost" data-vod style="width:100%;min-height:44px;margin:0 0 10px">Browse all footage by day and hour</button>'+(FRG.ev.length?'<div class="recRow">'+FRG.ev.map(e=>`<button class="rec" data-rec="${esc(e.id)}">
       ${e.thumb?`<img alt="" loading="lazy" src="${esc(base()+e.thumb)}">`:'<span class="noimg">🎞️</span>'}
       <b>${esc(FRG_LABEL[e.label]||e.label)}${e.sub?' · '+esc(e.sub):''}</b>
       <small>${esc(frgCamName(e.camera))} · ${day(e.start)}${hhmm(e.start)} · ${dur(e)}</small></button>`).join('')+'</div>'
@@ -2227,9 +2244,70 @@ $('secRec').addEventListener('click',async e=>{
     v.src=base()+p;$('recSave').href=base()+p;$('recSave').setAttribute('download',`${ev.camera}-${ev.label}-${ev.id}.mp4`);v.play().catch(()=>{})}
   catch(err){toast("Couldn't load that clip")}
 });
+$('recSave').addEventListener('click',e=>{if(window.VestaNative&&VestaNative.download){e.preventDefault();VestaNative.download($('recSave').href,$('recSave').getAttribute('download')||'clip.mp4');toast('Downloading to your Downloads folder…')}});
 $('recKeep').addEventListener('click',async()=>{const id=($('recSave').href.match(/notifications\/([^/]+)\//)||[])[1];if(!id)return;buzz();
   try{const w=await haWS();await w.call('frigate/event/retain',{instance_id:FRG.inst,event_id:id,retain:true});toast('Kept — this clip won’t be deleted')}catch(e){toast("Couldn't keep the clip")}});
 new MutationObserver(()=>{if(!$('recSh').classList.contains('open')){const v=$('recVid');v.pause();v.removeAttribute('src');v.load()}}).observe($('recSh'),{attributes:true,attributeFilter:['class']});
+
+// ---------- Browse, watch and download all Frigate footage by camera, day and hour ----------
+var VOD={cams:[],cam:null,sum:{},day:null,hour:null,slot:null,busy:false,err:''};
+const VOD_SLOT=300;
+const vodEpoch=(day,hr)=>new Date(day+'T'+String(hr).padStart(2,'0')+':00:00').getTime()/1000;
+const vodPath=(cam,a,b)=>`/api/frigate/${FRG.inst}/recording/${cam}/start/${a}/end/${b}`;
+async function vodSign(path){const w=await haWS();return base()+(await w.call('auth/sign_path',{path,expires:7200})).path}
+async function vodCams(){
+  const w=await haWS(),r=await w.call('media_source/browse_media',{media_content_id:`media-source://frigate/${FRG.inst}/recordings///`});
+  return (r.children||[]).map(c=>{const m=String(c.media_content_id).match(/\/recordings\/([^/]+)\//);return m?{id:m[1],name:c.title}:null}).filter(Boolean)}
+async function vodSummary(cam){
+  if(VOD.sum[cam]&&Date.now()-VOD.sum[cam].at<60000)return VOD.sum[cam].d;
+  const w=await haWS();let r=await w.call('frigate/recordings/summary',{instance_id:FRG.inst,camera:cam});if(typeof r==='string')r=JSON.parse(r);
+  const d=(Array.isArray(r)?r:[]).sort((a,b)=>a.day<b.day?1:-1);VOD.sum[cam]={d,at:Date.now()};return d}
+async function openVod(){
+  buzz();VOD.err='';$('vodWrap').hidden=true;$('vodSh').classList.add('open');renderVod('Loading…');
+  try{VOD.cams=await vodCams();if(!VOD.cam||!VOD.cams.find(c=>c.id===VOD.cam))VOD.cam=VOD.cams[0]&&VOD.cams[0].id;
+    if(VOD.cam){const d=await vodSummary(VOD.cam);VOD.day=VOD.day&&d.find(x=>x.day===VOD.day)?VOD.day:(d[0]&&d[0].day);VOD.hour=null;VOD.slot=null}
+    renderVod()}catch(e){VOD.err=e.message||'error';renderVod()}}
+function renderVod(msg){
+  const b=$('vodBody');if(!b)return;
+  if(msg){setHTML(b,`<p class="mempty">${esc(msg)}</p>`);return}
+  if(VOD.err){setHTML(b,'<p class="mempty">Couldn’t reach Frigate right now. Check that the Frigate add-on is running.</p>');return}
+  if(!VOD.cams.length){setHTML(b,'<p class="mempty">No cameras are recording yet.</p>');return}
+  const days=(VOD.sum[VOD.cam]&&VOD.sum[VOD.cam].d)||[],dd=days.find(x=>x.day===VOD.day);
+  const dlabel=x=>{const d=new Date(x+'T12:00:00'),n=new Date();return d.toDateString()===n.toDateString()?'Today':d.toDateString()===new Date(n-864e5).toDateString()?'Yesterday':d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})};
+  const hrs=dd?dd.hours.slice().sort((a,b)=>+a.hour-+b.hour):[];
+  const hlabel=h=>{const t=new Date(2000,0,1,+h);return t.toLocaleTimeString([],{hour:'numeric'})};
+  let h=`<div class="vodChips">${VOD.cams.map(c=>`<button class="${c.id===VOD.cam?'on':''}" data-vcam="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`;
+  if(!days.length)h+='<p class="mempty">No footage yet for this camera. It appears here once Frigate has recorded something.</p>';
+  else{
+    h+=`<h4>Day</h4><div class="vodChips">${days.map(x=>`<button class="${x.day===VOD.day?'on':''}" data-vday="${x.day}">${esc(dlabel(x.day))}<small>${x.hours.length} h recorded</small></button>`).join('')}</div>`;
+    h+=`<h4>Hour</h4><div class="vodGrid">${hrs.map(x=>`<button class="${String(x.hour)===String(VOD.hour)?'on':''}" data-vhr="${x.hour}">${hlabel(x.hour)}<small>${x.motion?'motion':'quiet'}${x.objects?' · '+x.objects:''}</small></button>`).join('')}</div>`;
+    if(VOD.hour!=null){const t0=vodEpoch(VOD.day,VOD.hour);
+      h+=`<h4>Pick a 5-minute part</h4><div class="vodGrid">${Array.from({length:12},(_,i)=>{const t=new Date((t0+i*VOD_SLOT)*1000);return `<button class="${VOD.slot===i?'on':''}" data-vslot="${i}">${t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/ ?[AP]M/i,'')}</button>`}).join('')}</div>`;
+      h+=`<div class="vodAct"><button data-vact="dlslot" ${VOD.slot==null?'disabled style="opacity:.4"':''}>⬇ This 5 min</button><button data-vact="dlhour">⬇ Whole hour</button></div>
+      <p class="hint" style="text-align:left">Downloads go to your phone’s Downloads folder. A whole hour can be several hundred MB, so use Wi-Fi.</p>`}
+  }
+  setHTML(b,h)}
+async function vodPlay(i){
+  VOD.slot=i;const a=Math.floor(vodEpoch(VOD.day,VOD.hour)+i*VOD_SLOT),e=a+VOD_SLOT,v=$('vodVid');
+  $('vodWrap').hidden=false;renderVod();$('vodMeta').textContent=new Date(a*1000).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
+  try{v.src=await vodSign(vodPath(VOD.cam,a,e));v.play().catch(()=>{})}catch(err){toast("Couldn't load that footage")}}
+async function vodDownload(a,e,label){
+  try{const url=await vodSign(vodPath(VOD.cam,a,e)),name=`${VOD.cam}-${label}.mp4`;
+    if(window.VestaNative&&VestaNative.download){VestaNative.download(url,name);toast('Downloading to your Downloads folder…')}
+    else{const l=document.createElement('a');l.href=url;l.download=name;l.target='_blank';document.body.appendChild(l);l.click();l.remove();toast('Starting download…')}}
+  catch(err){toast("Couldn't start the download")}}
+$('secRec').addEventListener('click',e=>{if(e.target.closest('[data-vod]'))openVod()});
+$('vodBack').addEventListener('click',()=>{buzz();closeAll()});
+$('vodBody').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-vcam],[data-vday],[data-vhr],[data-vslot],[data-vact]');if(!c)return;buzz();
+  if(c.dataset.vcam){VOD.cam=c.dataset.vcam;VOD.hour=null;VOD.slot=null;renderVod('Loading…');try{const d=await vodSummary(VOD.cam);VOD.day=d[0]&&d[0].day}catch(err){VOD.err='x'}renderVod()}
+  else if(c.dataset.vday){VOD.day=c.dataset.vday;VOD.hour=null;VOD.slot=null;renderVod()}
+  else if(c.dataset.vhr){VOD.hour=c.dataset.vhr;VOD.slot=null;renderVod()}
+  else if(c.dataset.vslot!=null)vodPlay(+c.dataset.vslot);
+  else if(c.dataset.vact==='dlslot'&&VOD.slot!=null){const a=Math.floor(vodEpoch(VOD.day,VOD.hour)+VOD.slot*VOD_SLOT);vodDownload(a,a+VOD_SLOT,VOD.day+'-'+String(VOD.hour).padStart(2,'0')+'h-part'+(VOD.slot+1))}
+  else if(c.dataset.vact==='dlhour'){const a=Math.floor(vodEpoch(VOD.day,VOD.hour));vodDownload(a,a+3600,VOD.day+'-'+String(VOD.hour).padStart(2,'0')+'h')}});
+$('vodVid').addEventListener('ended',()=>{if(VOD.slot!=null&&VOD.slot<11)vodPlay(VOD.slot+1)});
+new MutationObserver(()=>{if(!$('vodSh').classList.contains('open')){const v=$('vodVid');v.pause();v.removeAttribute('src');v.load();$('vodWrap').hidden=true}}).observe($('vodSh'),{attributes:true,attributeFilter:['class']});
 
 // Instant live view over WebRTC (Home Assistant's go2rtc), about half a second behind real time
 async function camRTC(c,video){

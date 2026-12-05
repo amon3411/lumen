@@ -2,6 +2,9 @@ package com.amon3411.lumen;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.os.Environment;
+import android.content.Context;
+import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -144,6 +147,23 @@ public class MainActivity extends Activity {
             if (i == null) return false;
             final Intent go = i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             runOnUiThread(() -> { try { startActivity(go); } catch (Exception ignored) {} });
+            return true;
+        }
+
+        /** Saves a (signed) http(s) link to the phone's Downloads/Vesta folder with a notification. */
+        @JavascriptInterface
+        public boolean download(String url, String name) {
+            if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return false;
+            final String safe = (name == null || name.isEmpty() ? "vesta-download" : name).replaceAll("[^A-Za-z0-9._-]", "_");
+            runOnUiThread(() -> {
+                try {
+                    DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+                    r.setTitle(safe);
+                    r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Vesta/" + safe);
+                    ((DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
+                } catch (Exception ignored) {}
+            });
             return true;
         }
 
