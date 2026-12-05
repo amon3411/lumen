@@ -369,6 +369,9 @@
   .bmStop{background:#2a2a2a;color:#fff;border:none;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;cursor:pointer}
   .cam{position:relative;border-radius:calc(var(--rad) * .75);overflow:hidden;background:var(--card2);aspect-ratio:16/9;cursor:pointer;border:1px solid var(--line)}
   .cam img{width:100%;height:100%;object-fit:cover;display:block}
+  .cam .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;font-weight:600}
+  .cam .age{position:absolute;top:8px;left:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:999px}
+  .cam img.thumb{opacity:.92}
   .cam b{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
   .cam .dot{position:absolute;top:8px;left:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px}
 
@@ -1170,7 +1173,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.32.1';
+const VESTA_V='1.33.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2027,6 +2030,12 @@ function camExtra(c){const b=c.entity_id.slice(7).replace(/_live_view$/,''),g=id
   if(bat&&!isNaN(+bat.state))out.push((+bat.state<20?'🪫 ':'🔋 ')+Math.round(bat.state)+'%');
   return out.join(' · ')}
 const camTok=c=>encodeURIComponent(c.attributes.access_token||'');
+// Cameras with no still picture (Ring without a plan): remember the last live frame and show it as the preview
+CAM.thumbs=(()=>{try{return JSON.parse(localStorage.getItem('vestaCamThumbs'))||{}}catch(e){return {}}})();CAM.none=CAM.none||{};
+const camPH=id=>{const t=CAM.thumbs[id];return t?`<img class="thumb" alt="" src="${t.d}"><span class="age">Last seen ${hhmm(t.t)}</span>`:`<span class="ph">▶ Tap for live view</span>`};
+function camGrab(id,vid){setTimeout(()=>{try{if(CAM.live!==id||!vid.videoWidth)return;const w=480,h=Math.round(w*vid.videoHeight/vid.videoWidth),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(vid,0,0,w,h);
+  CAM.thumbs[id]={d:cv.toDataURL('image/jpeg',.6),t:Date.now()};try{localStorage.setItem('vestaCamThumbs',JSON.stringify(CAM.thumbs))}catch(e){}
+  const t=document.querySelector(`#vCameras [data-cam="${CSS.escape(id)}"]`);if(t&&CAM.none[id]){t.querySelectorAll('img,.ph,.age').forEach(x=>x.remove());t.insertAdjacentHTML('afterbegin',camPH(id))}}catch(e){}},1800)}
 const camSnap=c=>`${base()}/api/camera_proxy/${c.entity_id}?token=${camTok(c)}&t=${Date.now()}`;
 const camStream=c=>`${base()}/api/camera_proxy_stream/${c.entity_id}?token=${camTok(c)}`;
 // device_class → [icon, label when on, label when off]
@@ -2133,16 +2142,16 @@ function renderCams(){
     if(keep){cs.forEach(c=>{const t=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"] .dot`);if(t){const m=motionOf(c);t.classList.toggle('motion',!!m);t.textContent=m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}})}
     else{
       box.innerHTML='<h2>Cameras</h2><div class="camgrid">'+cs.map(c=>{const i=CAM.info[c.entity_id]||{},na=c.state==='unavailable',m=motionOf(c),x=camExtra(c);
-        return `<div class="cam" data-cam="${esc(c.entity_id)}">${na?'<span class="off">📷 Offline</span>':`<img alt="" src="${esc(CAM.bad[c.entity_id]?camStream(camLow(c)):camSnap(camLow(c)))}">`}${na?'':`<span class="dot${m?' motion':''}">${m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}</span>`}${na?'':`<span class="clk">${hhmm(Date.now())}</span>`}${i.ptz?'<span class="ptzTag">PAN/TILT</span>':''}<b>${esc(camName(c))}${x?`<small>${esc(x)}</small>`:''}</b></div>`}).join('')+'</div>';
+        return `<div class="cam" data-cam="${esc(c.entity_id)}">${na?'<span class="off">📷 Offline</span>':CAM.none[c.entity_id]?camPH(c.entity_id):`<img alt="" src="${esc(CAM.bad[c.entity_id]?camStream(camLow(c)):camSnap(camLow(c)))}">`}${na?'':`<span class="dot${m?' motion':''}">${m?'● Motion':c.state==='recording'?'● Recording':c.state==='streaming'?'● Live':'Idle'}</span>`}${na?'':`<span class="clk">${hhmm(Date.now())}</span>`}${i.ptz?'<span class="ptzTag">PAN/TILT</span>':''}<b>${esc(camName(c))}${x?`<small>${esc(x)}</small>`:''}</b></div>`}).join('')+'</div>';
       // Cameras whose still picture fails (e.g. the Yi Dome) get a live tile instead
       box.querySelectorAll('[data-cam] img').forEach(img=>{const id=img.closest('[data-cam]').dataset.cam;
-        img.onerror=()=>{if(CAM.bad[id]||S.view!=='cameras')return;CAM.bad[id]=1;const c=camStates().find(x=>x.entity_id===id);if(c)img.src=camStream(camLow(c))}});
+        img.onerror=()=>{if(S.view!=='cameras')return;if(CAM.bad[id]){if(!CAM.none[id]){CAM.none[id]=1;img.outerHTML=camPH(id)}return}CAM.bad[id]=1;const c=camStates().find(x=>x.entity_id===id);if(c)img.src=camStream(camLow(c))}});
     }
     box._sig=sig;
   }
   if(!CAM.t)CAM.t=setInterval(()=>{if(S.view!=='cameras'){clearInterval(CAM.t);CAM.t=null;return}
     if(document.hidden)return;camStates().forEach(c=>{const t=box.querySelector(`[data-cam="${CSS.escape(c.entity_id)}"]`);if(!t)return;const k=t.querySelector('.clk');if(k)k.textContent=hhmm(Date.now());
-      if(CAM.bad[c.entity_id])return;const img=t.querySelector('img');if(img)img.src=camSnap(camLow(c))})},5000);
+      if(CAM.bad[c.entity_id]||CAM.none[c.entity_id])return;const img=t.querySelector('img');if(img)img.src=camSnap(camLow(c))})},5000);
 }
 $('vCameras').addEventListener('click',async e=>{
   const a=e.target.closest('[data-arm]');
@@ -2168,7 +2177,7 @@ $('camList').addEventListener('click',e=>{
       const tick=()=>{if(CAM.live!==c.entity_id)return;img.src=camSnap(camLow(c));setTimeout(tick,2000)};tick()};
     img.src=camStream(c)};
   img.src=camSnap(camLow(c));const t0=performance.now();
-  camRTC(c,vid).then(()=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:1,ms:vms(t0),au:(vid.srcObject&&vid.srcObject.getAudioTracks().length)||0});if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;camBadge('Live',true);camAudioStart(vid.srcObject)}).catch(e=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:0,ms:vms(t0),e:String(e&&e.message||e).slice(0,60)});camStop();mjpeg()});
+  camRTC(c,vid).then(()=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:1,ms:vms(t0),au:(vid.srcObject&&vid.srcObject.getAudioTracks().length)||0});if(CAM.live!==c.entity_id)return;img.hidden=true;img.removeAttribute('src');vid.hidden=false;camBadge('Live',true);camAudioStart(vid.srcObject);camGrab(c.entity_id,vid)}).catch(e=>{vlog('cam',{c:c.entity_id.slice(7,40),ok:0,ms:vms(t0),e:String(e&&e.message||e).slice(0,60)});camStop();mjpeg()});
   zReset();openCamFeat(c);
   $('camSh').classList.add('open');
 });
