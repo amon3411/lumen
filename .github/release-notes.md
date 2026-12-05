@@ -1,5 +1,3 @@
-**Vesta 1.38.0 — Themes, skins and accent colour reworked**
+**Vesta 1.38.1 — Skins change colour only**
 
-- Removed the separate "Color theme" picker. Settings > Appearance is now: **Theme**, **Skin**, **Accent color**.
-- **Skin:** every theme has 4 skins. Original is the theme as designed; the other three recolour its background and cards at the same brightness, so text stays easy to read. Each theme remembers its own skin.
-- **Accent color:** one picker for every theme, showing only colours that stand out on the current theme and skin. Changing theme or skin keeps your accent unless it would be hard to see.
+- Picking a skin now only changes the colour of the background, cards and lines. Brightness, saturation, text colour, your accent colour and everything else stay exactly as the theme has them.
