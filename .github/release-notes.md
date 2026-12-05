@@ -1,3 +1,5 @@
-**Vesta 1.36.0 — Flip picture for upside-down cameras**
+**Vesta 1.37.0 — Type on the TV with your phone keyboard**
 
-- Camera screen > Camera settings > **Flip picture**: turns the picture 180° for a camera mounted upside down. It applies to live view, full screen, the camera tiles and played-back footage, and is remembered per camera on this phone.
+- TV remote > **Keyboard**: opens a text box with your phone keyboard. What you type is sent to the TV's text box as you type, with Delete, Clear and Enter buttons.
+- While the TV remote is open, Vesta also checks every few seconds whether the TV is showing its on-screen keyboard, and pops the phone keyboard up for you.
+- Needs Home Assistant's ADB connection to the TV (already set up for yours).

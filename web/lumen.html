@@ -1042,6 +1042,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
     <button class="rkey" data-key="SETTINGS" aria-label="Menu" style="font-size:12px">Menu</button>
   </div>
   <div class="rkChips rcAct">
+    <button class="rkChip" data-rc="keyboard">⌨ Keyboard</button>
     <button class="rkChip" data-rc="aspect">4:3 / Wide</button>
     <button class="rkChip" data-key="SETTINGS">Picture settings</button>
   </div>
@@ -1107,6 +1108,13 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   </div>
 </div>
 
+<div class="sheet" id="kbSh">
+  <div class="grab"></div>
+  <h3><span id="kbTitle">Type on the TV</span><span class="meta" id="kbMeta">Live</span></h3>
+  <input id="kbIn" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Type here and it appears on the TV" style="width:100%;min-height:52px;font-size:17px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-family:inherit">
+  <div class="camBar" style="margin-top:10px"><button class="ghost" id="kbDel" style="flex:1">⌫ Delete</button><button class="ghost" id="kbClear" style="flex:1">Clear</button><button class="ghost" id="kbEnter" style="flex:1">Enter ↵</button></div>
+  <p class="hint" style="text-align:left" id="kbHint">What you type is sent to the box the TV is showing the keyboard for. Letters, numbers and common symbols work.</p>
+</div>
 <div class="sheet" id="recSh">
   <div class="grab"></div>
   <h3><span id="recName">Recording</span><span class="meta" id="recWhen"></span></h3>
@@ -1202,7 +1210,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.36.0';
+const VESTA_V='1.37.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1606,7 +1614,7 @@ function stopParty(){if(partyTimer){clearInterval(partyTimer);partyTimer=null}}
 
 // ---------- light sheet ----------
 function openSheet(id){cur=viewItems().find(x=>String(x.id)===String(id))||byId(id);if(!cur)return;drawWheel();renderSheet();$('sheet').classList.add('open');$('backdrop').classList.add('open')}
-function closeAll(){if($('add').classList.contains('open'))abortFlow();cur=null;['sheet','conn','shareSh','disp','add','fxEd','energy','presetSh','tvSh','camSh','recSh','vodSh','rtrSh','bdSh'].forEach(i=>$(i).classList.remove('open'));$('backdrop').classList.remove('open');if(window.scanClose)scanClose()}
+function closeAll(){if($('add').classList.contains('open'))abortFlow();cur=null;['sheet','conn','shareSh','disp','add','fxEd','energy','presetSh','tvSh','camSh','recSh','kbSh','vodSh','rtrSh','bdSh'].forEach(i=>$(i).classList.remove('open'));$('backdrop').classList.remove('open');if(window.scanClose)scanClose()}
 function renderSheet(){
   const l=cur;$('shName').textContent=l.name;
   const pf=!l.isFx&&fxOf(l.id);
@@ -1936,12 +1944,42 @@ $('tvSh').addEventListener('click',e=>{
   if(b.dataset.key){if(d.remote)mpCall('send_command',d.remote.entity_id,{command:b.dataset.key},'remote');else toast('No remote for this TV');return}
   if(b.dataset.app){if(d.remote)mpCall('turn_on',d.remote.entity_id,{activity:b.dataset.app},'remote');return}
   const id=d.s.entity_id,off=['off','standby','unavailable'].includes(d.s.state);
-  ({aspect:()=>tvAspect(d),
+  ({keyboard:()=>kbOpen(false),aspect:()=>tvAspect(d),
     power:()=>tvPower(d),
     volup:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_UP'},'remote'):mpCall('volume_up',id),
     voldown:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_DOWN'},'remote'):mpCall('volume_down',id),
     mute:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_MUTE'},'remote'):mpCall('volume_mute',id,{is_volume_muted:!d.s.attributes.is_volume_muted})})[b.dataset.rc]?.();
 });
+
+// ---------- Type on the TV from the phone keyboard (Home Assistant's ADB connection) ----------
+var KB={prev:'',q:Promise.resolve(),poll:null,fails:0,seen:false,fromAuto:false};
+const kbEsc=t=>"'"+t.replace(/'/g,"'\\''").replace(/ /g,'%s')+"'";
+function kbRun(cmd){const d=MP.tv;if(!d||!d.adb){toast('Typing needs the TV’s ADB connection in Home Assistant');return Promise.resolve()}
+  KB.q=KB.q.then(()=>haFetch('/api/services/androidtv/adb_command',{entity_id:d.adb.entity_id,command:cmd}).catch(()=>{toast("The TV didn't take that")}));return KB.q}
+function kbKey(k){const d=MP.tv;if(!d)return;if(d.adb)return kbRun('input keyevent KEYCODE_'+k);if(d.remote)return mpCall('send_command',d.remote.entity_id,{command:k},'remote')}
+function kbType(t){if(!t)return;if(/[^\x20-\x7e]/.test(t)){toast('That character can’t be typed on the TV');return}if(t.includes('%'))t=t.replace(/%/g,'');kbRun('input text '+kbEsc(t))}
+function kbOpen(auto){const d=MP.tv;if(!d)return;if(!d.adb)return toast('Typing needs the TV’s ADB connection in Home Assistant');
+  KB.prev='';KB.fromAuto=!!auto;const i=$('kbIn');i.value='';$('kbTitle').textContent='Type on '+d.n;$('kbSh').classList.add('open');$('backdrop').classList.add('open');
+  $('kbHint').textContent=auto?'The TV is asking for text. Tap the box and type.':'What you type is sent to the TV’s text box. Letters, numbers and common symbols work.';
+  setTimeout(()=>{try{i.focus()}catch(e){}},250)}
+$('kbIn').addEventListener('input',e=>{const v=e.target.value,p=KB.prev;
+  if(v.startsWith(p))kbType(v.slice(p.length));
+  else if(p.startsWith(v)){const n=p.length-v.length;kbRun(Array.from({length:Math.min(n,40)},()=>'input keyevent KEYCODE_DEL').join(' ; '))}
+  else{kbRun(Array.from({length:Math.min(p.length+5,60)},()=>'input keyevent KEYCODE_DEL').join(' ; '));kbType(v)}
+  KB.prev=v});
+$('kbIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();buzz();kbKey('ENTER')}});
+$('kbDel').addEventListener('click',()=>{buzz();const i=$('kbIn');if(i.value){i.value=i.value.slice(0,-1);KB.prev=i.value}kbKey('DEL');i.focus()});
+$('kbClear').addEventListener('click',()=>{buzz();const n=Math.min(KB.prev.length+5,60);$('kbIn').value='';KB.prev='';kbRun(Array.from({length:n},()=>'input keyevent KEYCODE_DEL').join(' ; '));$('kbIn').focus()});
+$('kbEnter').addEventListener('click',()=>{buzz();kbKey('ENTER')});
+// Best effort: while the TV remote is open, notice when the TV is showing its on-screen keyboard and offer the phone keyboard
+async function kbCheck(){const d=MP.tv;if(!d||!d.adb||!$('tvSh').classList.contains('open')||$('kbSh').classList.contains('open')||document.hidden)return;
+  try{await haFetch('/api/services/androidtv/adb_command',{entity_id:d.adb.entity_id,command:'dumpsys input_method | grep -c "mInputShown=true"'});
+    const st=await haFetch('/api/states/'+d.adb.entity_id),r=String((st.attributes||{}).adb_response||'').trim();KB.fails=0;
+    const shown=/^[1-9]/.test(r);if(shown&&!KB.seen){KB.seen=true;buzz();kbOpen(true)}else if(!shown)KB.seen=false}
+  catch(e){if(++KB.fails>=3){clearInterval(KB.poll);KB.poll=null}}}
+new MutationObserver(()=>{const open=$('tvSh').classList.contains('open');
+  if(open&&!KB.poll){KB.fails=0;KB.seen=false;KB.poll=setInterval(kbCheck,4000)}
+  else if(!open&&KB.poll){clearInterval(KB.poll);KB.poll=null}}).observe($('tvSh'),{attributes:true,attributeFilter:['class']});
 // ---------- TV apps & inputs (via Home Assistant's ADB integration) ----------
 const TV_APPS=[['org.smarttube.stable','SmartTube'],['com.stremio.one','Stremio'],['com.nuvio.tv','Nuvio'],['com.amazon.amazonvideo.livingroom','Prime Video'],['com.pandora.android.atv','Pandora'],['com.google.android.youtube.tvmusic','YouTube Music'],['com.google.android.videos','Google TV'],['com.tcl.ui_mediaCenter','Media Center'],['com.android.vending','Play Store'],['com.esaba.downloader','Downloader'],['com.alphainventor.filemanager','File Manager'],['com.android.tv.settings','Settings']];
 const APP_NAMES=Object.fromEntries([...TV_APPS,['com.gathin.tvhome','Home screen'],['com.google.android.tvlauncher','Home screen'],['com.google.android.apps.tv.launcherx','Home screen'],['com.tcl.tv','TV input'],['com.netflix.ninja','Netflix'],['com.google.android.youtube.tv','YouTube'],['com.disney.disneyplus','Disney+']]);
