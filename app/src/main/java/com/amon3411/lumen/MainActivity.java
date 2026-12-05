@@ -6,7 +6,10 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import java.util.List;
 import android.view.WindowManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -128,10 +131,19 @@ public class MainActivity extends Activity {
     class Native {
         @JavascriptInterface
         public boolean openApp(String pkg) {
-            Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            PackageManager pm = getPackageManager();
+            Intent i = pm.getLaunchIntentForPackage(pkg);
+            if (i == null) {
+                Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(pkg);
+                List<ResolveInfo> l = pm.queryIntentActivities(q, 0);
+                if (!l.isEmpty()) {
+                    ActivityInfo ai = l.get(0).activityInfo;
+                    i = new Intent(q).setClassName(ai.packageName, ai.name);
+                }
+            }
             if (i == null) return false;
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            runOnUiThread(() -> startActivity(i));
+            final Intent go = i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            runOnUiThread(() -> { try { startActivity(go); } catch (Exception ignored) {} });
             return true;
         }
 
