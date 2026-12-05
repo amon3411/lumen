@@ -1169,7 +1169,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.31.2';
+const VESTA_V='1.31.3';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1237,7 +1237,7 @@ async function loadMeta(){try{HA.meta=JSON.parse(await haFetch('/api/template',{
 }
 function fromHA(s,prev){
   const a=s.attributes,m=a.supported_color_modes||[],md=HA.meta[s.entity_id]||{};
-  const canColor=m.some(x=>['hs','rgb','rgbw','rgbww','xy'].includes(x)),canTemp=m.includes('color_temp'),
+  const canColor=m.some(x=>['hs','rgb','rgbw','rgbww','xy'].includes(x)),canTemp=m.includes('color_temp'),canWhite=m.includes('white')&&!m.includes('color_temp'),
         canDim=canColor||canTemp||m.includes('brightness')||m.includes('white');
   const p=prev||{};
   if(s.entity_id.startsWith('switch.'))return {id:s.entity_id,name:a.friendly_name||s.entity_id,room:md.area||'Other',brand:md.maker||'',
@@ -1246,9 +1246,9 @@ function fromHA(s,prev){
   const o={id:s.entity_id,name:a.friendly_name||s.entity_id,room:md.area||'Other',brand:md.maker||'',
     on:s.state==='on',na:s.state==='unavailable',
     b:a.brightness?Math.max(1,Math.round(a.brightness/2.55)):(p.b||100),
-    mode:a.color_mode&&a.color_mode!=='color_temp'&&canColor&&a.hs_color?'color':(a.color_mode==='color_temp'?'white':(p.mode||(canColor&&!canTemp?'color':'white'))),
+    mode:a.color_mode==='white'?'white':a.color_mode&&a.color_mode!=='color_temp'&&canColor&&a.hs_color?'color':(a.color_mode==='color_temp'?'white':(p.mode||(canColor&&!canTemp&&!canWhite?'color':'white'))),
     t:a.color_temp_kelvin||p.t||3000,color:a.hs_color?hsvToHex(a.hs_color[0],a.hs_color[1]/100):(p.color||'#ffc857'),
-    w:8,canDim,canColor,canTemp,minK:a.min_color_temp_kelvin||2200,maxK:a.max_color_temp_kelvin||6500};
+    w:8,canDim,canColor,canTemp,canWhite,minK:a.min_color_temp_kelvin||2200,maxK:a.max_color_temp_kelvin||6500};
   // Tuya bulbs take 10+ seconds to report a white/color switch. Until they do, keep showing what you asked for
   // instead of snapping back to the old mode.
   const pd=HA.pend[o.id];
@@ -1309,9 +1309,10 @@ async function sendNow(l){
     if(!l.on)return await haFetch('/api/services/light/turn_off',{entity_id:l.id});
     const d={entity_id:l.id};
     if(l.canDim)d.brightness_pct=l.b;
-    if(l.mode==='color'&&l.canColor){const[h,s]=hexToHs(l.color);d.hs_color=[Math.round(h),Math.round(s*100)]}
+    if(l.mode==='white'&&l.canWhite){delete d.brightness_pct;d.white=Math.max(1,Math.round(l.b*2.55))}
+    else if(l.mode==='color'&&l.canColor){const[h,s]=hexToHs(l.color);d.hs_color=[Math.round(h),Math.round(s*100)]}
     else if(l.canTemp)d.color_temp_kelvin=Math.min(l.maxK,Math.max(l.minK,l.t));
-    if(l.canColor&&l.canTemp)HA.pend[l.id]={mode:l.mode,b:l.b,t:l.t,color:l.color,until:Date.now()+25000};
+    if(l.canColor&&(l.canTemp||l.canWhite))HA.pend[l.id]={mode:l.mode,b:l.b,t:l.t,color:l.color,until:Date.now()+25000};
     try{await haFetch('/api/services/light/turn_on',d)}catch(e){delete HA.pend[l.id];throw e}
   }
 }
@@ -1436,7 +1437,7 @@ function fxProxy(f){
   return {isFx:true,fx:f,id:f.id,name:f.name,room:f.room,members:ms,on:on.length>0,na:ms.every(l=>l.na),
     b:on.length?Math.round(on.reduce((a,l)=>a+l.b,0)/on.length):lead.b,mode:lead.mode,t:lead.t,color:lead.color,
     w:ms.reduce((a,l)=>a+l.w,0),brand:brands.length===1?brands[0]:brands.length?'Mixed':'',
-    canDim:ms.some(l=>l.canDim),canColor:ms.some(l=>l.canColor),canTemp:ms.some(l=>l.canTemp),
+    canDim:ms.some(l=>l.canDim),canColor:ms.some(l=>l.canColor),canTemp:ms.some(l=>l.canTemp),canWhite:ms.some(l=>l.canWhite),
     minK:Math.max(...ms.map(l=>l.minK)),maxK:Math.min(...ms.map(l=>l.maxK))};
 }
 function viewItems(){
@@ -1581,8 +1582,8 @@ function renderSheet(){
   $('briBox').hidden=!l.canDim;
   $('bri').value=l.b;$('briOut').textContent=l.b+'%';$('bri').style.setProperty('--c',lc(l));
   $('temp').min=l.minK;$('temp').max=l.maxK;$('temp').value=l.t;$('tempOut').textContent=l.t+'K';
-  const both=l.canColor&&l.canTemp;$('modeBox').hidden=!both;
-  const mode=!l.canColor?'white':!l.canTemp?'color':l.mode;
+  const both=l.canColor&&(l.canTemp||l.canWhite);$('modeBox').hidden=!both;
+  const mode=!l.canColor?'white':!(l.canTemp||l.canWhite)?'color':l.mode;
   document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('active',b.dataset.m===mode));
   $('whiteBox').hidden=mode!=='white'||!l.canTemp;$('colorBox').hidden=mode!=='color';
   if(document.activeElement!==$('shW')){$('shW').value=l.isFx?wOf(l.members[0]):wOf(l)}
