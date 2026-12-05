@@ -1,3 +1,5 @@
-**Vesta 1.38.1 — Skins change colour only**
+**Vesta 1.38.2 — Flip picture fixed**
 
-- Picking a skin now only changes the colour of the background, cards and lines. Brightness, saturation, text colour, your accent colour and everything else stay exactly as the theme has them.
+- Fixed: turning on Flip picture gave a black screen. The picture was being turned around its corner and ended up outside the frame. It now flips in place, in live view, full screen and footage playback.
+- Pinch-zoom and dragging work normally on a flipped picture.
+- Saved snapshots from a flipped camera now come out the right way up.

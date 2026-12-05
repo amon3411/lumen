@@ -399,7 +399,7 @@
   .camPage .ptzSpeed{max-width:320px;margin:0 auto;width:100%}
   html.camopen body{overflow:hidden}
   #camSh img,#camSh video{width:100%;border-radius:12px;background:#000;display:block;min-height:120px}
-  #camWrap.flip video,#camWrap.flip img,.cam.flip img,.cam.flip .ph,video.flipv{rotate:180deg}
+  .cam.flip img,.cam.flip .ph,video.flipv{rotate:180deg;transform-origin:50% 50%!important}
   #ptzLock{width:100%;min-height:44px;margin-bottom:10px;font-weight:600}#ptzLock.on{background:var(--accent);border-color:var(--accent);color:var(--tf,#fff)}
   #camPtz.locked .joy,#camPtz.locked .ptzSpeed{opacity:.3;pointer-events:none}.fsPtz.locked{opacity:.3;pointer-events:none}
   .cfHead{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:10px 2px 2px;font-weight:700}
@@ -1211,7 +1211,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.38.1';
+const VESTA_V='1.38.2';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2495,7 +2495,7 @@ $('bmSens').addEventListener('input',e=>{BM.sens=+e.target.value;localStorage.se
 // Flip picture: for a camera mounted upside down. Turns the picture 180° on this phone (live, tiles and saved footage).
 function camFlips(){try{return JSON.parse(localStorage.getItem('vestaCamFlip')||'{}')}catch(e){return {}}}
 function camFlipFor(id){if(!id)return false;const m=camFlips();return Object.keys(m).some(k=>m[k]&&(k===id||k.endsWith('.'+id)||k.includes(id)))}
-function camFlipApply(){const live=camFlipFor(CAM.live);$('camWrap').classList.toggle('flip',live);
+function camFlipApply(){const live=camFlipFor(CAM.live);$('camWrap').classList.toggle('flip',live);try{zApply()}catch(e){}
   document.querySelectorAll('#camList .cam[data-cam]').forEach(t=>t.classList.toggle('flip',camFlipFor(t.dataset.cam)));
   if($('recVid')&&$('recSh').dataset.cam)$('recVid').classList.toggle('flipv',camFlipFor($('recSh').dataset.cam))}
 function camFlipToggle(){const id=CAM.live;if(!id)return;buzz();const m=camFlips();if(m[id])delete m[id];else m[id]=1;
@@ -2582,7 +2582,7 @@ $('camFeat').addEventListener('change',async e=>{const t=e.target.closest('[data
   setTimeout(()=>{CAM.featDrag=false;try{pull&&loadMeta().then(()=>haFetch('/api/states')).then(pull).then(renderCamFeat).catch(()=>{})}catch(_){}},900)});
 // Snapshot: save the current picture
 function camSnapSave(){const v=$('camVid'),im=$('camImg'),src=!v.hidden&&v.videoWidth?v:im;if(!src||!(src.videoWidth||src.naturalWidth))return toast('Nothing to save yet');
-  try{const cv=document.createElement('canvas');cv.width=src.videoWidth||src.naturalWidth;cv.height=src.videoHeight||src.naturalHeight;cv.getContext('2d').drawImage(src,0,0);
+  try{const cv=document.createElement('canvas');cv.width=src.videoWidth||src.naturalWidth;cv.height=src.videoHeight||src.naturalHeight;const cx=cv.getContext('2d');if(camFlipFor(CAM.live)){cx.translate(cv.width,cv.height);cx.rotate(Math.PI)}cx.drawImage(src,0,0);
     cv.toBlob(b=>{if(!b)return toast("Couldn't save the picture");const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=($('camName').textContent||'camera').replace(/\W+/g,'_')+'_'+new Date().toISOString().slice(0,16).replace(/\D/g,'')+'.jpg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Picture saved');vlog('feat',{k:'snapshot'})},'image/jpeg',.92)}
   catch(e){toast("This camera's picture can't be saved from here")}}
 new MutationObserver(camFlipApply).observe($('camList'),{childList:true,subtree:false});
@@ -2592,7 +2592,7 @@ $('camSnapBtn').addEventListener('click',()=>{buzz();camSnapSave()});
 var Z={s:1,x:0,y:0,p:{},d0:0,s0:1,last:0};
 function zApply(){const w=$('camWrap'),r=w.getBoundingClientRect();Z.s=Math.max(1,Math.min(5,Z.s));
   const mx=(Z.s-1)*r.width,my=(Z.s-1)*r.height;Z.x=Math.min(0,Math.max(-mx,Z.x));Z.y=Math.min(0,Math.max(-my,Z.y));
-  const t=Z.s===1?'':`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;$('camVid').style.transform=$('camImg').style.transform=t;w.classList.toggle('zoomed',Z.s>1)}
+  const fl=w.classList.contains('flip'),t=fl?`translate(${r.width}px,${r.height}px) rotate(180deg) translate(${r.width*(1-Z.s)-Z.x}px,${r.height*(1-Z.s)-Z.y}px) scale(${Z.s})`:Z.s===1?'':`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;$('camVid').style.transform=$('camImg').style.transform=t;w.classList.toggle('zoomed',Z.s>1)}
 function zReset(){Z.s=1;Z.x=Z.y=0;Z.p={};zApply()}
 (function(){const w=$('camWrap');
   w.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;Z.p[e.pointerId]=[e.clientX,e.clientY];try{w.setPointerCapture(e.pointerId)}catch(_){}
