@@ -1,4 +1,3 @@
-**Vesta 1.35.0 — Camera settings and position lock**
+**Vesta 1.36.0 — Flip picture for upside-down cameras**
 
-- Camera screen: new **Lock position** button. While locked, the joystick, arrows and full-screen controls can't move the camera. It is remembered per camera, and there is a matching lock button in full screen.
-- New **Camera settings** section on each camera: switches (night vision, status LED and similar), dropdowns (like sensitivity) and sliders, taken from whatever the camera exposes in Home Assistant.
+- Camera screen > Camera settings > **Flip picture**: turns the picture 180° for a camera mounted upside down. It applies to live view, full screen, the camera tiles and played-back footage, and is remembered per camera on this phone.

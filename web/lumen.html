@@ -398,6 +398,7 @@
   .camPage .ptzSpeed{max-width:320px;margin:0 auto;width:100%}
   html.camopen body{overflow:hidden}
   #camSh img,#camSh video{width:100%;border-radius:12px;background:#000;display:block;min-height:120px}
+  #camWrap.flip video,#camWrap.flip img,.cam.flip img,.cam.flip .ph,video.flipv{rotate:180deg}
   #ptzLock{width:100%;min-height:44px;margin-bottom:10px;font-weight:600}#ptzLock.on{background:var(--accent);border-color:var(--accent);color:var(--tf,#fff)}
   #camPtz.locked .joy,#camPtz.locked .ptzSpeed{opacity:.3;pointer-events:none}.fsPtz.locked{opacity:.3;pointer-events:none}
   .cfHead{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:10px 2px 2px;font-weight:700}
@@ -1201,7 +1202,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.35.0';
+const VESTA_V='1.36.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2196,7 +2197,7 @@ $('camList').addEventListener('click',e=>{
   const t=e.target.closest('[data-cam]');if(!t)return;const c=camStates().find(x=>x.entity_id===t.dataset.cam);if(!c)return;
   const info=CAM.info[c.entity_id]||{};
   CAM.live=c.entity_id;$('camName').textContent=camName(c);$('camLive').textContent=camExtra(c);camBadge('Connecting…');camAudioReset();
-  $('camPtz').hidden=!info.ptz;ptzLockApply();$('camReboot').hidden=!info.reboot;$('camReboot').textContent='Restart camera';
+  $('camPtz').hidden=!info.ptz;ptzLockApply();camFlipApply();$('camReboot').hidden=!info.reboot;$('camReboot').textContent='Restart camera';
   $('camInfo').textContent=[[info.maker,info.model].filter(Boolean).join(' '),info.area,''].filter(Boolean).join(' · ');
   const img=$('camImg'),vid=$('camVid');vid.hidden=true;img.hidden=false;
   const mjpeg=()=>{if(CAM.live!==c.entity_id)return;vid.hidden=true;img.hidden=false;camBadge('Live',true);camAudioHint('This camera’s live view here has no sound, so the noise filter and cry alert aren’t available.');
@@ -2244,7 +2245,7 @@ $('secRec').addEventListener('click',async e=>{
   const b=e.target.closest('[data-rec]');if(!b)return;const ev=FRG.ev.find(x=>x.id===b.dataset.rec);if(!ev)return;buzz();
   $('recName').textContent=(FRG_LABEL[ev.label]||ev.label)+' · '+frgCamName(ev.camera);
   $('recWhen').textContent=new Date(ev.start).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
-  const v=$('recVid');v.removeAttribute('src');v.poster=ev.thumb?base()+ev.thumb:'';
+  $('recSh').dataset.cam=ev.camera;const v=$('recVid');v.classList.toggle('flipv',camFlipFor(ev.camera));v.removeAttribute('src');v.poster=ev.thumb?base()+ev.thumb:'';
   $('recSh').classList.add('open');$('backdrop').classList.add('open');
   try{const w=await haWS();const p=(await w.call('auth/sign_path',{path:`/api/frigate/notifications/${ev.id}/clip.mp4`,expires:3600})).path;
     v.src=base()+p;$('recSave').href=base()+p;$('recSave').setAttribute('download',`${ev.camera}-${ev.label}-${ev.id}.mp4`);v.play().catch(()=>{})}
@@ -2295,7 +2296,7 @@ function renderVod(msg){
   setHTML(b,h)}
 async function vodPlay(i){
   VOD.slot=i;const a=Math.floor(vodEpoch(VOD.day,VOD.hour)+i*VOD_SLOT),e=a+VOD_SLOT,v=$('vodVid');
-  $('vodWrap').hidden=false;renderVod();$('vodMeta').textContent=new Date(a*1000).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
+  $('vodWrap').hidden=false;v.classList.toggle('flipv',camFlipFor(VOD.cam));renderVod();$('vodMeta').textContent=new Date(a*1000).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
   try{v.src=await vodSign(vodPath(VOD.cam,a,e));v.play().catch(()=>{})}catch(err){toast("Couldn't load that footage")}}
 async function vodDownload(a,e,label){
   try{const url=await vodSign(vodPath(VOD.cam,a,e)),name=`${VOD.cam}-${label}.mp4`;
@@ -2426,6 +2427,14 @@ $('babyMon').addEventListener('click',e=>{if(e.target.closest('button,input'))re
 $('bmSens').addEventListener('input',e=>{BM.sens=+e.target.value;localStorage.setItem('vestaCrySens',BM.sens)});
 // Back button closes the cry-alert screen first
 
+// Flip picture: for a camera mounted upside down. Turns the picture 180° on this phone (live, tiles and saved footage).
+function camFlips(){try{return JSON.parse(localStorage.getItem('vestaCamFlip')||'{}')}catch(e){return {}}}
+function camFlipFor(id){if(!id)return false;const m=camFlips();return Object.keys(m).some(k=>m[k]&&(k===id||k.endsWith('.'+id)||k.includes(id)))}
+function camFlipApply(){const live=camFlipFor(CAM.live);$('camWrap').classList.toggle('flip',live);
+  document.querySelectorAll('#camList .cam[data-cam]').forEach(t=>t.classList.toggle('flip',camFlipFor(t.dataset.cam)));
+  if($('recVid')&&$('recSh').dataset.cam)$('recVid').classList.toggle('flipv',camFlipFor($('recSh').dataset.cam))}
+function camFlipToggle(){const id=CAM.live;if(!id)return;buzz();const m=camFlips();if(m[id])delete m[id];else m[id]=1;
+  try{localStorage.setItem('vestaCamFlip',JSON.stringify(m))}catch(e){}camFlipApply();renderCamFeat();toast(m[id]?'Picture flipped — upside-down camera corrected':'Picture back to normal')}
 // Position lock: stops accidental pan/tilt. Remembered per camera on this phone.
 function ptzLocks(){try{return JSON.parse(localStorage.getItem('vestaPtzLock')||'{}')}catch(e){return {}}}
 function ptzLocked(){return !!ptzLocks()[CAM.live]}
@@ -2486,13 +2495,15 @@ function camFeatHTML(){
   by('switch.').filter(x=>!/motion/.test(x.entity_id)&&okid(x.entity_id)).forEach(x=>{const on=x.state==='on',n=nm(x);set.push(`<div class="cfRow"><span class="ci">${ic(n)}</span><span class="ct">${esc(n)}<small>${x.state==='unavailable'?'Unavailable':on?'On':'Off'}</small></span><button class="cb ${on?'on':''}" data-cf="sw" data-id="${esc(x.entity_id)}">${on?'On':'Off'}</button></div>`)});
   by('select.').filter(x=>okid(x.entity_id)).forEach(x=>{const n=nm(x);set.push(`<div class="cfRow"><span class="ci">${ic(n)}</span><span class="ct">${esc(n)}</span><select data-cf="sel" data-id="${esc(x.entity_id)}">${(x.attributes.options||[]).map(o=>`<option ${o===x.state?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`)});
   by('number.').filter(x=>!/volume/.test(x.entity_id)&&okid(x.entity_id)&&!isNaN(+x.state)).forEach(x=>{const a=x.attributes,n=nm(x);set.push(`<div class="cfRow"><span class="ci">${ic(n)}</span><span class="ct">${esc(n)}<small>${esc(x.state)}</small></span><input type="range" data-cf="num" data-id="${esc(x.entity_id)}" min="${a.min??0}" max="${a.max??100}" step="${a.step??1}" value="${esc(x.state)}"></div>`)});
-  if(set.length)out.push('<div class="cfHead">Camera settings</div>',...set);
+  const fl=camFlipFor(CAM.live);set.unshift(`<div class="cfRow"><span class="ci">🙃</span><span class="ct">Flip picture<small>For an upside-down camera · ${fl?'On':'Off'}</small></span><button class="cb ${fl?'on':''}" data-cf="flip" data-id="flip">${fl?'On':'Off'}</button></div>`);
+  out.push('<div class="cfHead">Camera settings</div>',...set);
   return out.join('')}
 function renderCamFeat(){const b=$('camFeat');if(!CAM.live||CAM.featDrag)return;const h=camFeatHTML();if(b._h!==h){b._h=h;b.innerHTML=h}}
 async function openCamFeat(c){const b=$('camFeat');b._h=null;b.innerHTML='';CAM.sib=null;clearInterval(CAM.ft);
   try{const sib=await camSiblings(c);if(CAM.live!==c.entity_id)return;CAM.sib=sib;renderCamFeat();CAM.ft=setInterval(renderCamFeat,2500)}catch(e){}}
 $('camFeat').addEventListener('click',async e=>{const t=e.target.closest('[data-cf]');if(!t||t.dataset.cf==='num'||t.dataset.cf==='sel')return;buzz();const id=t.dataset.id,k=t.dataset.cf,st=(HA.all||[]).find(x=>x.entity_id===id);
   try{
+    if(k==='flip'){camFlipToggle();return}
     if(k==='siren'){if(st&&st.state==='on'){await haFetch('/api/services/siren/turn_off',{entity_id:id});vlog('feat',{k:'siren_off'})}
       else{if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Tap again';setTimeout(()=>{delete t.dataset.sure;t.textContent='Sound'},3000);return}
         delete t.dataset.sure;await haFetch('/api/services/siren/turn_on',{entity_id:id});vlog('feat',{k:'siren_on'});toast('Siren sounding')}}
@@ -2509,6 +2520,7 @@ function camSnapSave(){const v=$('camVid'),im=$('camImg'),src=!v.hidden&&v.video
   try{const cv=document.createElement('canvas');cv.width=src.videoWidth||src.naturalWidth;cv.height=src.videoHeight||src.naturalHeight;cv.getContext('2d').drawImage(src,0,0);
     cv.toBlob(b=>{if(!b)return toast("Couldn't save the picture");const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=($('camName').textContent||'camera').replace(/\W+/g,'_')+'_'+new Date().toISOString().slice(0,16).replace(/\D/g,'')+'.jpg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Picture saved');vlog('feat',{k:'snapshot'})},'image/jpeg',.92)}
   catch(e){toast("This camera's picture can't be saved from here")}}
+new MutationObserver(camFlipApply).observe($('camList'),{childList:true,subtree:false});
 $('ptzLock').addEventListener('click',ptzLockToggle);$('fsLock').addEventListener('click',()=>{ptzLockToggle();fsPoke()});
 $('camSnapBtn').addEventListener('click',()=>{buzz();camSnapSave()});
 // Pinch or double-tap to zoom the picture, drag to move around
