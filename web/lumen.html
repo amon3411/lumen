@@ -21,7 +21,7 @@
   html[data-theme=ocean]{--bg:#0b1622;--card:#12212f;--card2:#1a2d3e;--text:#e6f0f7;--muted:#8ea6b8;--line:#23384b}
   html[data-theme=forest]{--bg:#101712;--card:#18221b;--card2:#223026;--text:#e5efe6;--muted:#93a796;--line:#2c3d31}
   html[data-theme=glass]{--bg:#2a1d2e;--card:rgba(40,28,44,.82);--card2:rgba(255,255,255,.14);--text:#ffffff;--muted:rgba(255,255,255,.72);--line:rgba(255,255,255,.2)}
-  html[data-theme=glass] body{background:linear-gradient(165deg,#4b2f63 0%,#b45d62 55%,#e6a15a 100%) fixed}
+  html[data-theme=glass] body{background:var(--glassbg,linear-gradient(165deg,#4b2f63 0%,#b45d62 55%,#e6a15a 100%)) fixed}
   html[data-theme=glass] .sheet,html[data-theme=glass] .bnav{backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
   html[data-theme=hub]{--bg:#f4f5f7;--card:#ffffff;--card2:#eceef2;--text:#252629;--muted:#6b6f77;--line:#e1e3e8;--ok:#1e8e3e;--bad:#d93025}
   html[data-theme=echo]{--bg:#0d1a28;--card:#14263a;--card2:#1c3249;--text:#eaf3fb;--muted:#91a6ba;--line:#243b52}
@@ -187,6 +187,7 @@
   .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .themes button{background:var(--card2);border:2px solid transparent;border-radius:14px;padding:8px;color:var(--text);font-family:inherit;font-size:12px;cursor:pointer;text-align:left}
   .themes button.active{border-color:var(--accent)}
+  #disp .skins{grid-template-columns:repeat(4,1fr)}#disp .skins .pv{height:34px;border-radius:9px;display:flex;overflow:hidden;margin-bottom:5px;border:1px solid var(--line)}#disp .skins .pv span{flex:1}
   .themes .pv{display:flex;height:34px;border-radius:9px;overflow:hidden;margin-bottom:6px;border:1px solid var(--line)}
   .themes .pv span{flex:1}
   .accents{display:flex;gap:10px;flex-wrap:wrap}
@@ -952,8 +953,8 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <div class="grab"></div>
   <h3>Settings <button class="x" id="dispClose" aria-label="Close">×</button></h3>
   <div class="sec">Appearance</div>
-  <label>Layout theme</label><div class="presets" id="presetGrid"></div>
-  <label>Color theme</label><div class="themes" id="themeGrid"></div>
+  <label>Theme</label><div class="presets" id="presetGrid"></div>
+  <label id="skinLbl">Skin</label><div class="themes skins" id="skinGrid"></div>
   <label id="accLbl">Accent color</label><div class="accents" id="accentRow"></div>
   <label>Tile style</label>
   <div class="seg" data-look="tiles"><button data-v="home">Home tiles</button><button data-v="cards">Cards</button></div>
@@ -1210,7 +1211,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.37.3';
+const VESTA_V='1.38.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1233,9 +1234,11 @@ const vms=t0=>Math.round(performance.now()-t0);
 addEventListener('error',e=>vlog('err',{m:String(e.message||'').slice(0,160),l:e.lineno||0}));
 addEventListener('unhandledrejection',e=>vlog('rej',{m:String(e.reason&&(e.reason.message||e.reason)||'').slice(0,160)}));
 S.hidden=S.hidden||{};
+const PRESETS_THEME={paper:'paper',ember:'ember',bloom:'bloom',slate:'slate',paperh:'paperh',bloomh:'bloomh',aurora:'aurora',material:'dark',glass:'glass',bridge:'black',hub:'hub',echo:'echo',classic:'classic'};
 S.look=Object.assign({preset:'aurora',theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
 /* v1.30 refresh: Aurora becomes the main look once for everyone; other looks stay selectable in Settings */
 if(!S.look.auroraMig){S.look.auroraMig=1;Object.assign(S.look,{preset:'aurora',theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round'})}
+{const pm=PRESETS_THEME[S.look.preset];if(pm)S.look.theme=pm;else{S.look.preset='aurora';S.look.theme='aurora'}}
 S.view=S.view||'devices';
 S.watts=S.watts||{};S.presets=S.presets||[];S.rate=S.rate??0.15;
 const dayKey=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -1450,12 +1453,38 @@ const SCHEMES={
  bloomh:[['Candy',{'--ta':'#ff6b6b','--tf':'#fff','--k1':'#ffd166','--k2':'#ff9bb3','--k3':'#8ed1f2','--k4':'#b7f0a5','--k5':'#c9b6ff'}],['Sunset',{'--ta':'#ff7a45','--tf':'#fff','--k1':'#ffb88c','--k2':'#ff8a8a','--k3':'#ffd98c','--k4':'#f6a6d0','--k5':'#c9a3ff'}],['Lagoon',{'--ta':'#1fa8a0','--tf':'#fff','--k1':'#7fe0d0','--k2':'#8ed1f2','--k3':'#a6b8ff','--k4':'#b7f0a5','--k5':'#d2f2a0'}],['Berry',{'--ta':'#d6427a','--tf':'#fff','--k1':'#ff8fb1','--k2':'#d49cff','--k3':'#ffb3d9','--k4':'#9cc4ff','--k5':'#ffc2a8'}],['Cocoa',{'--ta':'#8a5a3b','--tf':'#fff','--k1':'#e8c9a0','--k2':'#d9a98b','--k3':'#f0d9b5','--k4':'#c7b299','--k5':'#e3b7a0'}]]
 };
 let _sv=[];
-function applyScheme(de,th,L){_sv.forEach(k=>de.style.removeProperty(k));_sv=[];const sc=SCHEMES[th];if(!sc)return;const s=sc[Math.min(L.scheme||0,sc.length-1)][1];for(const k in s){de.style.setProperty(k,s[k]);_sv.push(k)}de.style.setProperty('--accent',s['--ta']);_sv.push('--accent')}
+// ---------- Skins: 4 colour versions of each theme. Skin 1 is the theme as designed; skins 2-4 recolour its
+// surfaces (background, cards, lines) to another hue at the same lightness, so text stays just as readable.
+const SKIN_HUES=[['Slate',214],['Sage',145],['Rose',345],['Sand',36],['Violet',266],['Teal',184]];
+const SKIN_VARS=['--bg','--card','--card2','--line','--muted'];
+const rgbaOf=v=>{v=(v||'').trim();let m;if((m=v.match(/^#([0-9a-f]{3})$/i)))return [...m[1]].map(c=>parseInt(c+c,16)).concat(1);if((m=v.match(/^#([0-9a-f]{6})$/i)))return [0,2,4].map(k=>parseInt(m[1].slice(k,k+2),16)).concat(1);
+  m=v.match(/rgba?\(([^)]+)\)/i);if(m){const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return [a[0],a[1],a[2],a[3]??1]}return null};
+const toHsl=([r,g,b])=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s,l]};
+const fromHsl=(h,s,l)=>{const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return [f(0),f(8),f(4)].map(x=>Math.round(x*255))};
+function skinBase(){const cs=getComputedStyle(document.documentElement),o={};SKIN_VARS.forEach(k=>o[k]=rgbaOf(cs.getPropertyValue(k)));return o}
+function skinList(base){const bg=base['--bg'];const [h0,s0]=bg?toHsl(bg):[0,0];
+  const far=SKIN_HUES.map(([n,h])=>[n,h,s0<.08?h:Math.min(Math.abs(h-h0),360-Math.abs(h-h0))]).sort((a,b)=>s0<.08?0:b[2]-a[2]).slice(0,3);
+  return [['Original',null],...far.map(([n,h])=>[n,h])]}
+function skinColor(c,hue,isText){if(!c)return null;const [h,s,l]=toHsl(c);const dark=l<.5;
+  const s2=isText?Math.min(.18,Math.max(s,.08)):Math.min(dark?.42:.5,Math.max(s,dark?.24:.3));const l2=(!isText&&dark)?Math.max(l,.06):l;
+  const [r,g,b]=fromHsl(hue,s2,l2);return c[3]<1?`rgba(${r},${g},${b},${c[3]})`:`rgb(${r},${g},${b})`}
+function skinVars(base,hue){const o={};if(hue==null)return o;SKIN_VARS.forEach(k=>{const v=skinColor(base[k],hue,k==='--muted');if(v)o[k]=v});return o}
+const presetKey=()=>S.look.preset||'aurora';
+const skinIdx=()=>Math.min(3,Math.max(0,((S.look.skins||{})[presetKey()])|0));
+function applyScheme(de,th,L){
+  _sv.forEach(k=>de.style.removeProperty(k));_sv=[];const set=(k,v)=>{de.style.setProperty(k,v);_sv.push(k)};
+  const base=skinBase();window._skinBase=base;const list=skinList(base),sk=list[skinIdx()];
+  const sv=skinVars(base,sk[1]);for(const k in sv)set(k,sv[k]);
+  if(sk[1]!=null&&th==='glass')set('--glassbg',`linear-gradient(165deg,${skinColor(rgbaOf('#4b2f63'),sk[1])} 0%,${skinColor(rgbaOf('#9a5b80'),sk[1])} 55%,${skinColor(rgbaOf('#c99a6a'),sk[1])} 100%)`);
+  const a=/^#[0-9a-f]{6}$/i.test(L.accent||'')?L.accent:'#8b7bff',fg=lum(a)>.55?'#1b1b1f':'#ffffff';
+  set('--accent',a);set('--ta',a);set('--tf',fg);
+  if(th==='paperh'){set('--tfill',mixHex(a,'#ffffff',.45));set('--trest',mixHex(a,'#ffffff',.86))}
+}
 
 function applyLook(){
   const L=S.look,th=L.theme==='system'?(sysDark.matches?'dark':'light'):L.theme;
   const de=document.documentElement;de.dataset.theme=th;de.classList.toggle('corners-square',L.corners==='square');
-  applyScheme(de,th,L);if(!SCHEMES[th])de.style.setProperty('--accent',L.accent);
+  applyScheme(de,th,L);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(de).getPropertyValue('--bg'));
   $('homeName').textContent=L.home||'Home';
 }
@@ -3080,7 +3109,6 @@ function accentChoices(){
 const nearestOf=(list,hex)=>{if(!list.length||!/^#[0-9a-f]{6}$/i.test(hex||''))return hex;const a=hexRgb(hex);return list.map(h=>[h,hexRgb(h).reduce((t,x,m)=>t+(x-a[m])**2,0)]).sort((x,y)=>x[1]-y[1])[0][0]};
 // Picking a theme keeps your colour. Colours only change when you pick a colour (or a preset).
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const nearestScheme=(th,hex)=>{const sc=SCHEMES[th];if(!sc||!/^#[0-9a-f]{6}$/i.test(hex||''))return 0;const a=hexRgb(hex);let best=0,bd=1e9;sc.forEach(([n,v],k)=>{const b=hexRgb(v['--ta']),d=a.reduce((t,x,m)=>t+(x-b[m])**2,0);if(d<bd){bd=d;best=k}});return best};
 $('disp').addEventListener('click',e=>{
   const sb=e.target.closest('.seg button');
   if(sb){S.display[sb.parentElement.dataset.opt]=sb.dataset.v;render();renderDisp();return}
@@ -3147,18 +3175,20 @@ document.querySelectorAll('.bnav [data-view]').forEach(b=>b.onclick=()=>{if(S.vi
 $('addTop').onclick=()=>openAdd();
 function renderLook(){
   $('presetGrid').innerHTML=PRESETS.map(p=>`<button data-preset="${p.k}" class="${S.look.preset===p.k?'active':''}"><div class="pv" style="background:${p.pv[0]}">${p.pv.slice(1).map(c=>`<span style="background:${c}"></span>`).join('')}</div><b>${p.n}</b><small>${p.d}</small></button>`).join('');
-  $('themeGrid').innerHTML=THEMES.map(([k,n,c])=>`<button data-theme-opt="${k}" class="${S.look.theme===k?'active':''}"><div class="pv">${c.map(x=>`<span style="background:${x}"></span>`).join('')}</div>${n}</button>`).join('');
-  {const sc=SCHEMES[S.look.theme];$('accLbl').textContent=sc?'Color scheme':'Accent color';if(sc)$('accentRow').innerHTML=sc.map(([n,v],i)=>`<button data-scheme="${i}" class="${(S.look.scheme||0)===i?'active':''}" style="background:${v['--ta']}" title="${n}" aria-label="${n}"></button>`).join('');else $('accentRow').innerHTML=accentChoices().map(a=>`<button data-accent="${a}" class="${S.look.accent===a?'active':''}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('')}
+  {const base=window._skinBase||skinBase(),cur=skinIdx();$('skinGrid').innerHTML=skinList(base).map(([n,h],i)=>{const v=skinVars(base,h),c=k=>v[k]||(base[k]?`rgba(${base[k].join(',')})`:'transparent');
+    return `<button data-skin="${i}" class="${cur===i?'active':''}"><div class="pv"><span style="background:${c('--bg')}"></span><span style="background:${c('--card')}"></span><span style="background:${c('--card2')}"></span></div>${n}</button>`}).join('')}
+  $('accentRow').innerHTML=accentChoices().map(a=>`<button data-accent="${a}" class="${S.look.accent===a?'active':''}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('');
   document.querySelectorAll('[data-look]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('active',S.look[sg.dataset.look]===b.dataset.v)));
   $('homeIn').value=S.look.home;
 }
 $('disp').addEventListener('click',e=>{
-  const th=e.target.closest('[data-theme-opt]'),ac=e.target.closest('[data-accent]'),sch=e.target.closest('[data-scheme]'),lk=e.target.closest('[data-look] button'),pr=e.target.closest('[data-preset]');
-  if(!th&&!ac&&!sch&&!lk&&!pr)return;
-  if(pr){const p=PRESETS.find(x=>x.k===pr.dataset.preset);S.look.preset=p.k;Object.assign(S.look,p.look);Object.assign(S.display,p.disp);renderDisp()}e.stopImmediatePropagation();
-  if(th){S.look.theme=th.dataset.themeOpt;if(SCHEMES[S.look.theme])S.look.scheme=nearestScheme(S.look.theme,S.look.accent);else{applyLook();const bg=cssRgb(getComputedStyle(document.documentElement).getPropertyValue('--bg'));if(bg&&/^#[0-9a-f]{6}$/i.test(S.look.accent||'')&&ctr(hexRgb(S.look.accent),bg)<3)S.look.accent=nearestOf(accentChoices(),S.look.accent)}}
+  const sk=e.target.closest('[data-skin]'),ac=e.target.closest('[data-accent]'),lk=e.target.closest('[data-look] button'),pr=e.target.closest('[data-preset]');
+  if(!sk&&!ac&&!lk&&!pr)return;
+  if(pr){const p=PRESETS.find(x=>x.k===pr.dataset.preset),keep=S.look.accent;S.look.preset=p.k;Object.assign(S.look,p.look);S.look.accent=keep;Object.assign(S.display,p.disp);renderDisp();
+    applyLook();const bg=rgbaOf(getComputedStyle(document.documentElement).getPropertyValue('--bg'));if(bg&&/^#[0-9a-f]{6}$/i.test(keep||'')&&ctr(hexRgb(keep),bg.slice(0,3))<3)S.look.accent=nearestOf(accentChoices(),keep)}
+  e.stopImmediatePropagation();
+  if(sk){(S.look.skins=S.look.skins||{})[presetKey()]=+sk.dataset.skin;applyLook();const bg=rgbaOf(getComputedStyle(document.documentElement).getPropertyValue('--bg'));if(bg&&ctr(hexRgb(S.look.accent),bg.slice(0,3))<3)S.look.accent=nearestOf(accentChoices(),S.look.accent)}
   if(ac)S.look.accent=ac.dataset.accent;
-  if(sch){S.look.scheme=+sch.dataset.scheme;S.look.accent=SCHEMES[S.look.theme][S.look.scheme][1]['--ta']}
   if(lk)S.look[lk.parentElement.dataset.look]=lk.dataset.v;
   applyLook();render();renderLook();
 },true);

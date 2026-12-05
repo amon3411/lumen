@@ -1,4 +1,5 @@
-**Vesta 1.37.3 — Only colours that suit the theme**
+**Vesta 1.38.0 — Themes, skins and accent colour reworked**
 
-- The colour picker now lists only colours that show up clearly on the theme you've selected, for example darker colours on light themes and brighter ones on dark themes.
-- When you switch themes, your colour stays the same if it works on the new theme. If it would be hard to see, Vesta moves to the closest colour that works.
+- Removed the separate "Color theme" picker. Settings > Appearance is now: **Theme**, **Skin**, **Accent color**.
+- **Skin:** every theme has 4 skins. Original is the theme as designed; the other three recolour its background and cards at the same brightness, so text stays easy to read. Each theme remembers its own skin.
+- **Accent color:** one picker for every theme, showing only colours that stand out on the current theme and skin. Changing theme or skin keeps your accent unless it would be hard to see.
