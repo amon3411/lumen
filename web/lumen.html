@@ -1170,7 +1170,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.32.0';
+const VESTA_V='1.32.1';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1778,6 +1778,16 @@ function openSonos(){
   window.open('https://www.sonos.com/en-us/sonos-app','_blank')
 }
 let volT=null;
+// Power a TV on. If it is asleep and off Wi-Fi, send Wake-on-LAN first, wait for its remote link, then press power.
+async function tvPower(d){
+  const R=d.remote,off=['off','standby','unavailable'].includes(d.s.state)||(R&&R.state==='off');
+  if(!off)return R?mpCall('turn_off',R.entity_id,{},'remote'):mpCall('turn_off',d.s.entity_id);
+  const gone=R?R.state==='unavailable':d.s.state==='unavailable',wake=(HA.all||[]).find(x=>/^button\.wake_on_lan_/.test(x.entity_id));
+  if(gone&&wake){toast('Waking the TV…');await mpCall('press',wake.entity_id,{},'button');
+    for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,3000));try{await pull()}catch(e){}
+      const f=mediaDevices().find(x=>x.n===d.n);if(f&&f.remote&&f.remote.state!=='unavailable'){d=f;break}
+      if(i===19)return toast("The TV didn't wake — check Wake on Wi-Fi in its settings")}}
+  return d.remote?mpCall('turn_on',d.remote.entity_id,{},'remote'):mpCall('turn_on',d.s.entity_id)}
 async function mpCall(svc,d,data={},domain='media_player'){
   HA.lastLocal=Date.now();const t0=performance.now();
   try{await haFetch(`/api/services/${domain}/${svc}`,{entity_id:d,...data});vlog('media',{s:svc,d:String(d).split('.')[1]?.slice(0,30),ms:vms(t0)})}
@@ -1793,7 +1803,7 @@ $('mediaList').addEventListener('click',e=>{
     case 'prev':mpCall('media_previous_track',id);break;
     case 'next':mpCall('media_next_track',id);break;
     case 'mute':mpCall('volume_mute',id,{is_volume_muted:!a.is_volume_muted});break;
-    case 'power':if(d.remote)mpCall(off?'turn_on':'turn_off',d.remote.entity_id,{},'remote');else mpCall(off?'turn_on':'turn_off',id);break;
+    case 'power':if(d.tv)tvPower(d);else mpCall(off?'turn_on':'turn_off',id);break;
     case 'remote':openTV(d);break;
     case 'shuffle':buzz();mpCall('shuffle_set',id,{shuffle:!a.shuffle});break;
     case 'repeat':{buzz();const n={off:'all',all:'one',one:'off'}[a.repeat||'off'];mpCall('repeat_set',id,{repeat:n});toast('Repeat '+({all:'all',one:'this track',off:'off'})[n]);break}
@@ -1896,7 +1906,7 @@ $('tvSh').addEventListener('click',e=>{
   if(b.dataset.app){if(d.remote)mpCall('turn_on',d.remote.entity_id,{activity:b.dataset.app},'remote');return}
   const id=d.s.entity_id,off=['off','standby','unavailable'].includes(d.s.state);
   ({aspect:()=>tvAspect(d),
-    power:()=>d.remote?mpCall(off?'turn_on':'turn_off',d.remote.entity_id,{},'remote'):mpCall(off?'turn_on':'turn_off',id),
+    power:()=>tvPower(d),
     volup:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_UP'},'remote'):mpCall('volume_up',id),
     voldown:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_DOWN'},'remote'):mpCall('volume_down',id),
     mute:()=>d.remote?mpCall('send_command',d.remote.entity_id,{command:'VOLUME_MUTE'},'remote'):mpCall('volume_mute',id,{is_volume_muted:!d.s.attributes.is_volume_muted})})[b.dataset.rc]?.();
