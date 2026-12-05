@@ -1169,7 +1169,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.31.0';
+const VESTA_V='1.31.1';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1762,13 +1762,13 @@ function spkHTML(d,i){
         ${ex.toggles.length?`<div class="tg">${ex.toggles.map(([e,l])=>`<button class="fav ${e.state==='on'?'on':''}" data-sw="${e.entity_id}">${l}</button>`).join('')}</div>`:''}</div>`;
     }
   }
-  return h+`<button class="spkapp" data-m="sonosapp">Open Sonos app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>`;
+  return h+`<button class="spkapp" data-m="sonosapp">Open Sonos S1 app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>`;
 }
 // keep the progress bar moving without redrawing the card
 setInterval(()=>{if(S.view!=='media'||!MP.list)return;document.querySelectorAll('#mediaList .spk').forEach(el=>{const d=MP.list[+el.dataset.mi];if(!d)return;const a=d.s.attributes,dur=+a.media_duration||0;if(!dur||d.s.state!=='playing')return;
   const p=spkPos(a,true),bar=el.querySelector('[data-bar]');if(bar&&!MP.seeking)bar.style.width=(p/dur*100).toFixed(1)+'%';const pe=el.querySelector('[data-pos]');if(pe)pe.textContent=fmtT(p)})},1000);
 function openSonos(){
-  try{if(window.VestaNative&&VestaNative.openApp){if(!VestaNative.openApp('com.sonos.acr2')&&!VestaNative.openApp('com.sonos.acr')){toast('Sonos app not installed');location.href='https://play.google.com/store/apps/details?id=com.sonos.acr2'}return}}catch(e){}
+  try{if(window.VestaNative&&VestaNative.openApp){if(!VestaNative.openApp('com.sonos.acr')&&!VestaNative.openApp('com.sonos.acr2')){toast('Sonos S1 app not installed');location.href='https://play.google.com/store/apps/details?id=com.sonos.acr'}return}}catch(e){}
   if(/iPhone|iPad|iPod/.test(navigator.userAgent)){location.href='sonos://';setTimeout(()=>{if(!document.hidden)location.href='https://apps.apple.com/app/sonos/id1488977981'},1500);return}
   window.open('https://www.sonos.com/en-us/sonos-app','_blank')
 }
@@ -3336,7 +3336,7 @@ setTimeout(()=>{if(/[#&]join=/.test(location.hash)){const h=location.hash;if(isS
 // Web/iPhone copy: Home Assistant lets browsers cache this page for a month, so check for a newer version ourselves.
 (function(){if(!/^https?:$/.test(location.protocol)||/claude/.test(location.hostname))return;
   const cmp=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0)}return 0};
-  async function chk(){try{const t=await fetch(location.pathname+'?chk='+Date.now(),{cache:'reload'}).then(r=>r.text()),m=t.match(/const VESTA_V='1.31.0'/);
+  async function chk(){try{const t=await fetch(location.pathname+'?chk='+Date.now(),{cache:'reload'}).then(r=>r.text()),m=t.match(/const VESTA_V='1.31.1'/);
     if(m&&cmp(m[1],VESTA_V)>0&&!sessionStorage.getItem('vup'+m[1])){sessionStorage.setItem('vup'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}}
   setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
