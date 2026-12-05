@@ -1,3 +1,5 @@
-**Vesta 1.37.1 — Colours stay with their own theme**
+**Vesta 1.37.2 — Themes keep your colour**
 
-- Picking an accent colour or a colour scheme now changes only the theme you're on. Each theme remembers its own colour, and switching themes no longer carries colours across or resets them.
+- Picking a theme no longer changes your colour. Your chosen colour carries over, and it only changes when you pick a colour (or a preset).
+- Themes with fixed colour palettes (Parchment, Hearth, Confetti, Harbor and similar) use the palette colour closest to yours.
+- Fixed: leaving one of those themes could drop your accent colour until the next change.

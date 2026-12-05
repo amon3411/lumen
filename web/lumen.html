@@ -1210,7 +1210,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.37.1';
+const VESTA_V='1.37.2';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1236,7 +1236,6 @@ S.hidden=S.hidden||{};
 S.look=Object.assign({preset:'aurora',theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
 /* v1.30 refresh: Aurora becomes the main look once for everyone; other looks stay selectable in Settings */
 if(!S.look.auroraMig){S.look.auroraMig=1;Object.assign(S.look,{preset:'aurora',theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round'})}
-S.look.byTheme=S.look.byTheme||{};if(!S.look.byTheme[S.look.theme])S.look.byTheme[S.look.theme]={accent:S.look.accent,scheme:S.look.scheme||0};
 S.view=S.view||'devices';
 S.watts=S.watts||{};S.presets=S.presets||[];S.rate=S.rate??0.15;
 const dayKey=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -1456,7 +1455,7 @@ function applyScheme(de,th,L){_sv.forEach(k=>de.style.removeProperty(k));_sv=[];
 function applyLook(){
   const L=S.look,th=L.theme==='system'?(sysDark.matches?'dark':'light'):L.theme;
   const de=document.documentElement;de.dataset.theme=th;de.classList.toggle('corners-square',L.corners==='square');
-  de.style.setProperty('--accent',L.accent);applyScheme(de,th,L);
+  applyScheme(de,th,L);if(!SCHEMES[th])de.style.setProperty('--accent',L.accent);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(de).getPropertyValue('--bg'));
   $('homeName').textContent=L.home||'Home';
 }
@@ -3067,9 +3066,9 @@ function renderDisp(){
 $('dispBtn').onclick=()=>{renderLook();renderDisp();$('disp').classList.add('open');$('backdrop').classList.add('open')};
 $('dispClose').onclick=closeAll;
 $('newFxBtn').onclick=()=>openFxEd(null);
-// Colours belong to one theme: changing the accent or colour scheme only changes the theme you're on.
-const themeDefaultAcc=th=>{const p=PRESETS.find(x=>x.look.theme===th);return p?p.look.accent:th==='classic'?'#ffc857':ACCENTS[0]};
-const lookSaveColors=()=>{const L=S.look;(L.byTheme=L.byTheme||{})[L.theme]={accent:L.accent,scheme:L.scheme||0}};
+// Picking a theme keeps your colour. Colours only change when you pick a colour (or a preset).
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const nearestScheme=(th,hex)=>{const sc=SCHEMES[th];if(!sc||!/^#[0-9a-f]{6}$/i.test(hex||''))return 0;const a=hexRgb(hex);let best=0,bd=1e9;sc.forEach(([n,v],k)=>{const b=hexRgb(v['--ta']),d=a.reduce((t,x,m)=>t+(x-b[m])**2,0);if(d<bd){bd=d;best=k}});return best};
 $('disp').addEventListener('click',e=>{
   const sb=e.target.closest('.seg button');
   if(sb){S.display[sb.parentElement.dataset.opt]=sb.dataset.v;render();renderDisp();return}
@@ -3144,10 +3143,10 @@ function renderLook(){
 $('disp').addEventListener('click',e=>{
   const th=e.target.closest('[data-theme-opt]'),ac=e.target.closest('[data-accent]'),sch=e.target.closest('[data-scheme]'),lk=e.target.closest('[data-look] button'),pr=e.target.closest('[data-preset]');
   if(!th&&!ac&&!sch&&!lk&&!pr)return;
-  if(pr){const p=PRESETS.find(x=>x.k===pr.dataset.preset);S.look.preset=p.k;Object.assign(S.look,p.look);Object.assign(S.display,p.disp);lookSaveColors();renderDisp()}e.stopImmediatePropagation();
-  if(th){lookSaveColors();S.look.theme=th.dataset.themeOpt;const sv=(S.look.byTheme||{})[S.look.theme]||{accent:themeDefaultAcc(S.look.theme),scheme:0};S.look.accent=sv.accent;S.look.scheme=sv.scheme}
-  if(ac){S.look.accent=ac.dataset.accent;lookSaveColors()}
-  if(sch){S.look.scheme=+sch.dataset.scheme;lookSaveColors()}
+  if(pr){const p=PRESETS.find(x=>x.k===pr.dataset.preset);S.look.preset=p.k;Object.assign(S.look,p.look);Object.assign(S.display,p.disp);renderDisp()}e.stopImmediatePropagation();
+  if(th){S.look.theme=th.dataset.themeOpt;if(SCHEMES[S.look.theme])S.look.scheme=nearestScheme(S.look.theme,S.look.accent)}
+  if(ac)S.look.accent=ac.dataset.accent;
+  if(sch){S.look.scheme=+sch.dataset.scheme;S.look.accent=SCHEMES[S.look.theme][S.look.scheme][1]['--ta']}
   if(lk)S.look[lk.parentElement.dataset.look]=lk.dataset.v;
   applyLook();render();renderLook();
 },true);
