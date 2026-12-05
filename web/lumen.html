@@ -1173,7 +1173,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.33.0';
+const VESTA_V='1.33.1';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2571,6 +2571,12 @@ async function rtRaw(sid,obj,m,args){
     return j.result;
   }finally{clearTimeout(to)}
 }
+async function rtList(pat){
+  if(!RT.sid)await rtLogin();
+  const go=async()=>{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+    try{const r=await fetch(RT.url.replace(/\/+$/,'')+'/ubus',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({jsonrpc:'2.0',id:rtId++,method:'list',params:[RT.sid,pat]})});return await r.json()}finally{clearTimeout(to)}};
+  let j=await go();if(j.error){await rtLogin();j=await go()}
+  return j.result&&!j.error?Object.keys(j.result):[]}
 function rtLogin(){
   return rtLoginP||(rtLoginP=(async()=>{
     const [c,d]=await rtRaw(RT_NULL,'session','login',{username:RT.user,password:RT.pass||''});
@@ -2597,12 +2603,22 @@ const rtMac=m=>String(m||'').toLowerCase();
 
 async function rtClients(){
   const map={};let devs=[];
-  try{devs=(await rt('iwinfo','devices')).devices||[]}catch(e){return map}
+  try{devs=(await rt('iwinfo','devices')).devices||[]}catch(e){}
   await Promise.all(devs.map(async dev=>{try{
     const r=await rt('iwinfo','assoclist',{device:dev});(r.results||[]).forEach(c=>map[rtMac(c.mac)]={dev,signal:c.signal});
   }catch(e){}}));
+  if(!Object.keys(map).length){ // fall back to hostapd, which lists connected Wi-Fi clients per radio
+    try{const aps=(await rtList('hostapd.*')).filter(n=>n!=='hostapd');
+      await Promise.all(aps.map(async n=>{try{const r=await rt(n,'get_clients');Object.entries(r.clients||{}).forEach(([m,c])=>map[rtMac(m)]={dev:n.replace(/^hostapd\./,''),signal:c.signal})}catch(e){}}))}catch(e){}}
   return map;
 }
+// DHCP leases, with fallbacks for routers where the plain lease file is empty or not readable
+async function rtLeases(){
+  let t='';try{t=(await rt('file','read',{path:'/tmp/dhcp.leases'})).data||''}catch(e){}
+  if(t.trim())return t;
+  try{const d=await rt('luci-rpc','getDHCPLeases',{family:4});t=(d.dhcp_leases||[]).map(l=>`0 ${l.macaddr} ${l.ipaddr} ${l.hostname||'*'}`).join('\n')}catch(e){}
+  return t}
+async function rtHints(){try{return await rt('luci-rpc','getHostHints')}catch(e){return {}}}
 async function rtLoad(force){
   if(!RT.pass&&!RT.sid)return;
   if(RTS.busy||(!force&&Date.now()-RTS.at<8000))return;
@@ -2613,10 +2629,10 @@ async function rtLoad(force){
       rt('system','info'),rt('system','board'),
       rt('network.interface','dump').then(d=>d.interface||[]).catch(()=>[]),
       rtUci.get('wireless'),rtUci.get('firewall'),
-      rt('file','read',{path:'/tmp/dhcp.leases'}).then(d=>d.data||'').catch(()=>''),
-      rtClients()]);
+      rtLeases(),rtClients()]);
+    const hints=await rtHints();
     const wan=ifs.find(i=>(i.route||[]).some(r=>r.target==='0.0.0.0'&&r.mask===0))||ifs.find(i=>i.interface==='wan')||null;
-    RTS.data={info,board,wan,wl,fw,leases,clients};RTS.err='';
+    RTS.data={info,board,wan,wl,fw,leases,clients,hints};RTS.err='';
   }catch(e){RTS.err=e.auth?'auth':(e.name==='AbortError'||e instanceof TypeError)?'reach':e.message}
   finally{RTS.busy=false}
   renderRouter();
@@ -2630,6 +2646,8 @@ function rtDevices(){
   D.leases.trim().split('\n').filter(Boolean).forEach(l=>{const [,mac,ip,name]=l.split(' ');devs[rtMac(mac)]={mac:rtMac(mac),ip,name:name==='*'?'':name}});
   // Names Home Assistant already knows (from the phone app etc.) fill gaps
   (HA.all||[]).forEach(s=>{const m=rtMac(s.attributes?.mac);if(m&&devs[m]&&!devs[m].name)devs[m].name=s.attributes.friendly_name||''});
+  // The router also knows wired devices and ones on your other Velop units
+  Object.entries(D.hints||{}).forEach(([m,h])=>{m=rtMac(m);if(!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(m))return;const d=devs[m]||(devs[m]={mac:m,ip:'',name:''});if(!d.ip)d.ip=(h.ipaddrs||[])[0]||'';if(!d.name)d.name=h.name||''});
   [...Object.keys(D.clients),...Object.keys(blocked)].forEach(m=>devs[m]=devs[m]||{mac:m,ip:'',name:''});
   return Object.values(devs).map(d=>({...d,wifi:D.clients[d.mac],block:blocked[d.mac]}))
     .sort((a,b)=>(!!b.wifi-!!a.wifi)||(!!b.block-!!a.block)||(a.name||'~').localeCompare(b.name||'~'));
