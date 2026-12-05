@@ -1,3 +1,3 @@
-**Vesta 1.31.3 — White mode for TV Lamp**
+**Vesta 1.31.4 — Offline bulbs keep their controls**
 
-- Bulbs that have a plain white mode but no warmth slider (like the TV Lamp) now get the White / Color switch. White sends the true white channel at your brightness.
+- When a Bluetooth or Wi-Fi bulb drops offline, Vesta now remembers its color and warmth controls instead of showing it as on/off only.

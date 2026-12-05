@@ -1169,7 +1169,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.31.3';
+const VESTA_V='1.31.4';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1236,7 +1236,9 @@ async function loadMeta(){try{HA.meta=JSON.parse(await haFetch('/api/template',{
   try{if(S.display.switches){const r=await (await haWS()).call('config/entity_registry/list');HA.cfgEnts=new Set(r.filter(e=>e.entity_category||e.hidden_by||e.disabled_by).map(e=>e.entity_id))}}catch(e){}
 }
 function fromHA(s,prev){
-  const a=s.attributes,m=a.supported_color_modes||[],md=HA.meta[s.entity_id]||{};
+  const a=s.attributes,md=HA.meta[s.entity_id]||{};
+  // An offline bulb reports no capabilities; keep what we knew so it doesn't collapse to on/off only
+  let m=a.supported_color_modes||[];if(!m.length&&prev&&prev.remembered){m=prev.remembered}
   const canColor=m.some(x=>['hs','rgb','rgbw','rgbww','xy'].includes(x)),canTemp=m.includes('color_temp'),canWhite=m.includes('white')&&!m.includes('color_temp'),
         canDim=canColor||canTemp||m.includes('brightness')||m.includes('white');
   const p=prev||{};
@@ -1248,7 +1250,8 @@ function fromHA(s,prev){
     b:a.brightness?Math.max(1,Math.round(a.brightness/2.55)):(p.b||100),
     mode:a.color_mode==='white'?'white':a.color_mode&&a.color_mode!=='color_temp'&&canColor&&a.hs_color?'color':(a.color_mode==='color_temp'?'white':(p.mode||(canColor&&!canTemp&&!canWhite?'color':'white'))),
     t:a.color_temp_kelvin||p.t||3000,color:a.hs_color?hsvToHex(a.hs_color[0],a.hs_color[1]/100):(p.color||'#ffc857'),
-    w:8,canDim,canColor,canTemp,canWhite,minK:a.min_color_temp_kelvin||2200,maxK:a.max_color_temp_kelvin||6500};
+    w:8,canDim,canColor,canTemp,canWhite,remembered:(a.supported_color_modes&&a.supported_color_modes.length)?a.supported_color_modes:(p.remembered||null),
+    minK:a.min_color_temp_kelvin||p.minK||2200,maxK:a.max_color_temp_kelvin||p.maxK||6500};
   // Tuya bulbs take 10+ seconds to report a white/color switch. Until they do, keep showing what you asked for
   // instead of snapping back to the old mode.
   const pd=HA.pend[o.id];
