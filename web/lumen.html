@@ -290,6 +290,7 @@
   .help ol{padding-left:18px;margin-top:6px} .help li{margin-bottom:4px} .help b{color:var(--text);font-weight:500}
   .msg{font-size:13px;margin-top:10px;min-height:18px}
   .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .mcard[data-mi]{cursor:pointer;-webkit-tap-highlight-color:transparent}.mcard[data-mi]:active{filter:brightness(1.12)}
   .mcard{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--rad) * .75);padding:14px;margin-bottom:12px}
   .mcard.na{opacity:.5}
   .mtop{display:flex;gap:12px;align-items:center}
@@ -1169,7 +1170,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.31.4';
+const VESTA_V='1.32.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1780,7 +1781,7 @@ let volT=null;
 async function mpCall(svc,d,data={},domain='media_player'){
   HA.lastLocal=Date.now();const t0=performance.now();
   try{await haFetch(`/api/services/${domain}/${svc}`,{entity_id:d,...data});vlog('media',{s:svc,d:String(d).split('.')[1]?.slice(0,30),ms:vms(t0)})}
-  catch(e){vlog('media',{s:svc,d:String(d).split('.')[1]?.slice(0,30),ok:0,ms:vms(t0),e:String(e.message||e).slice(0,80)});toast("Couldn't reach that device")}
+  catch(e){vlog('media',{s:svc,d:String(d).split('.')[1]?.slice(0,30),ok:0,ms:vms(t0),e:String(e.message||e).slice(0,80)});toast(domain==='remote'?"The TV isn't responding — it may be off or asleep":"Couldn't reach that device")}
   if(!HA.wsLive)setTimeout(async()=>{try{await pull();renderMedia()}catch(e){}},800);
 }
 $('mediaList').addEventListener('click',e=>{
@@ -1817,6 +1818,12 @@ $('mediaList').addEventListener('click',e=>{const q=e.target.closest('[data-tvq]
   if(q.dataset.tvq==='vhs'){if(!d.adb)return toast('TV control needs the ADB integration');openTV(d,'inputs');vhsGo(d);return}
   openTV(d,q.dataset.tvq)});
 $('mediaList').addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range]'))MP.busy=1});
+// Tap anywhere on a TV or Blu-ray card (not on its own buttons) to open its remote
+$('mediaList').addEventListener('click',e=>{
+  if(e.target.closest('button,input,select,a,.favs,.spkbar'))return;
+  const c=e.target.closest('.mcard[data-mi]');if(!c)return;buzz();
+  if(c.dataset.mi==='bd'){$('bdMeta').textContent=bdLabel();$('bdSh').classList.add('open');$('backdrop').classList.add('open');return}
+  const d=MP.list&&MP.list[+c.dataset.mi];if(d&&d.tv)openTV(d,'remote')});
 // ---------- hold a card to reorder (order is saved) ----------
 var MR={on:false,lp:0,el:null,y0:0,id:null,cards:[],from:0,to:0,skipClick:false};
 $('mediaList').addEventListener('pointerdown',e=>{
