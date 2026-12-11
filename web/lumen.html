@@ -835,6 +835,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
 <div id="grid"></div>
 <p class="hint" id="tileHint">Tap a tile to switch it · slide sideways to dim · › for more</p>
 <button class="addbtn" id="addLightBtn" style="margin-top:12px">+ Add light</button>
+<button class="addbtn" id="tuyaSyncBtn" style="margin-top:8px">⟳ Resync from Smart Life</button>
 </section>
 
 <section id="vRoutines" hidden>
@@ -1211,7 +1212,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.38.2';
+const VESTA_V='1.39.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -3486,6 +3487,17 @@ async function findNew(){
 }
 function abortFlow(){clearTimeout(flowPoll);if(FLOW&&FLOW.id&&FLOW.started&&!FLOW.done){fetch(S.ha.url.replace(/\/$/,'')+'/api/config/config_entries/flow/'+FLOW.id,{method:'DELETE',headers:{Authorization:'Bearer '+S.ha.token}}).catch(()=>{})}FLOW=null}
 $('addLightBtn').onclick=openAdd;
+// Re-import from Smart Life: reloads Home Assistant's Tuya connection(s) so new Smart Life devices show up, then resyncs Vesta.
+$('tuyaSyncBtn').onclick=async()=>{const b=$('tuyaSyncBtn');if(b.disabled)return;buzz();b.disabled=true;const old=b.textContent;b.textContent='Resyncing from Smart Life…';
+  const before=new Set(HA.lights.map(l=>l.id));
+  try{const w=await haWS(),es=(await w.call('config_entries/get')).filter(e=>/^(tuya|localtuya)$/.test(e.domain)&&!e.disabled_by);
+    if(!es.length){toast('Smart Life isn’t connected in Home Assistant');return}
+    for(const e of es)await w.call('config_entries/reload',{entry_id:e.entry_id});
+    await new Promise(r=>setTimeout(r,8000));RS.at=0;await window.lumenResync();
+    const added=HA.lights.filter(l=>!before.has(l.id));
+    toast(added.length?`Added ${added.length} new: ${added.slice(0,3).map(l=>l.name).join(', ')}`:'Resynced — no new lights found. Check the device is in Smart Life, then try again.');vlog('feat',{k:'tuyaSync',n:added.length})}
+  catch(e){toast(/unauthor|admin/i.test(String(e&&e.message||e))?'Your Home Assistant login needs admin rights to resync':"Couldn't resync. Is Home Assistant reachable?")}
+  finally{b.disabled=false;b.textContent=old}};
 $('addClose').onclick=closeAll;
 $('add').addEventListener('click',e=>{
   const t=e.target;
