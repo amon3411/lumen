@@ -1834,15 +1834,16 @@ function spkHTML(d,i){
         ${ex.toggles.length?`<div class="tg">${ex.toggles.map(([e,l])=>`<button class="fav ${e.state==='on'?'on':''}" data-sw="${e.entity_id}">${l}</button>`).join('')}</div>`:''}</div>`;
     }
   }
-  return h+`<button class="spkapp" data-m="sonosapp">Open Sonos S1 app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>`;
+  return h+`<button class="spkapp" data-m="sonosapp">Open NeedleDrop <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>`;
 }
 // keep the progress bar moving without redrawing the card
 setInterval(()=>{if(S.view!=='media'||!MP.list)return;document.querySelectorAll('#mediaList .spk').forEach(el=>{const d=MP.list[+el.dataset.mi];if(!d)return;const a=d.s.attributes,dur=+a.media_duration||0;if(!dur||d.s.state!=='playing')return;
   const p=spkPos(a,true),bar=el.querySelector('[data-bar]');if(bar&&!MP.seeking)bar.style.width=(p/dur*100).toFixed(1)+'%';const pe=el.querySelector('[data-pos]');if(pe)pe.textContent=fmtT(p)})},1000);
+// Opens NeedleDrop, the household music app: the Android app if it's installed, otherwise its page on Home Assistant.
 function openSonos(){
-  try{if(window.VestaNative&&VestaNative.openApp){if(!VestaNative.openApp('com.sonos.acr')){toast('Sonos S1 app not found on this phone');setTimeout(()=>{location.href='https://play.google.com/store/apps/details?id=com.sonos.acr'},900)}return}}catch(e){}
-  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){location.href='sonos://';setTimeout(()=>{if(!document.hidden)location.href='https://apps.apple.com/app/sonos/id1488977981'},1500);return}
-  window.open('https://www.sonos.com/en-us/sonos-app','_blank')
+  const url=(S.ha.url||location.origin).replace(/\/+$/,'')+'/local/lyra/index.html';
+  try{if(window.VestaNative&&VestaNative.openApp){if(VestaNative.openApp('com.needledrop.app'))return;location.href=url;return}}catch(e){}
+  if(/^https?:/.test(url))window.open(url,'_blank');else toast('Set your Home Assistant address in Settings first')
 }
 let volT=null;
 // Power a TV on. If it is asleep and off Wi-Fi, send Wake-on-LAN first, wait for its remote link, then press power.
