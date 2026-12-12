@@ -48,10 +48,11 @@
   .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:18px}
   .tab{flex:none}
   .tab{padding:7px 13px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:13px;cursor:pointer}
+  .tab .tdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:middle}.tab.active .tdot{background:currentColor}
   .tab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
   .light{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--rad) * .75);padding:14px;cursor:pointer;position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"bulb . sw" "info info info";align-items:start}
-  .light.na{opacity:.45}
+  .light.na{opacity:.6}.na>.info>.brand,.na>.info small{color:var(--text)!important;opacity:.85}
   .light .glow{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none}
   .light.on .glow{opacity:1}
   .light>.sw{grid-area:sw;position:relative}
@@ -63,11 +64,11 @@
   .meta{color:var(--muted);font-size:12px;margin-top:2px;position:relative}
   .brand{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;padding:2px 6px;border-radius:6px;background:var(--card2);color:var(--muted);margin-top:8px;position:relative}
   /* sizes */
-  .size-s .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+  .size-s .grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
   .size-s .light{padding:10px;border-radius:14px}
   .size-s .bulb{width:28px;height:28px} .size-s .bulb svg{width:14px;height:14px}
   .size-s .info{margin-top:8px} .size-s .name{font-size:13px} .size-s .brand{display:none}
-  .size-l .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .size-l .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
   .size-l .light{padding:18px;border-radius:22px}
   .size-l .bulb{width:56px;height:56px} .size-l .bulb svg{width:26px;height:26px}
   .size-l .info{margin-top:16px} .size-l .name{font-size:18px} .size-l .meta{font-size:13px}
@@ -116,7 +117,7 @@
   .pick input{width:18px;height:18px;accent-color:var(--accent)} .pick small{color:var(--muted);margin-left:auto;font-size:12px}
   .pick.dis{opacity:.4}
   /* Home-style tiles */
-  .tiles-home .grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
+  .tiles-home .grid{grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:10px}
   .tiles-home .light{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 8px 12px 14px;border:none;background:var(--card2);border-radius:var(--rad);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:background .25s}
   .tiles-home .light .glow{display:none}
   .tiles-home .light.on{background:linear-gradient(90deg,var(--fill) 0 var(--b),color-mix(in srgb,var(--fill) 45%,var(--card2)) var(--b));color:var(--ink)}
@@ -128,17 +129,18 @@
   .tiles-home .brand{margin-top:4px}
   .chev{background:none;border:none;color:inherit;opacity:.55;font-size:24px;line-height:1;padding:6px 4px;cursor:pointer;flex:none;font-family:inherit}
   .tiles-home .fxcount{left:40px;top:6px}
-  .tiles-home.size-s .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+  .tiles-home.size-s .grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
   .tiles-home.size-s .light{min-height:56px;padding:8px 4px 8px 10px;gap:8px} .tiles-home.size-s .bulb{width:30px;height:30px}
-  .tiles-home.size-l .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .tiles-home.size-l .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
   .tiles-home.size-l .light{min-height:96px;padding:16px 10px 16px 18px} .tiles-home.size-l .bulb{width:52px;height:52px}
   .tiles-home.size-l .fxcount{left:54px;top:10px}
   .tiles-home.layout-list .light{display:flex}
   .hint{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+  #vNetwork .hint,#vCameras .mempty{text-align:left}.nethelp summary{cursor:pointer;color:var(--text);font-weight:600;padding:6px 0;list-style-position:inside}
   /* ---- layout themes ---- */
   .gsec .ghead{transition:background .3s}
   /* Glass: frosted square tiles, icon on top */
-  .tiles-home.brand-glass .grid,.tiles-home.brand-hub .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .tiles-home.brand-glass .grid,.tiles-home.brand-hub .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
   .tiles-home.brand-glass .light,.tiles-home.brand-hub .light{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:118px;padding:14px;gap:10px}
   .tiles-home.brand-glass .chev,.tiles-home.brand-hub .chev{position:absolute;top:8px;right:6px}
   .tiles-home.brand-glass .info,.tiles-home.brand-hub .info{flex:none;width:100%}
@@ -281,7 +283,7 @@
   .addbtn{width:100%;padding:12px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--muted);font-family:inherit;cursor:pointer}
   .form{display:grid;gap:8px;margin-top:8px}
   .form input,.form select{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:14px;width:100%}
-  .primary{background:var(--accent);color:#1a1a1a;border:none;padding:11px;border-radius:10px;font-weight:700;font-family:inherit;cursor:pointer}
+  .primary{background:var(--accent);color:var(--tf,#1a1a1a);border:none;padding:11px;border-radius:10px;font-weight:700;font-family:inherit;cursor:pointer}
   .ghost{background:none;border:1px solid var(--line);color:var(--text);padding:11px;border-radius:10px;font-family:inherit;cursor:pointer}
   .x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
   .toast{position:fixed;bottom:calc(var(--navh,100px) + 14px);left:50%;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:500;line-height:1.3;text-align:center;width:max-content;max-width:min(88vw,420px);box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .25s,opacity .25s;z-index:90}
@@ -308,7 +310,7 @@
   .mcard select{width:100%;margin-top:12px;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:14px}
   .pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:8px;justify-content:center;margin:8px 0 16px}
   .pad .mbtn{width:64px;height:64px}
-  .pad .ok{background:var(--accent);color:#1a1a1a;font-weight:700}
+  .pad .ok{background:var(--accent);color:var(--tf,#1a1a1a);font-weight:700}
   .apps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .camgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   .camgrid .cam:first-child{grid-column:1/-1}
@@ -374,7 +376,7 @@
   .cam .age{position:absolute;top:8px;left:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:999px}
   .cam img.thumb{opacity:.92}
   .cam b{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
-  .cam .dot{position:absolute;top:8px;left:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px}
+  .cam .dot{width:auto;height:auto;position:absolute;top:8px;left:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px}
 
   /* Camera page: full screen, not a swipe-up sheet */
   .sheet.camPage{position:fixed;inset:0;max-width:none;max-height:none;height:100%;border-radius:0;border:0;padding:calc(8px + env(safe-area-inset-top)) 0 0;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden;background:var(--bg);z-index:60}
@@ -545,9 +547,9 @@
   html[data-theme=aurora] .stat{background:color-mix(in srgb,var(--card) 75%,transparent);border-color:var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   html[data-theme=aurora] .scene{background:color-mix(in srgb,var(--card) 80%,transparent);border-color:var(--line)}
   html[data-theme=aurora] .scene.active{border-color:var(--accent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--card)),var(--card));box-shadow:0 0 22px color-mix(in srgb,var(--accent) 30%,transparent)}
-  html[data-theme=aurora] .tab.active{background:linear-gradient(135deg,var(--glowA),var(--accent));color:#fff;border-color:transparent}
+  html[data-theme=aurora] .tab.active{background:linear-gradient(135deg,var(--glowA),var(--accent));color:var(--tf,#fff);border-color:transparent}
   /* tiles */
-  .tiles-home.brand-aurora .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .tiles-home.brand-aurora .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
   .tiles-home.brand-aurora .light{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:124px;padding:16px;gap:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--card2) 85%,transparent),var(--card));border:1px solid var(--line);border-radius:calc(var(--rad) * .85);box-shadow:0 10px 28px rgba(0,0,0,.28);transition:transform .15s,box-shadow .25s,background .25s}
   .tiles-home.brand-aurora .light:active{transform:scale(.97)}
   .tiles-home.brand-aurora .chev{position:absolute;top:10px;right:8px}
@@ -574,15 +576,15 @@
   html[data-theme=aurora] .sheet.camPage{background:var(--bg);border-radius:0}
   html[data-theme=aurora] .backdrop{background:rgba(5,6,14,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
   html[data-theme=aurora] .mcard,html[data-theme=aurora] .spk,html[data-theme=aurora] .secHero,html[data-theme=aurora] .secStats div,html[data-theme=aurora] .cam{background:linear-gradient(160deg,color-mix(in srgb,var(--card2) 70%,transparent),var(--card));box-shadow:0 8px 22px rgba(0,0,0,.25)}
-  html[data-theme=aurora] .primary,html[data-theme=aurora] .mbtn.big,html[data-theme=aurora] .spkplay{background:linear-gradient(135deg,var(--glowA),var(--accent));color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--glowA) 45%,transparent)}
-  html[data-theme=aurora] .mbtn.on,html[data-theme=aurora] .fav.on,html[data-theme=aurora] .pad .ok{background:linear-gradient(135deg,var(--glowA),var(--accent));color:#fff}
+  html[data-theme=aurora] .primary,html[data-theme=aurora] .mbtn.big,html[data-theme=aurora] .spkplay{background:linear-gradient(135deg,var(--glowA),var(--accent));color:var(--tf,#fff);box-shadow:0 6px 18px color-mix(in srgb,var(--glowA) 45%,transparent)}
+  html[data-theme=aurora] .mbtn.on,html[data-theme=aurora] .fav.on,html[data-theme=aurora] .pad .ok{background:linear-gradient(135deg,var(--glowA),var(--accent));color:var(--tf,#fff)}
   html[data-theme=aurora] .sw.on{background:linear-gradient(90deg,var(--glowA),var(--accent))}
   html[data-theme=aurora] input[type=range]::-webkit-slider-thumb{box-shadow:0 2px 10px rgba(0,0,0,.5)}
   html[data-theme=aurora] .toast{background:color-mix(in srgb,var(--card2) 92%,#fff);color:var(--text);border:1px solid var(--line);backdrop-filter:blur(16px)}
 
   /* Aurora: TV remote, cameras, baby monitor, speaker bits */
   html[data-theme=aurora] #tvSh .pad .mbtn{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.3)}
-  html[data-theme=aurora] #tvSh .pad .ok{background:linear-gradient(135deg,var(--glowA),var(--accent));border:0;color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--glowA) 50%,transparent)}
+  html[data-theme=aurora] #tvSh .pad .ok{background:linear-gradient(135deg,var(--glowA),var(--accent));border:0;color:var(--tf,#fff);box-shadow:0 8px 22px color-mix(in srgb,var(--glowA) 50%,transparent)}
   html[data-theme=aurora] #tvSh .rcRow{background:color-mix(in srgb,var(--card2) 80%,transparent);border:1px solid var(--line);border-radius:22px}
   html[data-theme=aurora] #tvSh .rcAct .ghost,html[data-theme=aurora] #tvSh .rcAct .primary{background:var(--card2);border:1px solid var(--line);color:var(--text);box-shadow:none}
   html[data-theme=aurora] .seg{background:color-mix(in srgb,var(--card2) 80%,transparent);border:1px solid var(--line)}
@@ -727,6 +729,8 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
 
 
   @media (prefers-reduced-motion:reduce){.tiles-home.brand-aurora .light{transition:none}}
+  /* A room with one light: one compact full-width row instead of a tall half-width card */
+  .tiles-home.brand-aurora .grid>.light:only-child{flex-direction:row;align-items:center;min-height:84px;gap:14px}.tiles-home.brand-aurora .grid>.light:only-child .info{flex:1;min-width:0}
   /* ===== Remote Kit: one look for every remote, in every theme (colors come only from theme variables) ===== */
   html[data-theme=aurora]{--tf:#fff}
   .rkSheet{padding-left:16px;padding-right:16px}
@@ -820,9 +824,9 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   </div>
 </header>
 
-<div class="stats" id="statsBox">
+<div class="stats" id="statsBox" tabindex="0" aria-label="Home summary">
   <div class="stat" id="sWx" hidden><b id="sWxT"></b><span id="sWxC"></span></div>
-  <div class="stat"><b id="sOn">0</b><span>lights on</span></div>
+  <div class="stat" hidden><b id="sOn">0</b><span>lights on</span></div>
   <div class="stat" data-energy style="cursor:pointer"><b id="sDay">—</b><span>avg / day</span></div>
   <div class="stat" data-energy style="cursor:pointer"><b id="sW">0 W</b><span>using now</span></div>
   <div class="stat"><b id="sAvg">0%</b><span>avg brightness</span></div>
@@ -888,12 +892,12 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <div class="grab"></div>
   <h3><span id="shName"></span><span class="shx"><button class="sw" id="shSw" aria-label="Turn on or off"></button><button class="x" data-close aria-label="Close">×</button></span></h3>
   <div class="meta" id="shRoom"></div>
-  <div id="briBox"><label>Brightness <output id="briOut"></output></label><input type="range" id="bri" min="1" max="100"></div>
+  <div id="briBox"><label>Brightness <output id="briOut"></output></label><input type="range" id="bri" aria-label="Brightness" min="1" max="100"></div>
   <div class="mode" id="modeBox"><button data-m="white">White</button><button data-m="color">Color</button></div>
-  <div id="whiteBox"><label>Warmth <output id="tempOut"></output></label><input type="range" id="temp" min="2200" max="6500" step="100"></div>
+  <div id="whiteBox"><label>Warmth <output id="tempOut"></output></label><input type="range" id="temp" aria-label="Color temperature" min="2200" max="6500" step="100"></div>
   <div id="colorBox"><label>Color</label><div class="wheelWrap"><canvas id="wheel" width="480" height="480"></canvas><div id="marker"></div></div><div class="hexRow"><span id="hexDot"></span><code id="hexOut"></code></div></div>
-  <label>Room</label><select id="shRoomSel"></select>
-  <label><span id="shWLbl">Bulb wattage</span> <output>for power estimates</output></label><input id="shW" class="finput" type="number" min="1" max="300" step="0.5" style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:14px">
+  <label>Room</label><select id="shRoomSel" aria-label="Room"></select>
+  <label><span id="shWLbl">Bulb wattage</span> <output>for power estimates</output></label><input id="shW" aria-label="White level" class="finput" type="number" min="1" max="300" step="0.5" style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:14px">
   <div id="fxBox"><label>Lights in this group</label><div id="fxMembers"></div></div>
   <div class="btnrow"><button class="ghost" id="fxBtn">Group with other lights</button><button class="ghost" id="hideBtn">Hide from Vesta</button></div>
 </div>
@@ -904,7 +908,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <p class="fdesc">Combine lights on one device — like a ceiling fan with 4 bulbs — into a single card you control together.</p>
   <form class="form" id="fxForm" style="margin-top:12px">
     <input id="fxName" placeholder="Group name, e.g. Ceiling Fan" maxlength="30" required>
-    <select id="fxRoom"></select>
+    <select id="fxRoom" aria-label="Room"></select>
     <label style="margin-top:6px">Lights</label>
     <div id="fxPick"></div>
     <div class="btnrow"><button type="button" class="ghost" id="fxDel">Ungroup</button><button class="primary">Save group</button></div>
@@ -999,7 +1003,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   </div>
   <div id="eChart"></div>
   <label>Electricity rate <output>$ per kWh</output></label>
-  <input id="eRate" type="number" min="0" step="0.01" style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:14px">
+  <input id="eRate" aria-label="Electricity rate" type="number" min="0" step="0.01" style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:14px">
   <p class="help" id="eNote"></p>
   <label>Using power right now</label>
   <div id="eList"></div>
@@ -1010,7 +1014,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <p class="fdesc">Set your lights how you like them, then save that as a preset. Tap the preset any time to bring it back.</p>
   <form class="form" id="presetForm" style="margin-top:12px">
     <input id="pName" placeholder="Preset name, e.g. Dinner" maxlength="24" required>
-    <select id="pRoom"></select>
+    <select id="pRoom" aria-label="Room"></select>
     <label class="chk" style="margin-top:4px"><input type="checkbox" id="pOff" checked>Include lights that are off (they'll turn off)</label>
     <p class="fdesc" id="pCount"></p>
     <button class="primary">Save current lights as preset</button>
@@ -1212,7 +1216,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.39.0';
+const VESTA_V='1.41.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1475,7 +1479,7 @@ function applyScheme(de,th,L){
   const base=skinBase();window._skinBase=base;const list=skinList(base),sk=list[skinIdx()];
   const sv=skinVars(base,sk[1]);for(const k in sv)set(k,sv[k]);
   if(sk[1]!=null&&th==='glass')set('--glassbg',`linear-gradient(165deg,${skinColor(rgbaOf('#4b2f63'),sk[1])} 0%,${skinColor(rgbaOf('#9a5b80'),sk[1])} 55%,${skinColor(rgbaOf('#c99a6a'),sk[1])} 100%)`);
-  const a=/^#[0-9a-f]{6}$/i.test(L.accent||'')?L.accent:'#8b7bff',fg=lum(a)>.55?'#1b1b1f':'#ffffff';
+  const a=/^#[0-9a-f]{6}$/i.test(L.accent||'')?L.accent:'#8b7bff',ac=hexRgb(a),fg=ctr(ac,[255,255,255])>=4.5?'#ffffff':'#16161c';
   set('--accent',a);set('--ta',a);set('--tf',fg);
   if(th==='paperh'){set('--tfill',mixHex(a,'#ffffff',.45));set('--trest',mixHex(a,'#ffffff',.86))}
 }
@@ -1533,6 +1537,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 function navH(){const n=document.querySelector('.bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 addEventListener('resize',navH);addEventListener('load',navH);setTimeout(navH,300);
+const schedTime=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);if(!m)return esc(t||'');return new Date(2000,0,1,+m[1],+m[2]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+function toastUndo(m,fn){toast(m+' · Undo');const t=$('toast');t.style.pointerEvents='auto';t.style.cursor='pointer';clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('show');t.onclick=null;t.style.pointerEvents=''},5000);
+  t.onclick=()=>{t.onclick=null;t.style.pointerEvents='';t.classList.remove('show');buzz();fn()}}
 function toast(m){navH();const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
 
 // ---------- render ----------
@@ -1542,7 +1549,7 @@ function renderNow(){
   const L=LIGHTS(),V=S.view,onLights=V==='devices';if(!rooms().includes(S.room))S.room='All';
   const on=L.filter(l=>l.on);
   $('sOn').textContent=on.length+'/'+L.length;
-  $('sW').textContent=fmtW(powerNow());$('sDay').textContent=fmtWh(avgDaily());
+  $('sW').textContent=fmtW(powerNow());$('sDay').textContent=fmtWh(avgDaily());$('sDay').parentNode.hidden=/^\s*[—-]?\s*$/.test($('sDay').textContent)||!avgDaily();
   $('sAvg').textContent=(on.length?Math.round(on.reduce((a,l)=>a+l.b,0)/on.length):0)+'%';
   {const ws=(HA.all||[]).filter(x=>x.entity_id.startsWith('weather.')&&x.state!=='unavailable'),w=ws.find(x=>/^weather\.nws_/.test(x.entity_id))||ws[0];
    $('sWx').hidden=!(HA.live&&w&&w.attributes.temperature!=null);
@@ -1574,7 +1581,7 @@ function renderNow(){
   document.querySelectorAll('.bnav [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===V));
   $('statsBox').hidden=!Dp.showStats||!onLights;
   if(onLights){
-  setHTML($('tabs'),rooms().map(r=>{const n=L.filter(l=>inRoom(l,r)&&l.on).length;return `<button class="tab ${S.room===r?'active':''}" data-r="${esc(r)}">${esc(r)}${n?' · '+n:''}</button>`}).join(''));
+  setHTML($('tabs'),rooms().map(r=>{const n=L.filter(l=>inRoom(l,r)&&l.on).length;return `<button class="tab ${S.room===r?'active':''}" data-r="${esc(r)}">${esc(r)}${n&&r!=='All'?`<i class="tdot" aria-label="${n} on"></i>`:''}</button>`}).join(''));
   const card=l=>{const c=lc(l);
     if(home){const [fill,ink]=tileFill(l);return `
     <div class="light ${l.on?'on':''} ${l.na?'na':''}" data-tile="${esc(l.id)}" style="--c:${c};--fill:${fill};--ink:${ink};--b:${l.canDim?l.b:100}%">
@@ -1612,7 +1619,7 @@ function renderNow(){
   if(cur&&cur.isFx){const f=S.fixtures.find(x=>x.id===cur.id);cur=f?fxProxy(f):null;if(!cur)closeAll()}
 
   if(V==='routines'){
-  setHTML($('schedList'),S.schedules.map((s,i)=>`<div class="sched"><div>${s.time}<small>${esc(s.room)} — ${s.action==='on'?'Turn on':s.action==='off'?'Turn off':s.action.startsWith('p:')?'Preset: '+esc(S.presets.find(p=>'p:'+p.id===s.action)?.name||'(deleted)'):'Scene: '+s.action}</small></div>
+  setHTML($('schedList'),S.schedules.map((s,i)=>`<div class="sched"><div>${schedTime(s.time)}<small>${esc(s.room)} — ${s.action==='on'?'Turn on':s.action==='off'?'Turn off':s.action.startsWith('p:')?'Preset: '+esc(S.presets.find(p=>'p:'+p.id===s.action)?.name||'(deleted)'):'Scene: '+s.action}</small></div>
     <div style="display:flex;gap:8px;align-items:center"><button class="sw ${s.en?'on':''}" data-se="${i}" aria-label="Enable"></button><button class="x" data-sd="${i}" aria-label="Delete">×</button></div></div>`).join('')||'<p class="sub" style="margin-bottom:8px">No schedules yet.</p>');
   const fr=$('fRoom'),frv=fr.value;fr.innerHTML=rooms().map(r=>`<option>${esc(r)}</option>`).join('');if(frv&&rooms().includes(frv))fr.value=frv;}
   if(cur)renderSheet();
@@ -1689,7 +1696,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.s)return applyScene(t.dataset.s);
   if(t.dataset.p)return applyPreset(t.dataset.p);
   if(t.dataset.se){const s=S.schedules[t.dataset.se];s.en=!s.en;render();return}
-  if(t.dataset.sd){S.schedules.splice(t.dataset.sd,1);render();toast('Schedule removed');return}
+  if(t.dataset.sd){const i=+t.dataset.sd,old=S.schedules.splice(i,1)[0];render();toastUndo('Routine removed',()=>{S.schedules.splice(i,0,old);render()});return}
   if(t.dataset.m&&cur){setCur({mode:t.dataset.m});return}
 });
 $('masterBtn').onclick=()=>{userChange();const ls=LIGHTS().filter(l=>inRoom(l)),on=ls.some(l=>l.on);ls.forEach(l=>l.on=!on);push(...ls);render()};
@@ -1749,7 +1756,7 @@ function mediaDevices(){
     const live=list.filter(s=>s.state!=='unavailable');
     const s=(key&&key.state!=='unavailable'?key:live[0])||key||list[0];
     const info=list.find(x=>x.attributes.media_title)||s;
-    const tv=!!r||s.attributes.device_class==='tv';
+    const tv=!!r||s.attributes.device_class==='tv'||(/\btv\b/i.test(n)&&!/sonos/i.test(n));
     const castId=(tv?(list.find(x=>x!==key&&x.state!=='unavailable')||list.find(x=>x!==key)):s)?.entity_id||s.entity_id;
     const adb=adbs.find(x=>(x.attributes.friendly_name||'')===n)||(tv&&adbs.length===1?adbs[0]:null);
     return {n,s,info,remote:r,tv,castId,adb,ids:list.map(x=>x.entity_id)};
@@ -1834,7 +1841,7 @@ function spkHTML(d,i){
         ${ex.toggles.length?`<div class="tg">${ex.toggles.map(([e,l])=>`<button class="fav ${e.state==='on'?'on':''}" data-sw="${e.entity_id}">${l}</button>`).join('')}</div>`:''}</div>`;
     }
   }
-  return h+`<button class="spkapp" data-m="sonosapp">Open NeedleDrop <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>`;
+  return h+(na?'':`<button class="spkapp" data-m="sonosapp">Open NeedleDrop <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button>`)+`</div>`;
 }
 // keep the progress bar moving without redrawing the card
 setInterval(()=>{if(S.view!=='media'||!MP.list)return;document.querySelectorAll('#mediaList .spk').forEach(el=>{const d=MP.list[+el.dataset.mi];if(!d)return;const a=d.s.attributes,dur=+a.media_duration||0;if(!dur||d.s.state!=='playing')return;
@@ -2717,16 +2724,16 @@ function renderNet(){
   const card=(t,v,sub='')=>`<div class="mcard"><span>${t}</span><b>${v}</b>${sub?`<span>${sub}</span>`:''}</div>`;
   let h=rtOn?'':`<div class="mcard who"><div><b style="font-size:16px">${esc(router)}</b><div class="meta">${online==null?'Checking…':online?'Internet online':'Internet offline'}${upnpLive&&ip&&!['0.0.0.0','unknown','unavailable'].includes(ip.state)?' · WAN IP '+esc(ip.state):' · 192.168.1.1'}${upt&&!isNaN(+upt.state)?' · up '+(+upt.state>=86400?Math.floor(upt.state/86400)+'d ':'')+Math.floor(upt.state%86400/3600)+'h':''}</div></div><span class="mbtn ${online?'on':''}" style="pointer-events:none">${online==null?'…':online?'✓':'!'}</span></div>`;
   h+=capCard(st);
-  h+=`<button class="primary" style="width:100%;margin-bottom:12px" data-router>Open router settings (LuCI)</button>
+  h+=`<button class="ghost" style="width:100%;margin-bottom:12px;min-height:44px" data-router>Open router settings (LuCI) ↗</button>
   <div class="netgrid">
     ${upnpLive?card('Download now',dl?fmtRate(dl.state,A(dl,'unit_of_measurement')):'—',pdl?Math.round(+pdl.state||0)+' packets/s':''):''}
     ${upnpLive?card('Upload now',ul?fmtRate(ul.state,A(ul,'unit_of_measurement')):'—',pul?Math.round(+pul.state||0)+' packets/s':''):''}
     ${card('Internet latency',lat(NET.lat),'from this phone')}
-    ${card('Home Assistant',lat(NET.haLat),'response time')}
+    ${NET.haLat>0?card('Home Assistant',lat(NET.haLat),'response time'):''}
     ${upnpLive&&rx?card('Downloaded',fmtSize(rx.state,A(rx,'unit_of_measurement')),'since router restart'):''}
     ${upnpLive&&tx?card('Uploaded',fmtSize(tx.state,A(tx,'unit_of_measurement')),'since router restart'):''}
   </div>`;
-  if(!upnpLive)h+=`<p class="hint" style="margin-top:8px">Live speeds and data use need UPnP on the router: in LuCI install <b>luci-app-upnp</b> (System → Software), turn it on under Services → UPnP, then add the <b>UPnP/IGD</b> integration in Home Assistant. Vesta picks it up automatically.</p>`;
+  if(!upnpLive)h+=`<details class="hint nethelp"><summary>Want live speeds and data use?</summary>Live speeds and data use need UPnP on the router: in LuCI install <b>luci-app-upnp</b> (System → Software), turn it on under Services → UPnP, then add the <b>UPnP/IGD</b> integration in Home Assistant. Vesta picks it up automatically.</details>`;
   if(upnpLive&&dl&&NET.hist)h+=`<h2>Download, last 24 hours</h2><div class="mcard">${spark(NET.hist[dl.entity_id],A(dl,'unit_of_measurement'))}</div>`;
   if(upnpLive&&ul&&NET.hist)h+=`<h2>Upload, last 24 hours</h2><div class="mcard">${spark(NET.hist[ul.entity_id],A(ul,'unit_of_measurement'))}</div>`;
   if(upnpLive&&priv)h+=`<p class="hint">Your router's internet address (${esc(ip.state)}) is a private one, so it sits behind another router — usually your ISP's modem. That's called double NAT; it's fine for browsing but can cause trouble with gaming, video calls or remote access. Putting the modem in bridge mode fixes it.</p>`;
