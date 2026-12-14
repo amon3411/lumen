@@ -1,4 +1,5 @@
-**Vesta 1.41.1 — White light works on Smart Life lamps**
+**Vesta 1.41.2 — White light stays local**
 
-- Fixed: choosing white on lamps like the TV Lamp did nothing. Those lamps appear in Home Assistant twice (LocalTuya and Smart Life cloud), and Vesta used the local one, which has no white mode. White is now sent through the Smart Life connection, which supports it; colour still goes through the local one.
-- Because these lamps don't report white mode back, Vesta remembers on your phone that you chose white, so the card doesn't flip back to colour.
+- White on Smart Life lamps (like the TV Lamp) is now sent directly over your home network through LocalTuya, so it works without the internet and responds faster.
+- Vesta reads white mode back from the lamp, so the card shows white correctly.
+- The Smart Life cloud is only used as a backup for lamps that have no local connection.
