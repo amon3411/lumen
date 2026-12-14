@@ -1,5 +1,4 @@
-**Vesta 1.41.2 — White light stays local**
+**Vesta 1.41.3 — TV Fan lights switch to white again**
 
-- White on Smart Life lamps (like the TV Lamp) is now sent directly over your home network through LocalTuya, so it works without the internet and responds faster.
-- Vesta reads white mode back from the lamp, so the card shows white correctly.
-- The Smart Life cloud is only used as a backup for lamps that have no local connection.
+- Fixed: the TV Fan bulbs wouldn't switch from colour to white or change warmth. Their local connection (LocalTuya) ignores colour-temperature commands from current Home Assistant, so white and warmth now go through Smart Life, while colour stays local.
+- The card now shows the right mode, using whichever connection updated most recently.

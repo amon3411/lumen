@@ -1216,7 +1216,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.41.2';
+const VESTA_V='1.41.3';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1333,10 +1333,14 @@ function buildLights(st,prev){
     // LocalTuya colour lamps go into their real white mode when sent a colour with zero saturation, so white stays local.
     if(pick.local&&pick.canColor&&pick.canDim&&!pick.canWhite&&g.some(x=>x!==pick&&x.canWhite)){pick.canWhite=true;pick.whiteLocal=true;
       const hs=(st.find(x=>x.entity_id===pick.id)||{attributes:{}}).attributes.hs_color;if(pick.on&&((hs&&+hs[1]===0)||whiteStick()[pick.id]))pick.mode='white'}
+    // LocalTuya 5.x ignores colour-temperature commands from current Home Assistant (it still expects mireds),
+    // so a local bulb's white/temperature goes through its Smart Life twin; with no twin, fall back to local white.
+    if(pick.local&&pick.canTemp){const tw=g.find(x=>x!==pick&&!x.na&&x.canTemp);if(tw){pick.tempVia=tw.id;pick.minK=tw.minK||pick.minK;pick.maxK=tw.maxK||pick.maxK;const lu=id=>Date.parse((st.find(x=>x.entity_id===id)||{}).last_updated||0)||0;if(pick.on&&lu(tw.id)>lu(pick.id))pick.mode=tw.mode}else if(pick.canColor&&pick.canDim)pick.whiteLocal=true}
     g.slice(1).filter(x=>!x.na).forEach(x=>{
       if(!pick.canWhite&&x.canWhite){pick.canWhite=true;pick.whiteVia=x.id;if(x.mode==='white'||(whiteStick()[pick.id]&&pick.on))pick.mode='white'}
       if(!pick.canTemp&&x.canTemp){pick.canTemp=true;pick.tempVia=x.id;pick.minK=x.minK;pick.maxK=x.maxK;if(!pick.canColor||x.mode==='temp')pick.mode=x.mode}});
     return pick});
+  out.forEach(l=>{if(l.local&&l.canTemp&&!l.tempVia&&l.canColor&&l.canDim)l.whiteLocal=true});
   return out.sort((a,b)=>a.room.localeCompare(b.room)||(a.na-b.na)||a.name.localeCompare(b.name));
 }
 async function pull(pre){
