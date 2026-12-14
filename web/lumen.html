@@ -1216,7 +1216,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.41.3';
+const VESTA_V='1.42.0';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1335,16 +1335,35 @@ function buildLights(st,prev){
       const hs=(st.find(x=>x.entity_id===pick.id)||{attributes:{}}).attributes.hs_color;if(pick.on&&((hs&&+hs[1]===0)||whiteStick()[pick.id]))pick.mode='white'}
     // LocalTuya 5.x ignores colour-temperature commands from current Home Assistant (it still expects mireds),
     // so a local bulb's white/temperature goes through its Smart Life twin; with no twin, fall back to local white.
-    if(pick.local&&pick.canTemp){const tw=g.find(x=>x!==pick&&!x.na&&x.canTemp);if(tw){pick.tempVia=tw.id;pick.minK=tw.minK||pick.minK;pick.maxK=tw.maxK||pick.maxK;const lu=id=>Date.parse((st.find(x=>x.entity_id===id)||{}).last_updated||0)||0;if(pick.on&&lu(tw.id)>lu(pick.id))pick.mode=tw.mode}else if(pick.canColor&&pick.canDim)pick.whiteLocal=true}
+    if(pick.local&&pick.canTemp&&(HA.lt||{})[pick.id]&&HA.lt[pick.id].temp){const c=HA.lt[pick.id];pick.lt=c;pick.minK=c.kmin;pick.maxK=c.kmax;
+      const tw=g.find(x=>x!==pick&&!x.na&&x.canTemp),lu=id=>Date.parse((st.find(x=>x.entity_id===id)||{}).last_updated||0)||0;
+      if(tw)pick.tempVia=tw.id;if(pick.on&&(whiteStick()[pick.id]||(tw&&lu(tw.id)>lu(pick.id)&&tw.mode==='white')))pick.mode='white'}
+    else if(pick.local&&pick.canTemp){const tw=g.find(x=>x!==pick&&!x.na&&x.canTemp);if(tw){pick.tempVia=tw.id;pick.minK=tw.minK||pick.minK;pick.maxK=tw.maxK||pick.maxK;const lu=id=>Date.parse((st.find(x=>x.entity_id===id)||{}).last_updated||0)||0;if(pick.on&&lu(tw.id)>lu(pick.id))pick.mode=tw.mode}else if(pick.canColor&&pick.canDim)pick.whiteLocal=true}
     g.slice(1).filter(x=>!x.na).forEach(x=>{
       if(!pick.canWhite&&x.canWhite){pick.canWhite=true;pick.whiteVia=x.id;if(x.mode==='white'||(whiteStick()[pick.id]&&pick.on))pick.mode='white'}
       if(!pick.canTemp&&x.canTemp){pick.canTemp=true;pick.tempVia=x.id;pick.minK=x.minK;pick.maxK=x.maxK;if(!pick.canColor||x.mode==='temp')pick.mode=x.mode}});
     return pick});
-  out.forEach(l=>{if(l.local&&l.canTemp&&!l.tempVia&&l.canColor&&l.canDim)l.whiteLocal=true});
+  out.forEach(l=>{if(l.local&&l.canTemp&&!l.lt&&(HA.lt||{})[l.id]&&HA.lt[l.id].temp){l.lt=HA.lt[l.id];l.minK=l.lt.kmin;l.maxK=l.lt.kmax;if(l.on&&whiteStick()[l.id])l.mode='white'}
+    if(l.local&&l.canTemp&&!l.tempVia&&!l.lt&&l.canColor&&l.canDim)l.whiteLocal=true});
   return out.sort((a,b)=>a.room.localeCompare(b.room)||(a.na-b.na)||a.name.localeCompare(b.name));
 }
+// LocalTuya's own data points for each bulb, so white and warmth can be set directly on the home network
+// (LocalTuya 5.x drops colour-temperature commands from current Home Assistant, but set_dp always works).
+async function ltLoad(st){if(HA.ltAt&&Date.now()-HA.ltAt<6*3600e3)return;HA.ltAt=Date.now();
+  try{const w=await haWS(),e=(await w.call('config_entries/get')).find(x=>x.domain==='localtuya'&&!x.disabled_by);if(!e)return;
+    const j=await haFetch('/api/diagnostics/config_entry/'+e.entry_id),devs=((j&&j.data)||{}).devices||{},m={};
+    Object.values(devs).forEach(dv=>(dv.entities||[]).filter(x=>x.platform==='light'&&x.color_mode).forEach(x=>{
+      const s=st.find(y=>y.entity_id.startsWith('light.')&&(y.attributes.friendly_name||'')===x.friendly_name);if(!s)return;
+      m[s.entity_id]={dev:dv.device_id,mode:x.color_mode,bri:x.brightness,temp:x.color_temp,bl:+x.brightness_lower||29,bu:+x.brightness_upper||1000,
+        kmin:+x.color_temp_min_kelvin||2700,kmax:+x.color_temp_max_kelvin||6500,rev:!!x.color_temp_reverse}}));
+    HA.lt=m;if(Object.keys(m).length){HA.lights=buildLights(HA.all,Object.fromEntries(HA.lights.map(l=>[l.id,l])));render()}}catch(e){HA.ltAt=Date.now()-5.5*3600e3}}
+async function ltWhite(l){const c=l.lt,set=(dp,value)=>haFetch('/api/services/localtuya/set_dp',{device_id:c.dev,dp:+dp,value});
+  await set(c.mode,'white');
+  if(c.bri)await set(c.bri,Math.round(c.bl+(c.bu-c.bl)*Math.max(1,l.b)/100));
+  if(c.temp){let f=(Math.min(c.kmax,Math.max(c.kmin,l.t))-c.kmin)/(c.kmax-c.kmin);if(c.rev)f=1-f;await set(c.temp,Math.round(f*255))}
+  setWhiteStick(l.id,true)}
 async function pull(pre){
-  const st=pre||await haFetch('/api/states');HA.all=st;HA.lastFull=Date.now();
+  const st=pre||await haFetch('/api/states');HA.all=st;HA.lastFull=Date.now();if(!pre)ltLoad(st);
   const prev=Object.fromEntries(HA.lights.map(l=>[l.id,l]));
   HA.lights=buildLights(st,prev);
   if(cur&&!cur.isFx)cur=HA.lights.find(l=>l.id===cur.id)||null;
@@ -1377,9 +1396,12 @@ async function sendNow(l){
     if(!l.on)return await haFetch('/api/services/light/turn_off',{entity_id:l.id});
     const d={entity_id:l.id};
     if(l.canDim)d.brightness_pct=l.b;
+    if((l.mode==='white'||!l.canColor)&&l.lt&&l.canTemp){HA.pend[l.id]={mode:'white',b:l.b,t:l.t,color:l.color,until:Date.now()+25000};
+      try{await haFetch('/api/services/light/turn_on',{entity_id:l.id});await ltWhite(l);return}
+      catch(e){if(!l.tempVia){delete HA.pend[l.id];throw e}}}
     if(l.mode==='white'&&l.whiteLocal){d.hs_color=[0,0];setWhiteStick(l.id,true)}
     else if(l.mode==='white'&&l.canWhite){delete d.brightness_pct;d.white=Math.max(1,Math.round(l.b*2.55));if(l.whiteVia){d.entity_id=l.whiteVia;setWhiteStick(l.id,true)}}
-    else if(l.mode==='color'&&l.canColor){const[h,s]=hexToHs(l.color);d.hs_color=[Math.round(h),Math.round(s*100)];if(l.whiteVia||l.whiteLocal)setWhiteStick(l.id,false)}
+    else if(l.mode==='color'&&l.canColor){const[h,s]=hexToHs(l.color);d.hs_color=[Math.round(h),Math.round(s*100)];if(l.whiteVia||l.whiteLocal||l.lt)setWhiteStick(l.id,false)}
     else if(l.canTemp){d.color_temp_kelvin=Math.min(l.maxK,Math.max(l.minK,l.t));if(l.tempVia&&!(l.canColor&&l.mode==='color'))d.entity_id=l.tempVia}
     if(l.canColor&&(l.canTemp||l.canWhite))HA.pend[l.id]={mode:l.mode,b:l.b,t:l.t,color:l.color,until:Date.now()+25000};
     try{await haFetch('/api/services/light/turn_on',d)}catch(e){delete HA.pend[l.id];throw e}

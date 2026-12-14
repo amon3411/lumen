@@ -1,4 +1,5 @@
-**Vesta 1.41.3 — TV Fan lights switch to white again**
+**Vesta 1.42.0 — White and warmth control, fully local**
 
-- Fixed: the TV Fan bulbs wouldn't switch from colour to white or change warmth. Their local connection (LocalTuya) ignores colour-temperature commands from current Home Assistant, so white and warmth now go through Smart Life, while colour stays local.
-- The card now shows the right mode, using whichever connection updated most recently.
+- TV Fan bulbs (and other LocalTuya colour bulbs with a warmth setting): white mode, warmth and brightness are now set directly on the bulb over your home network using LocalTuya's set_dp, so they work without the internet.
+- The warmth slider uses each bulb's own range (2700–6500 K for the TV Fan bulbs).
+- Smart Life is only used as a backup if the local connection fails.
