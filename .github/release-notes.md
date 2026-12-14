@@ -1,9 +1,4 @@
-**Vesta 1.41.0 — Design and accessibility pass**
+**Vesta 1.41.1 — White light works on Smart Life lamps**
 
-- Lights: a room with one light now shows it as a compact full-width row instead of a tall half-width card, so more fits on screen.
-- Less repetition: the "lights on" count is shown once; room chips show a small dot when lights are on; empty "avg / day" and "response time" boxes are hidden until there's data.
-- Media: the "Open NeedleDrop" button is hidden on offline speakers; TVs are recognised more reliably.
-- Network: one main button (Sign in), router settings is a secondary link, and the UPnP help is folded away.
-- Routines: times use the same AM/PM clock as the rest of the app, and removing a routine can be undone.
-- Security: fixed the clipped "Idle" badge on camera tiles.
-- Accessibility: text on accent-coloured buttons now picks white or dark for readable contrast; unavailable lights are easier to read; sliders and dropdowns have names for screen readers. Passes an automated WCAG AA check on every tab.
+- Fixed: choosing white on lamps like the TV Lamp did nothing. Those lamps appear in Home Assistant twice (LocalTuya and Smart Life cloud), and Vesta used the local one, which has no white mode. White is now sent through the Smart Life connection, which supports it; colour still goes through the local one.
+- Because these lamps don't report white mode back, Vesta remembers on your phone that you chose white, so the card doesn't flip back to colour.
