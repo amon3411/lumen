@@ -1,0 +1,6 @@
+build/
+.gradle/
+app/build/
+*.jks
+local.properties
+.superdesign
