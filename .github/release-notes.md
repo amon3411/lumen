@@ -26,3 +26,11 @@
 - "Scan again" link appears when no devices are found; clicking reveals the manual entry field.
 - Demo mode add flow unchanged: simulated lights still add via name/room/brand/type form.
 - Home Assistant config flow integration preserved for real bulb provisioning.
+
+**Vesta 1.42.7 - App icon cache-busting**
+
+- Added `?v=VESTA_V` query string to `lumen-icon-180.png` links (apple-touch-icon and icon).
+- Forces browsers to re-download the app icon on each version update.
+- Icon filenames `lumen-icon-180.png` and `lumen-icon-512.png` remain unchanged (compatibility preserved).
+- Manifest `lumen.webmanifest` references fixed icon filenames; no edit needed.
+- To force an icon refresh without waiting for a new release: delete `lumen-icon-180.png` from cache or append `?v=<new_version>` manually.
