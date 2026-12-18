@@ -48,6 +48,10 @@ public class MainActivity extends Activity {
     private String sharedText = null;
     private boolean listening = false;
     private PermissionRequest pendingCam = null;
+    private boolean notifPermissionRequested = false;
+
+    // Cache for the encrypted AES key (generated once per app launch)
+    private SecretKey secretKeyCache = null;
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
@@ -223,7 +227,8 @@ public class MainActivity extends Activity {
         public boolean notify(String title, String text) {
             try {
                 NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                if (Build.VERSION.SDK_INT >= 33 && !notifPermissionRequested && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    notifPermissionRequested = true;
                     runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7));
                 }
                 if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("alerts") == null) {
@@ -254,7 +259,8 @@ public class MainActivity extends Activity {
                 if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
-            if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            if (on && Build.VERSION.SDK_INT >= 33 && !notifPermissionRequested && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                notifPermissionRequested = true;
                 runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7));
             }
         }
@@ -293,6 +299,9 @@ public class MainActivity extends Activity {
     }
 
     private SecretKey secretKey() throws Exception {
+        // Return cached key if available
+        if (secretKeyCache != null) return secretKeyCache;
+
         KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
         ks.load(null);
         if (!ks.containsAlias("vesta_token_key")) {
@@ -303,9 +312,11 @@ public class MainActivity extends Activity {
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                     .setKeySize(256)
                     .build());
-            return g.generateKey();
+            secretKeyCache = g.generateKey();
+            return secretKeyCache;
         }
-        return ((KeyStore.SecretKeyEntry) ks.getEntry("vesta_token_key", null)).getSecretKey();
+        secretKeyCache = ((KeyStore.SecretKeyEntry) ks.getEntry("vesta_token_key", null)).getSecretKey();
+        return secretKeyCache;
     }
 
     @Override
