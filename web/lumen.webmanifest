@@ -4,8 +4,8 @@
   "start_url": "vesta.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#131316",
-  "theme_color": "#131316",
+  "background_color": "#f0ebff",
+  "theme_color": "#f0ebff",
   "icons": [
     {
       "src": "lumen-icon-180.png",

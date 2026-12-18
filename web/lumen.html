@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="lumen-icon-180.png">
 <link rel="icon" type="image/png" href="lumen-icon-180.png">
 <link rel="manifest" href="lumen.webmanifest">
-<meta name="theme-color" content="#0a0b14">
+<meta name="theme-color" content="#f0ebff">
 <title>Vesta</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -734,6 +734,45 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   .tiles-home.brand-bloomh .light:nth-child(5n+5){--tc:var(--k5)}
 
 
+  /* ===== theme: clay (Clay Berry) ===== */
+  html[data-theme=clay]{--bg:#f0ebff;--card:#fffaf4;--card2:#ece5ff;--text:#2a2247;--muted:#635a85;--line:#ddd4f2;--ok:#147a60;--bad:#b03050;--ta:#e5484d;--accentInk:#a8382f;color-scheme:light}
+  html[data-theme=clay] body{font-family:Poppins,'DM Sans',sans-serif;background:radial-gradient(820px 480px at 8% -8%,#ffd9c7 0%,transparent 62%),radial-gradient(720px 440px at 100% 0%,#cfe6ff 0%,transparent 64%),radial-gradient(700px 520px at 50% 112%,#d9c8ff 0%,transparent 62%),var(--bg) fixed;background-repeat:no-repeat}
+  html[data-theme=clay] h1,html[data-theme=clay] h2,html[data-theme=clay] h3{font-family:Poppins,'DM Sans',sans-serif}
+  html[data-theme=clay] h1{font-weight:700;letter-spacing:-.5px}
+  html[data-theme=clay] h2{font-weight:600;letter-spacing:.6px;color:var(--muted)}
+  html[data-theme=clay] .master,html[data-theme=clay] .gear{background:linear-gradient(160deg,#fffdf9,#fff3e8);border-color:transparent;color:var(--text);font-weight:600;box-shadow:0 6px 16px rgba(109,88,180,.16),inset 0 1px 0 #fff}
+  html[data-theme=clay] .gear{border-radius:50%}
+  html[data-theme=clay] .scene{background:linear-gradient(160deg,#fffdf9,#fff4ea);border-color:transparent;box-shadow:0 5px 14px rgba(109,88,180,.13);color:var(--text);font-weight:500}
+  html[data-theme=clay] .scene.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,#fffaf4);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 26%,transparent)}
+  html[data-theme=clay] .tab{background:rgba(255,250,244,.75);border-color:transparent;color:var(--muted);font-weight:500;box-shadow:0 4px 10px rgba(109,88,180,.09)}
+  html[data-theme=clay] .tab.active{background:var(--accent);color:var(--tf);box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 38%,transparent)}
+  html[data-theme=clay] .stat{background:linear-gradient(160deg,#fffdf9,#fff5ec);border-color:transparent;box-shadow:0 6px 16px rgba(109,88,180,.13);border-radius:calc(var(--rad) * .75)}
+  html[data-theme=clay] .light{background:linear-gradient(160deg,#fffdf9,#fff5ec);border-color:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(109,88,180,.13),inset 0 1px 0 #fff}
+  html[data-theme=clay] .light .bulb,html[data-theme=clay] .bulb{background:linear-gradient(160deg,#f3edff,#e2d8ff);color:#5f5287;box-shadow:none}
+  html[data-theme=clay] .light.on{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+  .tiles-home.brand-clay .grid{gap:12px}
+  .tiles-home.brand-clay .light{min-height:72px;border-radius:calc(var(--rad) * .8);gap:10px;padding:10px 8px 10px 12px;background:linear-gradient(160deg,#fffdf9,#fff3e9);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(109,88,180,.14),inset 0 1px 0 #fff}
+  .tiles-home.brand-clay .bulb{width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,#f3edff,#dfd4ff)!important;color:#5f5287;box-shadow:inset 0 2px 4px rgba(255,255,255,.85),inset 0 -2px 4px rgba(124,104,246,.12)!important}
+  .tiles-home.brand-clay .name{font-weight:600;font-size:14px}
+  .tiles-home.brand-clay .light.on{background:linear-gradient(90deg,var(--fill) 0 var(--b),color-mix(in srgb,var(--fill) 45%,#fff) var(--b));border-color:transparent;color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.04),0 10px 22px color-mix(in srgb,var(--fill) 38%,transparent)}
+  .tiles-home.brand-clay .light.on .bulb{background:rgba(255,255,255,.62)!important;color:var(--ink);box-shadow:inset 0 1px 3px rgba(0,0,0,.07)!important}
+  .tiles-home.brand-clay .light.on .meta{color:var(--ink);opacity:.78}
+  .tiles-home.brand-clay .light.on .brand{background:rgba(255,255,255,.45);color:var(--ink);opacity:.85}
+  html[data-theme=clay] .bnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;border:1px solid rgba(255,255,255,.85);border-radius:26px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 14px 34px rgba(74,55,150,.24),inset 0 1px 0 #fff}
+  html[data-theme=clay] .bnav button{font-weight:600}
+  html[data-theme=clay] .bnav button.active{color:var(--text)}
+  html[data-theme=clay] .bnav button.active i{background:var(--accent);color:var(--tf);box-shadow:0 5px 12px color-mix(in srgb,var(--accent) 42%,transparent)}
+  html[data-theme=clay] .backdrop{background:rgba(43,30,86,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  html[data-theme=clay] .sheet{background:linear-gradient(180deg,#fffdf9 0%,#fff7ef 100%);border-radius:calc(var(--rad) * 2) calc(var(--rad) * 2) 0 0;box-shadow:0 -16px 44px rgba(74,55,150,.22)}
+  html[data-theme=clay] .sheet.camPage{background:var(--bg);border-radius:0}
+  html[data-theme=clay] .mcard,html[data-theme=clay] .spk,html[data-theme=clay] .secHero,html[data-theme=clay] .secStats div,html[data-theme=clay] .rec{background:linear-gradient(160deg,#fffdf9,#fff5ec);border-color:rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(109,88,180,.12),inset 0 1px 0 #fff}
+  html[data-theme=clay] .seg{background:var(--card2);border-radius:calc(var(--rad) * .75)}
+  html[data-theme=clay] .seg button.active{background:#fffdf9;color:var(--text);box-shadow:0 2px 6px rgba(109,88,180,.16)}
+  html[data-theme=clay] .toast{background:#2a2247;color:#fff;border:0;box-shadow:0 10px 24px rgba(42,34,71,.35)}
+  html[data-theme=clay] .badge{background:color-mix(in srgb,var(--accent) 24%,var(--card));color:var(--text)}
+  html[data-theme=clay] .fdesc a,html[data-theme=clay] .mhint button,html[data-theme=clay] .spkbar .ib.on,html[data-theme=clay] .joy b.held{color:var(--accentInk)}
+
+
   @media (prefers-reduced-motion:reduce){.tiles-home.brand-aurora .light{transition:none}}
   /* A room with one light: one compact full-width row instead of a tall half-width card */
   .tiles-home.brand-aurora .grid>.light:only-child{flex-direction:row;align-items:center;min-height:84px;gap:14px}.tiles-home.brand-aurora .grid>.light:only-child .info{flex:1;min-width:0}
@@ -824,7 +863,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   /* Desktop / wide screens: keep the phone-first column centred and dock the nav and sheets to it */
   @media (min-width:800px){
     body{padding-top:36px;padding-bottom:132px}
-    html[data-theme] .bnav{left:50%;right:auto;transform:translateX(-50%);width:760px;max-width:calc(100vw - 32px);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.14)}
+    html[data-theme] .bnav{left:50%;right:auto;transform:translateX(-50%);width:760px;max-width:calc(100vw - 32px);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(0,0,0,.14);bottom:0}
     html[data-theme] .sheet:not(.camPage){left:50%;right:auto;margin:0;width:min(560px,calc(100vw - 32px));transform:translate(-50%,105%);bottom:16px;border-radius:24px;max-height:min(86vh,860px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
     html[data-theme] .sheet:not(.camPage).open{transform:translate(-50%,0)}
   }
@@ -1232,7 +1271,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.2';
+const VESTA_V='1.42.3';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1255,11 +1294,12 @@ const vms=t0=>Math.round(performance.now()-t0);
 addEventListener('error',e=>vlog('err',{m:String(e.message||'').slice(0,160),l:e.lineno||0}));
 addEventListener('unhandledrejection',e=>vlog('rej',{m:String(e.reason&&(e.reason.message||e.reason)||'').slice(0,160)}));
 S.hidden=S.hidden||{};
-const PRESETS_THEME={paper:'paper',ember:'ember',bloom:'bloom',slate:'slate',paperh:'paperh',bloomh:'bloomh',aurora:'aurora',material:'dark',glass:'glass',bridge:'black',hub:'hub',echo:'echo',classic:'classic'};
-S.look=Object.assign({preset:'aurora',theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
-/* v1.30 refresh: Aurora becomes the main look once for everyone; other looks stay selectable in Settings */
-if(!S.look.auroraMig){S.look.auroraMig=1;Object.assign(S.look,{preset:'aurora',theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round'})}
-{const pm=PRESETS_THEME[S.look.preset];if(pm)S.look.theme=pm;else{S.look.preset='aurora';S.look.theme='aurora'}}
+const PRESETS_THEME={paper:'paper',ember:'ember',bloom:'bloom',slate:'slate',paperh:'paperh',bloomh:'bloomh',aurora:'aurora',material:'dark',glass:'glass',bridge:'black',hub:'hub',echo:'echo',classic:'classic',clay:'clay'};
+S.look=Object.assign({preset:'clay',theme:'clay',accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
+/* v1.42.3: Clay Berry becomes the main look once for everyone; other looks stay selectable in Settings */
+if(!S.look.auroraMig)S.look.auroraMig=1;
+if(!S.look.clayMig){S.look.clayMig=1;Object.assign(S.look,{preset:'clay',theme:'clay',accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round'})}
+{const pm=PRESETS_THEME[S.look.preset];if(pm)S.look.theme=pm;else{S.look.preset='clay';S.look.theme='clay'}}
 S.view=S.view||'devices';
 S.watts=S.watts||{};S.presets=S.presets||[];S.rate=S.rate??0.15;
 const dayKey=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -1486,13 +1526,14 @@ function hexToHs(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>
   if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
   return [h,mx?d/mx:0]}
 const PRESETS=[
+  {k:'clay',n:'Clay Berry',d:'Soft lilac clay, cream cards and coral glow (default)',pv:['#f0ebff', '#7c68f6', '#e5484d'],look:{theme:'clay',scheme:0,accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'paper',n:'Parchment',d:'Warm cream, serif headings, slider-bar tiles',pv:['#f5f0e6', '#c2532b', '#1f1b16'],look:{theme:'paper',scheme:0,accent:'#c2532b',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'ember',n:'Hearth',d:'Dark charcoal with amber glow',pv:['#16130f', '#f0a43a', '#211d18'],look:{theme:'ember',scheme:0,accent:'#f0a43a',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'bloom',n:'Confetti',d:'Playful pastel fill tiles, bold black nav',pv:['#fffaf2', '#ff5a3c', '#ffc531'],look:{theme:'bloom',scheme:0,accent:'#ff5a3c',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'slate',n:'Harbor',d:'Calm blue-grey, soft fill tiles',pv:['#e9edf2', '#3d6fa8', '#ffffff'],look:{theme:'slate',scheme:0,accent:'#3d6fa8',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'paperh',n:'Clay',d:'Google Home tiles in warm terracotta',pv:['#f5f1e8', '#f2a07e', '#c8502d'],look:{theme:'paperh',scheme:0,accent:'#c8502d',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'bloomh',n:'Gumdrop',d:'Google Home tiles in candy colours',pv:['#fff6ea', '#ffd166', '#ff6b6b'],look:{theme:'bloomh',scheme:0,accent:'#ff6b6b',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
-  {k:'aurora',n:'Aurora',d:'Deep indigo glow, soft glass cards (default)',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
+  {k:'aurora',n:'Aurora',d:'Deep indigo glow, soft glass cards',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'material',n:'Material',d:'Big rounded tiles you slide to dim',pv:['#131316','#fbe7a1','#2a2b30'],look:{theme:'dark',accent:'#f7c948',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'glass',n:'Glass',d:'Frosted square tiles on a warm wallpaper',pv:['#6b3f6a','rgba(255,255,255,.9)','#d88c5d'],look:{theme:'glass',accent:'#ff9f0a',tiles:'home',tileColor:'accent',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'bridge',n:'Bridge',d:'Rooms as color gradients, lights as colored rows',pv:['#000','#ff8c42','#9b5de5'],look:{theme:'black',accent:'#e8e8e8',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'list',size:'m',group:'room'}},
@@ -1500,7 +1541,7 @@ const PRESETS=[
   {k:'echo',n:'Echo',d:'Navy list rows with a glowing edge',pv:['#0d1a28','#1c3249','#00caff'],look:{theme:'echo',accent:'#00caff',tiles:'home',tileColor:'accent',corners:'square'},disp:{layout:'list',size:'m'}},
   {k:'classic',n:'Classic',d:'The original Vesta glowing cards',pv:['#0f1115','#181b22','#ffc857'],look:{theme:'classic',accent:'#ffc857',tiles:'cards',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
 ];
-const THEMES=[['system','System',['#131316','#f2f3f8']],['dark','Dark',['#131316','#2a2b30']],['light','Light',['#f2f3f8','#ffffff']],['black','Black',['#000000','#1b1c1f']],['ocean','Ocean',['#0b1622','#1a2d3e']],['forest','Forest',['#101712','#223026']],['classic','Classic',['#0f1115','#ffc857']],['glass','Glass',['#6b3f6a','#e6a15a']],['hub','Hub',['#f4f5f7','#3695dd']],['echo','Echo',['#0d1a28','#00caff']],['aurora','Aurora',['#0a0b14','#6d5dfc']],['paper','Parchment',['#f5f0e6','#c2532b']],['ember','Hearth',['#16130f','#f0a43a']],['bloom','Confetti',['#fffaf2','#ff5a3c']],['slate','Harbor',['#e9edf2','#3d6fa8']],['paperh','Clay',['#f5f1e8','#f2a07e']],['bloomh','Gumdrop',['#fff6ea','#ffd166']]];
+const THEMES=[['system','System',['#131316','#f2f3f8']],['clay','Clay Berry',['#f0ebff','#e5484d']],['dark','Dark',['#131316','#2a2b30']],['light','Light',['#f2f3f8','#ffffff']],['black','Black',['#000000','#1b1c1f']],['ocean','Ocean',['#0b1622','#1a2d3e']],['forest','Forest',['#101712','#223026']],['classic','Classic',['#0f1115','#ffc857']],['glass','Glass',['#6b3f6a','#e6a15a']],['hub','Hub',['#f4f5f7','#3695dd']],['echo','Echo',['#0d1a28','#00caff']],['aurora','Aurora',['#0a0b14','#6d5dfc']],['paper','Parchment',['#f5f0e6','#c2532b']],['ember','Hearth',['#16130f','#f0a43a']],['bloom','Confetti',['#fffaf2','#ff5a3c']],['slate','Harbor',['#e9edf2','#3d6fa8']],['paperh','Clay',['#f5f1e8','#f2a07e']],['bloomh','Gumdrop',['#fff6ea','#ffd166']]];
 const WX={'clear-night':['🌙','clear'],cloudy:['☁️','cloudy'],exceptional:['⚠️','severe'],fog:['🌫️','fog'],hail:['🧊','hail'],lightning:['⚡','storms'],'lightning-rainy':['⛈️','storms'],partlycloudy:['⛅','partly cloudy'],pouring:['🌧️','heavy rain'],rainy:['🌦️','rain'],snowy:['❄️','snow'],'snowy-rainy':['🌨️','sleet'],sunny:['☀️','sunny'],windy:['💨','windy'],'windy-variant':['💨','windy']};
 const ACCENTS=['#f7c948','#3695dd','#00caff','#ff9f0a','#8ab4f8','#81c995','#f28b82','#c58af9','#78d9ec','#fcad70'];
 const sysDark=matchMedia('(prefers-color-scheme: dark)');
