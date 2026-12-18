@@ -9,3 +9,20 @@
 **Upgrading from 1.42.3**: On first launch, existing users receive Clay Berry as their default look (`clayMig` migration guard). Other looks remain selectable in Settings.
 
 **Upgrading from older versions**: `clayMig` ensures a one-time migration to Clay Berry; other looks stay available.
+
+**Vesta 1.42.5 - Theme variants (dark/light) + variant toggle**
+
+- Every base theme now has a `Light` and `Dark` variant (27 total themes).
+- Theme preset buttons show ▼ (dark) or ▲ (light) indicators; clicking toggles variant.
+- `S.look.variant` persisted; `clayMig` defaults new users to `clayLight`.
+- All variants inherit `color-scheme: light dark` from their parent theme.
+
+**Upgrading from 1.42.4**: On first launch, existing users keep their current theme/variant. The variant toggle is available in the preset grid.
+
+**Vesta 1.42.6 - Enhanced bulb adding: manual host + rescan**
+
+- Add light dialog now shows "Found on your network" with brand-discovered devices.
+- New "Add manually" field: enter a light's IP or hostname (e.g. `192.168.1.50` or `light.local`) to provision it via Home Assistant config flow.
+- "Scan again" link appears when no devices are found; clicking reveals the manual entry field.
+- Demo mode add flow unchanged: simulated lights still add via name/room/brand/type form.
+- Home Assistant config flow integration preserved for real bulb provisioning.
