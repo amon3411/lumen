@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vesta">
-<link rel="apple-touch-icon" href="lumen-icon-180.png">
-<link rel="icon" type="image/png" href="lumen-icon-180.png">
+<link rel="apple-touch-icon" href="lumen-icon-180.png?v=VESTA_V">
+<link rel="icon" type="image/png" href="lumen-icon-180.png?v=VESTA_V">
 <link rel="manifest" href="lumen.webmanifest">
 <meta name="theme-color" content="#f0ebff">
 <title>Vesta</title>
@@ -1241,7 +1241,7 @@ const SCENES=[
   {n:'Bright',c:'#fff4e0',set:{on:true,b:100,mode:'white',t:5000}},
   {n:'Relax',c:'#ff9a3c',set:{on:true,b:45,mode:'white',t:2700}},
   {n:'Focus',c:'#cfe3ff',set:{on:true,b:90,mode:'white',t:6000}},
-  {n:'Movie',c:'#4f7cff',set:{on:true,b:20,mode:'color',color:'#4f7cff'}},
+  {n:'Movie',c:'#4f7cff',set:'movie'},
   {n:'Party',c:'#f15bb5',set:'party'},
   {n:'Nightlight',c:'#ff8c42',set:{on:true,b:5,mode:'white',t:2200}},
 ];
@@ -1743,8 +1743,23 @@ function applyScene(name,room=S.room){vlog('scene',{n:name.startsWith('p:')?'pre
   const sc=SCENES.find(s=>s.n===name);if(!sc)return;
   stopParty();
   if(sc.set==='party')startParty(room);
+  else if(sc.set==='movie'){
+    const L=LIGHTS();
+    const norm=s=>String(s||'').toLowerCase().trim();
+    const find=names=>{names=[].concat(names).map(norm);return L.find(l=>names.includes(norm(l.name)))||L.find(l=>names.some(n=>norm(l.name).includes(n)||n.includes(norm(l.name))));};
+    const onNames=['String Lights','String Light','TV Lamp'];
+    const offNames=['TV Fan Lights','TV Fan Light','TV Fan'];
+    const ls=[];
+    for(const n of onNames){const l=find(n); if(l){Object.assign(l,{on:true}); ls.push(l);}}
+    for(const n of offNames){const l=find(n); if(l){Object.assign(l,{on:false}); ls.push(l);}}
+    if(ls.length) push(...ls);
+    const sonos=(HA.all||[]).filter(s=>s.entity_id.startsWith('media_player.')&&/sonos/i.test((s.attributes.friendly_name||s.attributes.name||s.entity_id)||''));
+    sonos.forEach(s=>{ if(['playing','paused','buffering','on'].includes(s.state)) haFetch('/api/services/media_player/media_stop',{entity_id:s.entity_id}).catch(()=>{}); });
+    S.scene=name;render();toast(`Movie - lights set${sonos.length?', Sonos stopped':''}`);
+    return;
+  }
   else{const ls=LIGHTS().filter(l=>inRoom(l,room));ls.forEach(l=>Object.assign(l,sc.set));push(...ls)}
-  S.scene=name;render();toast(`${name} — ${room==='All'?'whole home':room}`);
+  S.scene=name;render();toast(`${name} - ${room==='All'?'whole home':room}`);
 }
 function startParty(room){
   const tick=()=>{const ls=LIGHTS().filter(l=>inRoom(l,room));
