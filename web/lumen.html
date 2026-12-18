@@ -3505,8 +3505,9 @@ async function addHome(){
   FLOW=null;$('addTitle').textContent='Add a light';
   body(`<h2 style="margin-top:4px">Found on your network</h2><div id="found">${spinner('Looking for new devices…')}</div>
     <h2>Add by brand</h2>${BRANDS.map(([h,n,d])=>`<button class="item" data-handler="${h}"><span class="badge">${n[0]}</span><span>${esc(n)}<small>${esc(d)}</small></span><span class="go">›</span></button>`).join('')}
-    <form class="roomRow" id="otherForm" style="margin-top:6px"><input id="otherH" placeholder="Other integration, e.g. elgato" autocapitalize="off"><button class="ghost" style="padding:9px 14px">Add</button></form>`);
-  $('otherForm').onsubmit=e=>{e.preventDefault();const h=$('otherH').value.trim().toLowerCase().replace(/\s+/g,'_');if(h)startFlow(h)};
+    <h2>Add manually</h2><p>Enter the IP or hostname of a Home Assistant-connected light:</p>
+    <form class="roomRow" id="manualForm" style="margin-top:6px"><input id="manualHost" placeholder="e.g. 192.168.1.50 or light.local" autocapitalize="off"><button class="ghost" style="padding:9px 14px">Add</button></form>`);
+  $('manualForm').onsubmit=e=>{e.preventDefault();const h=$('manualHost').value.trim();if(h)startFlowManual(h)};
   try{
     const w=await haWS();
     const fl=(await w.call('config_entries/flow/progress')).filter(f=>f.context?.source&&f.context.source!=='user');
@@ -3514,8 +3515,24 @@ async function addHome(){
     if(!$('found'))return;
     $('found').innerHTML=fl.length?fl.map(f=>{const nm=f.context.title_placeholders?.name||brandName(f.handler);
       return `<button class="item" data-flow="${esc(f.flow_id)}" data-h="${esc(f.handler)}"><span class="badge">+</span><span>${esc(nm)}<small>${esc(brandName(f.handler))} · discovered</small></span><span class="go">Add</span></button>`}).join('')
-      :`<p class="fdesc">No new devices found. Make sure the light is powered on and on the same Wi-Fi network, or add it by brand below. <a href="#" id="rescan">Scan again</a></p>`;
+      :`<p class="fdesc">No new devices found. Make sure the light is powered on and on the same Wi-Fi network,</p>
+      <p>or <a href="#" id="rescan">scan again</a>. If you know the light's IP/hostname, <span style="color:var(--accent)">add it manually</span>.</p>`;
+    // Add manual add handler after the content loads
+    setTimeout(()=>{$('rescan')?.addEventListener('click',e=>{e.preventDefault();$('manualForm').style.display='block';$('found').style.display='none';})},10);
   }catch(e){if($('found'))$('found').innerHTML=`<p class="fdesc" style="color:var(--bad)">${esc(e.message)}</p>`}
+}
+$('manualForm').style.display='none';
+// Add manual flow starter
+async function startFlowManual(h){
+  FLOW={id:null,handler:h,started:true,before:new Set(S.lights.map(l=>l.id))};
+  $('addTitle').textContent=brandName(h)+' (manual)';body(spinner('Connecting…'));
+  try{
+    const cfg=await haFetch('/api/config',{},{}); // just check connectivity
+    const step=await haFetch('/api/config/config_entries/flow',{handler:h,show_advanced_options:false});
+    FLOW.id=step.flow_id;showStep(step);
+  }catch(e){
+    body(`<p class="fdesc" style="color:var(--bad)">${esc(/40[04]/.test(e.message)?`Home Assistant doesn't have "${h}".`:e.message)}</p><div class="btnrow"><button class="ghost" data-back>Back</button></div>`;FLOW=null}
+  }
 }
 async function startFlow(h,existing){
   FLOW={id:existing,handler:h,started:!existing,before:new Set(HA.lights.map(l=>l.id))};
