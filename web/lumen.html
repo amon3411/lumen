@@ -1658,8 +1658,9 @@ function renderNow(){
   $('sW').textContent=fmtW(powerNow());$('sDay').textContent=fmtWh(avgDaily());$('sDay').parentNode.hidden=/^\s*[—-]?\s*$/.test($('sDay').textContent)||!avgDaily();
   $('sAvg').textContent=(on.length?Math.round(on.reduce((a,l)=>a+l.b,0)/on.length):0)+'%';
   {const ws=(HA.all||[]).filter(x=>x.entity_id.startsWith('weather.')&&x.state!=='unavailable'),w=ws.find(x=>/^weather\.nws_/.test(x.entity_id))||ws[0];
+   const al=(HA.all||[]).find(x=>/nws.*alert|alert.*nws/i.test(x.entity_id)&&!['0','off','unavailable','unknown','none','clear'].includes(String(x.state).toLowerCase()));
    $('sWx').hidden=!(HA.live&&w&&w.attributes.temperature!=null);
-   if(w&&w.attributes.temperature!=null){$('sWxT').textContent=(WX[w.state]||['🌡️'])[0]+' '+Math.round(w.attributes.temperature)+'°';$('sWxC').textContent=(WX[w.state]||[0,w.state.replace(/-/g,' ')])[1]}}
+   if(w&&w.attributes.temperature!=null){$('sWxT').textContent=(WX[w.state]||['🌡️'])[0]+' '+Math.round(w.attributes.temperature)+'°';const cond=(WX[w.state]||[0,w.state.replace(/-/g,' ')])[1];const aTitle=al&&(al.attributes&&(al.attributes.event||al.attributes.headline||al.attributes.title)||(String(al.state)!=='on'&&String(al.state)));$('sWxC').textContent=aTitle?('⚠️ '+String(aTitle)):cond;$('sWx').title=aTitle?String(al.attributes&&(al.attributes.description||al.attributes.spoken_desc||al.attributes.headline)||aTitle):'';}}
   $('summary').textContent=L.length?(on.length?`${on.length} light${on.length>1?'s':''} on`:'Everything is off'):'No lights found';
   const roomOn=L.some(l=>inRoom(l)&&l.on);
   $('masterBtn').textContent=(roomOn?'Turn off ':'Turn on ')+(S.room==='All'?'all':S.room);
