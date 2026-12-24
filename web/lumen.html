@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" href="lumen-icon-180.png?v=VESTA_V">
 <link rel="icon" type="image/png" href="lumen-icon-180.png?v=VESTA_V">
 <link rel="manifest" href="lumen.webmanifest">
-<meta name="theme-color" content="#f0ebff">
+<meta name="theme-color" content="#1a1830">
 <title>Dwellings</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0a0b14;--card:#14162a;--card2:#1d2040;--text:#f2f3ff;--muted:#8f93b8;--accent:#8b7bff;--line:#272b4d;--ok:#5be3a0;--bad:#ff6f8a;--glowA:#6d5dfc;--glowB:#00d4ff}
+  :root{--bg:#1a1830;--card:#2a223f;--card2:#3a2f55;--text:#fbf6ef;--muted:#c4b8cc;--accent:#f2a022;--line:#5a476a;--ok:#7dd9a8;--bad:#ff7f8f;--glowA:#f2a022;--glowB:#1ba3a3}
   html[data-theme=dark][data-variant=dark]{--bg:#1c1e2f;--card:#2a2d40;--card2:#30354d;--text:#e8eaec;--muted:#888aa0;--line:#444a5e}
   html[data-theme=dark][data-variant=light]{--bg:#f5f5f7;--card:#fafafa;--card2:#f3f3f4;--text:#18181b;--muted:#77777a;--line:#cccccf}
   html[data-theme=light][data-variant=dark]{--bg:#2c3e50;--card:#34495e;--card2:#2c3e50;--text:#ecf0f1;--muted:#95a5a6;--line:#bdc3c7}
@@ -734,43 +734,76 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
 
 
   /* ===== theme: clay (Clay Berry) ===== */
-  html[data-theme=clay][data-variant=dark]{--bg:#2a1c9e;--card:#3d2f66;--card2:#5a4acf;--text:#e8d8f0;--muted:#9c82bf;--line:#7b5ace;--ok:#5fa8e2;--bad:#f5b041;--ta:#e5484d;--accentInk:#a8382f}
-  html[data-theme=clay][data-variant=light]{--bg:#f8f6ff;--card:#f0e8ff;--card2:#e0d8ff;--text:#302466;--muted:#5f49aa;--line:#c8a0ff;--ok:#4f37e5;--bad:#e5484d;--ta:#e5484d;--accentInk:#a8382f}
-  html[data-theme=clay] body{font-family:Poppins,'DM Sans',sans-serif;background:radial-gradient(820px 480px at 8% -8%,#ffd9c7 0%,transparent 62%),radial-gradient(720px 440px at 100% 0%,#cfe6ff 0%,transparent 64%),radial-gradient(700px 520px at 50% 112%,#d9c8ff 0%,transparent 62%),var(--bg) fixed;background-repeat:no-repeat}
-  html[data-theme=clay] h1,html[data-theme=clay] h2,html[data-theme=clay] h3{font-family:Poppins,'DM Sans',sans-serif}
-  html[data-theme=clay] h1{font-weight:700;letter-spacing:-.5px}
-  html[data-theme=clay] h2{font-weight:600;letter-spacing:.6px;color:var(--muted)}
-  html[data-theme=clay] .master,html[data-theme=clay] .gear{background:linear-gradient(160deg,#fffdf9,#fff3e8);border-color:transparent;color:var(--text);font-weight:600;box-shadow:0 6px 16px rgba(109,88,180,.16),inset 0 1px 0 #fff}
+  html[data-theme=clay][data-variant=dark]{--bg:#1a1830;--card:#2a223f;--card2:#3a2f55;--text:#fbf6ef;--muted:#c4b8cc;--line:#5a476a;--ok:#7dd9a8;--bad:#ff7f8f;--ta:#f2a022;--accentInk:#f6c36a;--glowA:#f2a022;--glowB:#1ba3a3}
+  html[data-theme=clay][data-variant=light]{--bg:#fbf3e8;--card:#fff9f1;--card2:#f4e8d8;--text:#3a2430;--muted:#7a6670;--line:#ead8c4;--ok:#2f9d6a;--bad:#d95f6a;--ta:#d8870a;--accentInk:#a65f00;--glowA:#f2a022;--glowB:#e07a5f}
+  html[data-theme=clay] body{font-family:'DM Sans',system-ui,sans-serif;background:
+    radial-gradient(900px 520px at 88% -6%,rgba(242,160,34,.26) 0%,transparent 60%),
+    radial-gradient(700px 420px at 10% 10%,rgba(27,163,163,.14) 0%,transparent 65%),
+    radial-gradient(600px 420px at 50% 110%,rgba(200,85,61,.16) 0%,transparent 62%),
+    linear-gradient(180deg,#1a2740 0%,#2d2555 55%,#3d2238 100%) fixed;background-repeat:no-repeat}
+  html[data-theme=clay][data-variant=light] body{background:
+    radial-gradient(900px 500px at 88% -6%,rgba(242,160,34,.20) 0%,transparent 60%),
+    radial-gradient(700px 420px at 10% 10%,rgba(27,163,163,.10) 0%,transparent 65%),
+    radial-gradient(500px 320px at 80% 90%,rgba(232,122,95,.12) 0%,transparent 60%),
+    linear-gradient(180deg,#fbf3e8 0%,#f6ebdc 100%) fixed}
+  html[data-theme=clay] h1,html[data-theme=clay] h2,html[data-theme=clay] h3{font-family:'DM Sans',system-ui,sans-serif}
+  html[data-theme=clay] h1{font-weight:700;letter-spacing:-.4px}
+  html[data-theme=clay] h2{font-weight:700;letter-spacing:.8px;color:var(--muted);display:flex;align-items:center;gap:10px}
+  html[data-theme=clay] h2::after{content:'';flex:1;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,#e07a5f 10px 20px,#1ba3a3 20px 30px,transparent 30px 36px);opacity:.55}
+  html[data-theme=clay] .master,html[data-theme=clay] .gear{background:color-mix(in srgb,var(--card) 90%,transparent);border-color:color-mix(in srgb,var(--accent) 18%,var(--line));color:var(--text);font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   html[data-theme=clay] .gear{border-radius:50%}
-  html[data-theme=clay] .scene{background:linear-gradient(160deg,#fffdf9,#fff4ea);border-color:transparent;box-shadow:0 5px 14px rgba(109,88,180,.13);color:var(--text);font-weight:500}
-  html[data-theme=clay] .scene.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,#fffaf4);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 26%,transparent)}
-  html[data-theme=clay] .tab{background:rgba(255,250,244,.75);border-color:transparent;color:var(--muted);font-weight:500;box-shadow:0 4px 10px rgba(109,88,180,.09)}
-  html[data-theme=clay] .tab.active{background:var(--accent);color:var(--tf);box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 38%,transparent)}
-  html[data-theme=clay] .stat{background:linear-gradient(160deg,#fffdf9,#fff5ec);border-color:transparent;box-shadow:0 6px 16px rgba(109,88,180,.13);border-radius:calc(var(--rad) * .75)}
-  html[data-theme=clay] .light{background:linear-gradient(160deg,#fffdf9,#fff5ec);border-color:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(109,88,180,.13),inset 0 1px 0 #fff}
-  html[data-theme=clay] .light .bulb,html[data-theme=clay] .bulb{background:linear-gradient(160deg,#f3edff,#e2d8ff);color:#5f5287;box-shadow:none}
-  html[data-theme=clay] .light.on{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+  html[data-theme=clay] .scene{background:color-mix(in srgb,var(--card) 92%,transparent);border-color:color-mix(in srgb,var(--accent) 14%,var(--line));box-shadow:0 6px 16px rgba(0,0,0,.14);color:var(--text);font-weight:500}
+  html[data-theme=clay] .scene.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card));box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 22%,transparent)}
+  html[data-theme=clay] .tab{background:color-mix(in srgb,var(--card2) 72%,transparent);border-color:var(--line);color:var(--muted);font-weight:500}
+  html[data-theme=clay] .tab.active{background:linear-gradient(135deg,#f2a022,#e07a5f);color:#2a1a10;box-shadow:0 6px 16px rgba(242,160,34,.28);border-color:transparent}
+  html[data-theme=clay] .stat{background:color-mix(in srgb,var(--card) 94%,transparent);border-color:color-mix(in srgb,var(--accent) 12%,var(--line));box-shadow:0 8px 20px rgba(0,0,0,.14);border-radius:calc(var(--rad) * .75)}
+  html[data-theme=clay] .light{background:color-mix(in srgb,var(--card) 95%,transparent);border-color:color-mix(in srgb,var(--accent) 10%,var(--line));box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05)}
+  html[data-theme=clay] .light .bulb,html[data-theme=clay] .bulb{background:color-mix(in srgb,var(--accent) 16%,var(--card2));color:var(--accent);box-shadow:none}
+  html[data-theme=clay] .light.on{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
   .tiles-home.brand-clay .grid{gap:12px}
-  .tiles-home.brand-clay .light{min-height:72px;border-radius:calc(var(--rad) * .8);gap:10px;padding:10px 8px 10px 12px;background:linear-gradient(160deg,#fffdf9,#fff3e9);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(109,88,180,.14),inset 0 1px 0 #fff}
-  .tiles-home.brand-clay .bulb{width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,#f3edff,#dfd4ff)!important;color:#5f5287;box-shadow:inset 0 2px 4px rgba(255,255,255,.85),inset 0 -2px 4px rgba(124,104,246,.12)!important}
+  .tiles-home.brand-clay .light{min-height:72px;border-radius:calc(var(--rad) * .8);gap:10px;padding:10px 8px 10px 12px;background:color-mix(in srgb,var(--card) 95%,transparent);border:1px solid color-mix(in srgb,var(--accent) 10%,var(--line));box-shadow:0 8px 20px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05)}
+  .tiles-home.brand-clay .bulb{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--card2))!important;color:var(--accent);box-shadow:inset 0 2px 4px rgba(255,255,255,.08)!important}
   .tiles-home.brand-clay .name{font-weight:600;font-size:14px}
-  .tiles-home.brand-clay .light.on{background:linear-gradient(90deg,var(--fill) 0 var(--b),color-mix(in srgb,var(--fill) 45%,#fff) var(--b));border-color:transparent;color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.04),0 10px 22px color-mix(in srgb,var(--fill) 38%,transparent)}
-  .tiles-home.brand-clay .light.on .bulb{background:rgba(255,255,255,.62)!important;color:var(--ink);box-shadow:inset 0 1px 3px rgba(0,0,0,.07)!important}
-  .tiles-home.brand-clay .light.on .meta{color:var(--ink);opacity:.78}
-  .tiles-home.brand-clay .light.on .brand{background:rgba(255,255,255,.45);color:var(--ink);opacity:.85}
-  html[data-theme=clay] .bnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;border:1px solid rgba(255,255,255,.85);border-radius:26px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 14px 34px rgba(74,55,150,.24),inset 0 1px 0 #fff}
+  .tiles-home.brand-clay .light.on{background:linear-gradient(90deg,var(--fill) 0 var(--b),color-mix(in srgb,var(--fill) 38%,var(--card)) var(--b));border-color:color-mix(in srgb,var(--fill) 35%,transparent);color:var(--ink);box-shadow:0 10px 24px color-mix(in srgb,var(--fill) 28%,transparent)}
+  .tiles-home.brand-clay .light.on .bulb{background:rgba(255,255,255,.28)!important;color:var(--ink);box-shadow:inset 0 1px 3px rgba(0,0,0,.07)!important}
+  .tiles-home.brand-clay .light.on .meta{color:var(--ink);opacity:.82}
+  .tiles-home.brand-clay .light.on .brand{background:rgba(255,255,255,.25);color:var(--ink);opacity:.9}
+  html[data-theme=clay] .bnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));border-radius:26px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)}
   html[data-theme=clay] .bnav button{font-weight:600}
   html[data-theme=clay] .bnav button.active{color:var(--text)}
-  html[data-theme=clay] .bnav button.active i{background:var(--accent);color:var(--tf);box-shadow:0 5px 12px color-mix(in srgb,var(--accent) 42%,transparent)}
-  html[data-theme=clay] .backdrop{background:rgba(43,30,86,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  html[data-theme=clay] .sheet{background:linear-gradient(180deg,#fffdf9 0%,#fff7ef 100%);border-radius:calc(var(--rad) * 2) calc(var(--rad) * 2) 0 0;box-shadow:0 -16px 44px rgba(74,55,150,.22)}
+  html[data-theme=clay] .bnav button.active i{background:linear-gradient(135deg,#f2a022,#e07a5f);color:#2a1a10;box-shadow:0 6px 14px rgba(242,160,34,.30)}
+  html[data-theme=clay] .backdrop{background:rgba(26,20,40,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  html[data-theme=clay] .sheet{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 98%,#fff 2%) 0%,var(--bg) 100%);border-radius:calc(var(--rad) * 2) calc(var(--rad) * 2) 0 0;box-shadow:0 -16px 44px rgba(0,0,0,.35);border:1px solid var(--line)}
   html[data-theme=clay] .sheet.camPage{background:var(--bg);border-radius:0}
-  html[data-theme=clay] .mcard,html[data-theme=clay] .spk,html[data-theme=clay] .secHero,html[data-theme=clay] .secStats div,html[data-theme=clay] .rec{background:linear-gradient(160deg,#fffdf9,#fff5ec);border-color:rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(109,88,180,.12),inset 0 1px 0 #fff}
+  html[data-theme=clay] .mcard,html[data-theme=clay] .spk,html[data-theme=clay] .secHero,html[data-theme=clay] .secStats div,html[data-theme=clay] .rec{background:color-mix(in srgb,var(--card) 95%,transparent);border-color:color-mix(in srgb,var(--accent) 10%,var(--line));box-shadow:0 8px 20px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.04)}
   html[data-theme=clay] .seg{background:var(--card2);border-radius:calc(var(--rad) * .75)}
-  html[data-theme=clay] .seg button.active{background:#fffdf9;color:var(--text);box-shadow:0 2px 6px rgba(109,88,180,.16)}
-  html[data-theme=clay] .toast{background:#2a2247;color:#fff;border:0;box-shadow:0 10px 24px rgba(42,34,71,.35)}
-  html[data-theme=clay] .badge{background:color-mix(in srgb,var(--accent) 24%,var(--card));color:var(--text)}
+  html[data-theme=clay] .seg button.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  html[data-theme=clay] .toast{background:#2a2238;color:#faf6f1;border:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  html[data-theme=clay] .badge{background:color-mix(in srgb,var(--accent) 18%,var(--card));color:var(--accentInk)}
   html[data-theme=clay] .fdesc a,html[data-theme=clay] .mhint button,html[data-theme=clay] .spkbar .ib.on,html[data-theme=clay] .joy b.held{color:var(--accentInk)}
+
+  /* Casa Noche animations */
+  @keyframes casaFadeUp{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes casaPop{0%{transform:scale(.96);opacity:.7}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+  @keyframes casaGlow{0%,100%{box-shadow:0 0 0 rgba(242,160,34,0)}50%{box-shadow:0 0 0 6px rgba(242,160,34,.10)}}
+  @keyframes nancyBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}
+  @keyframes petalFall{0%{transform:translateY(-10px) rotate(0deg) scale(.8);opacity:0}15%{opacity:.95}100%{transform:translateY(110vh) rotate(260deg) scale(1);opacity:0}}
+  html[data-theme=clay] .light{animation:casaFadeUp .35s ease both}
+  html[data-theme=clay] .stat{animation:casaFadeUp .3s ease both}
+  html[data-theme=clay] .scene{animation:casaFadeUp .28s ease both}
+  html[data-theme=clay] .light:nth-child(2){animation-delay:.03s}
+  html[data-theme=clay] .light:nth-child(3){animation-delay:.06s}
+  html[data-theme=clay] .light:nth-child(4){animation-delay:.09s}
+  html[data-theme=clay] .light:nth-child(5){animation-delay:.12s}
+  html[data-theme=clay] .light:nth-child(6){animation-delay:.15s}
+  html[data-theme=clay] .scene.active{animation:casaFadeUp .28s ease both, casaGlow 2.4s ease-in-out infinite}
+  html[data-theme=clay] .bnav button.active i{animation:casaPop .22s ease}
+  #butlerBar.nancy-show{animation:nancyBob 2.2s ease-in-out infinite}
+  .casa-petal{position:fixed;top:-20px;width:10px;height:10px;border-radius:70% 30% 70% 30%;pointer-events:none;z-index:120;animation:petalFall linear forwards}
+  @media (prefers-reduced-motion:reduce){
+    html[data-theme=clay] .light,html[data-theme=clay] .stat,html[data-theme=clay] .scene,html[data-theme=clay] .scene.active,html[data-theme=clay] .bnav button.active i,#butlerBar{animation:none!important;transition:none!important}
+    .casa-petal{display:none!important}
+  }
 
 
   @media (prefers-reduced-motion:reduce){.tiles-home.brand-aurora .light{transition:none}}
@@ -1015,7 +1048,14 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <div class="sec">Appearance</div>
   <label>Theme</label><div class="presets" id="presetGrid"></div>
   <label id="skinLbl">Skin</label><div class="themes skins" id="skinGrid"></div>
-  <label id="accLbl">Accent color</label><div class="accents" id="accentRow"></div>
+  <label id="accLbl">Accent color</label>
+  <div class="accents" id="accentRow"></div>
+  <div style="display:flex;gap:10px;align-items:center;margin:10px 0 6px;flex-wrap:wrap">
+    <input type="color" id="accentWheel" value="#f2a022" aria-label="Pick accent color" style="width:52px;height:52px;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:4px;cursor:pointer;flex:none">
+    <input id="accentHex" maxlength="7" placeholder="#f2a022" style="flex:1;min-width:120px;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 12px;min-height:44px;border-radius:10px;font-family:inherit;font-size:14px">
+    <button class="cb" id="accentSave" type="button" style="background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:10px 14px;min-height:44px;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Save</button>
+  </div>
+  <div class="hint" id="accentHint" style="margin:0 0 8px">Pick a color, enter a hex, or tap a saved swatch. “Save” stores/replaces the selected slot (6 total).</div>
   <label>Tile style</label>
   <div class="seg" data-look="tiles"><button data-v="home">Home tiles</button><button data-v="cards">Cards</button></div>
   <label>Tile color when on</label>
@@ -1271,7 +1311,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.9';
+const VESTA_V='1.42.11';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1295,10 +1335,11 @@ addEventListener('error',e=>vlog('err',{m:String(e.message||'').slice(0,160),l:e
 addEventListener('unhandledrejection',e=>vlog('rej',{m:String(e.reason&&(e.reason.message||e.reason)||'').slice(0,160)}));
 S.hidden=S.hidden||{};
 const PRESETS_THEME={paper:'paper',paperh:'paperh',embryo:'ember',ember:'ember',embryoDark:'ember-dark',emberLight:'ember-light',bloom:'bloom',bloomh:'bloomh',bloomDark:'bloom-dark',bloomLight:'bloom-light',slate:'slate',slateDark:'slate-dark',slateLight:'slate-light',aurora:'aurora',auroraDark:'aurora-dark',auroraLight:'aurora-light',glass:'glass',glassDark:'glass-dark',glassLight:'glass-light',bridge:'black',bridgeDark:'black-dark',bridgeLight:'black-light',clay:'clay',clayDark:'clay-dark',clayLight:'clay-light',system:'system',systemDark:'system-dark',systemLight:'system-light'};
-S.look=Object.assign({preset:'clay',theme:'clay',accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
+S.look=Object.assign({preset:'clay',theme:'clay',accent:'#f2a022',tiles:'home',tileColor:'light',corners:'round',home:'Home'},S.look);
 /* v1.42.3: Clay Berry becomes the main look once for everyone; other looks stay selectable in Settings */
 if(!S.look.auroraMig)S.look.auroraMig=1;
-if(!S.look.clayMig){S.look.clayMig=1;Object.assign(S.look,{preset:'clay',theme:'clay',accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round',variant:'light'})}
+if(!S.look.clayMig){S.look.clayMig=1;Object.assign(S.look,{preset:'clay',theme:'clay',accent:'#f2a022',tiles:'home',tileColor:'light',corners:'round'})}
+if(!S.look.casaMig){S.look.casaMig=1;if((S.look.preset||'clay')==='clay' && (!S.look.accent || S.look.accent==='#e5484d')){S.look.accent='#f2a022';S.look.theme='clay';S.look.preset='clay';}}
 {const pm=PRESETS_THEME[S.look.preset];if(pm)S.look.theme=pm;else{S.look.preset='clay';S.look.theme='clay'}}
 S.view=S.view||'devices';
 S.watts=S.watts||{};S.presets=S.presets||[];S.rate=S.rate??0.15;
@@ -1526,9 +1567,9 @@ function hexToHs(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>
   if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
   return [h,mx?d/mx:0]}
 const PRESETS=[
-  {k:'clay',n:'Clay Berry',d:'Soft lilac clay, cream cards and coral glow (default)',pv:['#f0ebff', '#7c68f6', '#e5484d'],look:{theme:'clay',scheme:0,accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
-  {k:'clayDark',n:'Clay Berry (Dark)',d:'Deep indigo text on cream with coral accent',pv:['#f0ebff', '#7c68f6', '#e5484d'],look:{theme:'clay',scheme:0,accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
-  {k:'clayLight',n:'Clay Berry (Light)',d:'Lilac cream with coral accent on light background',pv:['#f0ebff', '#7c68f6', '#e5484d'],look:{theme:'clay',scheme:0,accent:'#e5484d',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
+  {k:'clay',n:'Casa Noche',d:'Warm noche plum, marigold glow, Talavera teal/terracotta accents (default)',pv:['#2d2555', '#f2a022', '#7c5ce6'],look:{theme:'clay',scheme:0,accent:'#f2a022',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
+  {k:'clayDark',n:'Casa Noche (Dark)',d:'Night plum with marigold accent',pv:['#2d2555', '#f2a022', '#7c5ce6'],look:{theme:'clay',scheme:0,accent:'#f2a022',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
+  {k:'clayLight',n:'Casa Noche (Light)',d:'Warm cream with marigold accent',pv:['#fbf6ef', '#f2a022', '#e8a0bf'],look:{theme:'clay',scheme:0,accent:'#f2a022',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'paper',n:'Parchment',d:'Warm cream, serif headings, slider-bar tiles',pv:['#f5f0e6', '#c2532b', '#1f1b16'],look:{theme:'paper',scheme:0,accent:'#c2532b',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'paperh',n:'Clay',d:'Google Home tiles in warm terracotta',pv:['#f5f1e8', '#f2a07e', '#c8502d'],look:{theme:'paperh',scheme:0,accent:'#c8502d',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'paperhDark',n:'Clay (Dark)',d:'Terracotta on dark muted background',pv:['#f5f1e8', '#f2a07e', '#c8502d'],look:{theme:'paperh',scheme:0,accent:'#c8502d',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
@@ -1552,7 +1593,7 @@ const PRESETS=[
   {k:'bridgeDark',n:'Bridge (Dark)',d:'Color gradients on black',pv:['#000','#ff8c42','#9b5de5'],look:{theme:'black',accent:'#e8e8e8',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'list',size:'m',group:'room'}},
   {k:'bridgeLight',n:'Bridge (Light)',d:'Color gradients on parchment',pv:['#000','#ff8c42','#9b5de5'],look:{theme:'black',accent:'#e8e8e8',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'list',size:'m',group:'room'}},
 ];
-const THEMES=[['system','System',['#131316','#f2f3f8']],['systemDark','System (Dark)',['#131316','#2a2b30']],['systemLight','System (Light)',['#f2f3f8','#ffffff']],['clay','Clay Berry',['#f0ebff','#e5484d']],['clayDark','Clay Berry (Dark)',['#2a1c9e','#e5484d']],['clayLight','Clay Berry (Light)',['#f0ebff','#e5484d']],['dark','Dark',['#131316','#2a2b30']],['darkDark','Dark (Dark)',['#1c1e2f','#2a2d40']],['darkLight','Dark (Light)',['#f5f5f7','#fafafa']],['light','Light',['#f2f3f8','#ffffff']],['lightDark','Light (Dark)',['#2c3e50','#fafafa']],['lightLight','Light (Light)',['#f8f9fa','#ffffff']],['black','Black',['#000000','#1b1c1f']],['blackDark','Black (Dark)',['#0d0d0d','#1a1a1a']],['blackLight','Black (Light)',['#f8f9fa','#e9ecef']],['glass','Glass',['#6b3f6a','#e6a15a']],['glassDark','Glass (Dark)',['#2c1e35','#e6a15a']],['glassLight','Glass (Light)',['#f5f0f7','#e6a15a']],['aurora','Aurora',['#0a0b14','#6d5dfc']],['auroraDark','Aurora (Dark)',['#0d0f1a','#6d5dfc']],['auroraLight','Aurora (Light)',['#f0f4f8','#6d5dfc']],['paper','Parchment',['#f5f0e6','#c2532b']],['paperDark','Parchment (Dark)',['#1e2230','#c2532b']],['paperLight','Parchment (Light)',['#fafcff','#c2532b']],['ember','Hearth',['#16130f','#f0a43a']],['emberDark','Hearth (Dark)',['#201a15','#f0a43a']],['emberLight','Hearth (Light)',['#fdf6e9','#f0a43a']],['bloom','Confetti',['#fffaf2','#ff5a3c']],['bloomDark','Confetti (Dark)',['#1e1e2f','#ff5a3c']],['bloomLight','Confetti (Light)',['#fafaf2','#ff5a3c']],['slate','Harbor',['#e9edf2','#3d6fa8']],['slateDark','Harbor (Dark)',['#2c3e50','#3d6fa8']],['slateLight','Harbor (Light)',['#f8f9fa','#3d6fa8']],['paperh','Clay',['#f5f1e8','#f2a07e']],['paperhDark','Clay (Dark)',['#2c3e50','#c8502d']],['paperhLight','Clay (Light)',['#f8f9fa','#f2a07e']],['bloomh','Gumdrop',['#fff6ea','#ffd166']],['bloomhDark','Gumdrop (Dark)',['#2b2336','#ffd166']],['bloomhLight','Gumdrop (Light)',['#fffaf0','#ffd166']]];
+const THEMES=[['system','System',['#131316','#f2f3f8']],['systemDark','System (Dark)',['#131316','#2a2b30']],['systemLight','System (Light)',['#f2f3f8','#ffffff']],['clay','Casa Noche',['#2d2555','#f2a022']],['clayDark','Casa Noche (Dark)',['#1a1830','#f2a022']],['clayLight','Casa Noche (Light)',['#fbf6ef','#f2a022']],['dark','Dark',['#131316','#2a2b30']],['darkDark','Dark (Dark)',['#1c1e2f','#2a2d40']],['darkLight','Dark (Light)',['#f5f5f7','#fafafa']],['light','Light',['#f2f3f8','#ffffff']],['lightDark','Light (Dark)',['#2c3e50','#fafafa']],['lightLight','Light (Light)',['#f8f9fa','#ffffff']],['black','Black',['#000000','#1b1c1f']],['blackDark','Black (Dark)',['#0d0d0d','#1a1a1a']],['blackLight','Black (Light)',['#f8f9fa','#e9ecef']],['glass','Glass',['#6b3f6a','#e6a15a']],['glassDark','Glass (Dark)',['#2c1e35','#e6a15a']],['glassLight','Glass (Light)',['#f5f0f7','#e6a15a']],['aurora','Aurora',['#0a0b14','#6d5dfc']],['auroraDark','Aurora (Dark)',['#0d0f1a','#6d5dfc']],['auroraLight','Aurora (Light)',['#f0f4f8','#6d5dfc']],['paper','Parchment',['#f5f0e6','#c2532b']],['paperDark','Parchment (Dark)',['#1e2230','#c2532b']],['paperLight','Parchment (Light)',['#fafcff','#c2532b']],['ember','Hearth',['#16130f','#f0a43a']],['emberDark','Hearth (Dark)',['#201a15','#f0a43a']],['emberLight','Hearth (Light)',['#fdf6e9','#f0a43a']],['bloom','Confetti',['#fffaf2','#ff5a3c']],['bloomDark','Confetti (Dark)',['#1e1e2f','#ff5a3c']],['bloomLight','Confetti (Light)',['#fafaf2','#ff5a3c']],['slate','Harbor',['#e9edf2','#3d6fa8']],['slateDark','Harbor (Dark)',['#2c3e50','#3d6fa8']],['slateLight','Harbor (Light)',['#f8f9fa','#3d6fa8']],['paperh','Clay',['#f5f1e8','#f2a07e']],['paperhDark','Clay (Dark)',['#2c3e50','#c8502d']],['paperhLight','Clay (Light)',['#f8f9fa','#f2a07e']],['bloomh','Gumdrop',['#fff6ea','#ffd166']],['bloomhDark','Gumdrop (Dark)',['#2b2336','#ffd166']],['bloomhLight','Gumdrop (Light)',['#fffaf0','#ffd166']]];
 const WX={'clear-night':['🌙','clear'],cloudy:['☁️','cloudy'],exceptional:['⚠️','severe'],fog:['🌫️','fog'],hail:['🧊','hail'],lightning:['⚡','storms'],'lightning-rainy':['⛈️','storms'],partlycloudy:['⛅','partly cloudy'],pouring:['🌧️','heavy rain'],rainy:['🌦️','rain'],snowy:['❄️','snow'],'snowy-rainy':['🌨️','sleet'],sunny:['☀️','sunny'],windy:['💨','windy'],'windy-variant':['💨','windy']};
 const ACCENTS=['#f7c948','#3695dd','#00caff','#ff9f0a','#8ab4f8','#81c995','#f28b82','#c58af9','#78d9ec','#fcad70'];
 const sysDark=matchMedia('(prefers-color-scheme: dark)');
@@ -1586,7 +1627,7 @@ function applyScheme(de,th,L){
   const base=skinBase();window._skinBase=base;const list=skinList(base),sk=list[skinIdx()];
   const sv=skinVars(base,sk[1]);for(const k in sv)set(k,sv[k]);
   if(sk[1]!=null&&th==='glass')set('--glassbg',`linear-gradient(165deg,${skinColor(rgbaOf('#4b2f63'),sk[1])} 0%,${skinColor(rgbaOf('#9a5b80'),sk[1])} 55%,${skinColor(rgbaOf('#c99a6a'),sk[1])} 100%)`);
-  const a=/^#[0-9a-f]{6}$/i.test(L.accent||'')?L.accent:'#8b7bff',ac=hexRgb(a),fgW=ctr(ac,[255,255,255])>=4.5,fg=fgW?'#ffffff':'#16161c';
+  const a=/^#[0-9a-f]{6}$/i.test(L.accent||'')?L.accent:'#f2a022',ac=hexRgb(a),fgW=ctr(ac,[255,255,255])>=4.5,fg=fgW?'#ffffff':'#1a1625';
   // Aurora's gradient buttons end at the accent; when dark ink is used, blend the start toward the accent until the dark ink reads clearly on both ends
   const glow=[0x6d,0x5d,0xfc];let gs='#6d5dfc';
   if(!fgW)for(let k=0;k<=20;k++){const t=k/20;gs='#'+glow.map((v,i)=>Math.round(v+(ac[i]-v)*t).toString(16).padStart(2,'0')).join('');if(ctr(hexRgb(gs),hexRgb(fg))>=4.6)break}
@@ -3223,15 +3264,7 @@ setInterval(()=>{if(!document.hidden&&(S.view==='media'||$('bdSh').classList.con
 
 window.lumenBack=()=>{if(window.BM&&BM.on){babyStop();return true}if(window.FS&&FS.on){fsClose();return true}if(document.querySelector('.sheet.open')){closeAll();return true}return false};;$('connClose').onclick=closeAll;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-// ---------- onboarding ----------
-let onboardingDone=localStorage.getItem('onboardingDone');
-if(!onboardingDone){
-  // Show onboarding on first launch
-  const onboarding = ()=>{if(!onboardingDone){body(onboardingHTML());$('onbStart').onclick=()=>{localStorage.setItem('onboardingDone','1');closeAll()};$('onbClose').onclick=()=>{localStorage.setItem('onboardingDone','1');closeAll()}}};
-  onboarding();
-  // Show tooltip for gear button on first launch
-  showTooltip($('gearBtn'),'Connect to Home Assistant to control your lights');
-}
+// (onboarding removed - was broken/undefined and blocked boot)
 
 // ---------- tooltip system ----------
 function showTooltip(elem, text, delay=5000){
@@ -3360,22 +3393,34 @@ function renderLook(){
   $('presetGrid').innerHTML=PRESETS.map(p=>`${p.variant?`<button data-preset="${p.k}" data-variant="${p.variant}" class="${S.look.preset===p.k&&S.look.variant===p.variant?'active':''}"><div class="pv" style="background:${p.pv[0]}">${p.pv.slice(1).map(c=>`<span style="background:${c}"></span>`).join('')}</div><b>${p.n} ${p.variant==='dark'?'▼':p.variant==='light'?'▲':''}</b><small>${p.d}</small></button>`:p.variant?`<button data-preset="${p.k}" data-variant="${p.variant}" class="${S.look.preset===p.k&&S.look.variant===p.variant?'active':''}"><div class="pv" style="background:${p.pv[0]}">${p.pv.slice(1).map(c=>`<span style="background:${c}"></span>`).join('')}</div><b>${p.n}</b><small>${p.d}</small></button>`:`<button data-preset="${p.k}" class="${S.look.preset===p.k?'active':''}"><div class="pv" style="background:${p.pv[0]}">${p.pv.slice(1).map(c=>`<span style="background:${c}"></span>`).join('')}</div><b>${p.n}</b><small>${p.d}</small></button>`}`).join('');
   {const base=window._skinBase||skinBase(),cur=skinIdx();$('skinGrid').innerHTML=skinList(base).map(([n,h],i)=>{const v=skinVars(base,h),c=k=>v[k]||(base[k]?`rgba(${base[k].join(',')})`:'transparent');
     return `<button data-skin="${i}" class="${cur===i?'active':''}"><div class="pv"><span style="background:${c('--bg')}"></span><span style="background:${c('--card')}"></span><span style="background:${c('--card2')}"></span></div>${n}</button>`}).join('')}
-  $('accentRow').innerHTML=accentChoices().map(a=>`<button data-accent="${a}" class="${S.look.accent===a?'active':''}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('');
+  const defs=['#f2a022','#e07a5f','#1ba3a3','#d94f7a','#7c5ce6','#f5c453'];
+  if(!Array.isArray(S.look.accentSlots)||S.look.accentSlots.length!==6) S.look.accentSlots=defs.slice();
+  if(typeof S.look.accentSlot!=='number'||S.look.accentSlot<0||S.look.accentSlot>5){ const i=S.look.accentSlots.indexOf(S.look.accent); S.look.accentSlot=i>=0?i:0; }
+  S.look.accentSlots=S.look.accentSlots.map((c,i)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:defs[i]);
+  $('accentRow').innerHTML=S.look.accentSlots.map((a,i)=>`<button data-accent-slot="${i}" class="${S.look.accentSlot===i?'active':''}" style="background:${a}" aria-label="Accent slot ${i+1} ${a}" title="${a}"></button>`).join('');
+  const wheel=$('accentWheel'), hex=$('accentHex');
+  if(wheel) wheel.value=/^#[0-9a-f]{6}$/i.test(S.look.accent||'')?S.look.accent:'#f2a022';
+  if(hex) hex.value=(S.look.accent||'#f2a022').toLowerCase();
   document.querySelectorAll('[data-look]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('active',S.look[sg.dataset.look]===b.dataset.v)));
   $('homeIn').value=S.look.home;
 }
 $('disp').addEventListener('click',e=>{
-  const sk=e.target.closest('[data-skin]'),ac=e.target.closest('[data-accent]'),lk=e.target.closest('[data-look] button'),pr=e.target.closest('[data-preset]');
-  if(!sk&&!ac&&!lk&&!pr)return;
+  const sk=e.target.closest('[data-skin]'),ac=e.target.closest('[data-accent]'),acs=e.target.closest('[data-accent-slot]'),lk=e.target.closest('[data-look] button'),pr=e.target.closest('[data-preset]'),saveA=e.target.closest('#accentSave');
+  if(!sk&&!ac&&!acs&&!lk&&!pr&&!saveA)return;
   if(pr){const p=PRESETS.find(x=>x.k===pr.dataset.preset),sv=pr.dataset.variant,Sv=S.look.variant,keep=S.look.accent;S.look.preset=p.k;S.look.variant=pr.dataset.variant||'';
     Object.assign(S.look,p.look);S.look.accent=keep;Object.assign(S.display,p.disp);renderDisp();
     applyLook();const bg=rgbaOf(getComputedStyle(document.documentElement).getPropertyValue('--bg'));if(bg&&/^#[0-9a-f]{6}$/i.test(keep||'')&&ctr(hexRgb(keep),bg.slice(0,3))<3)S.look.accent=nearestOf(accentChoices(),keep)}
   e.stopImmediatePropagation();
   if(sk){(S.look.skins=S.look.skins||{})[presetKey()]=+sk.dataset.skin;}
   if(ac)S.look.accent=ac.dataset.accent;
+  if(acs){ S.look.accentSlot=+acs.dataset.accentSlot; S.look.accent=S.look.accentSlots[S.look.accentSlot]||S.look.accent; }
+  if(saveA){ const v=normHex($('accentHex').value)||normHex($('accentWheel').value); if(v){ const i=(typeof S.look.accentSlot==='number'?S.look.accentSlot:0); S.look.accentSlots=S.look.accentSlots||['#f2a022','#e07a5f','#1ba3a3','#d94f7a','#7c5ce6','#f5c453']; S.look.accentSlots[i]=v; S.look.accent=v; } }
   if(lk)S.look[lk.parentElement.dataset.look]=lk.dataset.v;
-  applyLook();render();renderLook();
+  applyLook();render();renderLook();save();
 },true);
+function normHex(v){ v=(v||'').trim(); if(/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase(); if(/^[0-9a-f]{6}$/i.test(v)) return ('#'+v).toLowerCase(); return null; }
+$('accentWheel').addEventListener('input',e=>{ const v=normHex(e.target.value); if(!v) return; const i=(typeof S.look.accentSlot==='number'?S.look.accentSlot:0); S.look.accentSlots=S.look.accentSlots||['#f2a022','#e07a5f','#1ba3a3','#d94f7a','#7c5ce6','#f5c453']; S.look.accentSlots[i]=v; S.look.accent=v; $('accentHex').value=v; applyLook();render();renderLook(); save(); });
+$('accentHex').addEventListener('input',e=>{ const v=normHex(e.target.value); if(!v) return; const i=(typeof S.look.accentSlot==='number'?S.look.accentSlot:0); S.look.accentSlots=S.look.accentSlots||['#f2a022','#e07a5f','#1ba3a3','#d94f7a','#7c5ce6','#f5c453']; S.look.accentSlots[i]=v; S.look.accent=v; $('accentWheel').value=v; applyLook();render();renderLook(); save(); });
 $('homeIn').oninput=e=>{S.look.home=e.target.value.trim()||'Home';applyLook();save()};
 
 // ---------- energy ----------
@@ -3811,9 +3856,9 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
 </script>
 
 <div id="butlerBar" aria-hidden="true" style="position:fixed;left:50%;bottom:calc(var(--navh,100px) + 18px);transform:translateX(-50%);z-index:40;pointer-events:none;transition:opacity .5s ease,transform .5s ease;opacity:0">
-  <div style="background:var(--card,#14162a);border:1px solid var(--line,#272b4d);border-radius:16px;padding:8px 12px 6px;box-shadow:0 10px 28px rgba(0,0,0,.28);text-align:center">
+  <div style="background:var(--card,#26223f);border:1px solid color-mix(in srgb,var(--accent,#f2a022) 25%,var(--line,#4a4268));border-radius:16px;padding:8px 12px 6px;box-shadow:0 10px 28px rgba(0,0,0,.28);text-align:center">
     <canvas id="butlerCanvas" width="220" height="84" style="display:block;width:220px;height:84px;image-rendering:pixelated;border-radius:10px"></canvas>
-    <div style="font-size:11px;color:var(--muted,#8f93b8);margin-top:4px;font-family:'Space Grotesk',sans-serif">Butler is tidying up…</div>
+    <div style="font-size:11px;color:var(--muted,#c4b8cc);margin-top:4px;font-family:'DM Sans',sans-serif">Nancy is tidying up.</div>
   </div>
 </div>
 <script>
@@ -3825,82 +3870,97 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
   let x=24,dir=1,frame=0,chore=0;
   function draw(){
     const cs=getComputedStyle(document.documentElement);
-    const card2=cs.getPropertyValue('--card2').trim()||'#1d2040';
-    const line=cs.getPropertyValue('--line').trim()||'#272b4d';
-    const accent=cs.getPropertyValue('--accent').trim()||'#8b7bff';
+    const card2=cs.getPropertyValue('--card2').trim()||'#332d52';
+    const line=cs.getPropertyValue('--line').trim()||'#5a476a';
+    const accent=cs.getPropertyValue('--accent').trim()||'#f2a022';
     cx.clearRect(0,0,220,84);
     cx.fillStyle=card2; cx.fillRect(0,0,220,84);
-    // floor
     cx.fillStyle=line; cx.fillRect(0,68,220,3);
-    // little room props
-    cx.fillStyle=cs.getPropertyValue('--muted').trim()||'#8f93b8';
-    cx.fillRect(10,58,14,10); cx.fillRect(196,54,12,14); // boxes/shelf hints
-    // move
+    cx.fillStyle='#c8553d'; cx.fillRect(10,56,14,12);
+    cx.fillStyle='#2d9c6a'; cx.fillRect(13,50,2,6); cx.fillRect(16,48,2,8); cx.fillRect(19,51,2,5);
+    cx.fillStyle=accent; cx.fillRect(12,47,3,3); cx.fillRect(18,47,3,3);
+    cx.fillStyle=cs.getPropertyValue('--muted').trim()||'#c4b8cc'; cx.fillRect(196,54,12,14);
     x+=dir*1.4; frame++;
     if(x>170){dir=-1; chore=(chore+1)%3;}
     if(x<24){dir=1; chore=(chore+1)%3;}
-    // butler
     cx.save();
     cx.translate(Math.round(x),44);
     if(dir<0) cx.scale(-1,1);
-    // body
-    cx.fillStyle='#2a2d40'; cx.fillRect(-7,-10,14,20);
-    // shirt
-    cx.fillStyle='#f2f3ff'; cx.fillRect(-2,-8,4,7);
-    // bow/accent
-    cx.fillStyle=accent; cx.fillRect(-3,-2,6,2);
-    // head
-    cx.fillStyle='#ffd1a9'; cx.fillRect(-5,-20,10,10);
-    // hat
-    cx.fillStyle='#333652'; cx.fillRect(-6,-24,12,4); cx.fillRect(-4,-28,8,4);
-    // eyes
-    cx.fillStyle='#1c1e2f'; cx.fillRect(-2,-17,2,2); cx.fillRect(2,-17,2,2);
-    // legs
-    cx.fillStyle='#1c1e2f';
+    cx.fillStyle='#1ba3a3'; cx.fillRect(-7,-6,14,16);
+    cx.fillStyle='#7dd3d8'; cx.fillRect(-7,6,14,3);
+    cx.fillStyle='#fff5ec'; cx.fillRect(-5,-4,10,12); cx.fillRect(-6,-6,12,2);
+    cx.fillStyle=accent; cx.fillRect(-2,-2,4,2);
+    cx.fillStyle='#d9a06a';
     const step=Math.floor(frame/6)%2;
-    if(step===0){ cx.fillRect(-5,10,4,10); cx.fillRect(2,10,4,6); }
-    else { cx.fillRect(-5,10,4,6); cx.fillRect(2,10,4,10); }
-    // arms / chore props
+    cx.fillRect(-9,-4,2,8); cx.fillRect(7,-4,2,8);
+    cx.fillStyle='#d9a06a'; cx.fillRect(-5,-20,10,10);
+    cx.fillStyle='#3b2314'; cx.fillRect(-6,-24,12,5); cx.fillRect(-6,-20,2,6); cx.fillRect(4,-20,2,6); cx.fillRect(-2,-27,4,3);
+    cx.fillStyle=accent; cx.fillRect(-6,-21,12,2);
+    cx.fillStyle='#2a1a10'; cx.fillRect(-2,-16,2,2); cx.fillRect(2,-16,2,2);
+    cx.fillStyle='#a65f4a'; cx.fillRect(-1,-13,3,1);
+    cx.fillStyle='#8a5a4a';
+    if(step===0){ cx.fillRect(-5,10,4,10); cx.fillRect(2,10,4,6); } else { cx.fillRect(-5,10,4,6); cx.fillRect(2,10,4,10); }
+    cx.fillStyle='#5a3a2e';
+    if(step===0){ cx.fillRect(-6,18,5,2); cx.fillRect(2,14,5,2); } else { cx.fillRect(-6,14,5,2); cx.fillRect(2,18,5,2); }
     if(chore===0){
-      // sweeping
-      cx.fillStyle='#c29b61'; cx.fillRect(7,-2,2,22);
-      cx.fillStyle='#8f6834'; cx.fillRect(4,18,10,4);
-      // dust
-      if(frame%10<5){ cx.fillStyle='rgba(255,255,255,.7)'; cx.fillRect(14,16,2,2); cx.fillRect(18,14,2,2); }
-      // label
+      cx.fillStyle='#c29b61'; cx.fillRect(8,-6,2,26);
+      cx.fillStyle=accent; cx.fillRect(6,-8,6,3);
+      cx.fillStyle='#8f6834'; cx.fillRect(5,18,10,4);
+      if(frame%10<5){ cx.fillStyle='rgba(255,245,220,.8)'; cx.fillRect(15,16,2,2); cx.fillRect(18,14,2,2); }
     } else if(chore===1){
-      // carrying box
-      cx.fillStyle='#d4a373'; cx.fillRect(-10,-4,12,10);
-      cx.strokeStyle='#bc6c25'; cx.lineWidth=1; cx.strokeRect(-10,-4,12,10);
-      cx.fillStyle='#bc6c25'; cx.fillRect(-5,-4,2,10);
+      cx.fillStyle='#2a9d8f'; cx.fillRect(8,0,9,8); cx.fillStyle='#7dd3d8'; cx.fillRect(9,1,7,2);
+      cx.fillStyle='#2a9d8f'; cx.fillRect(16,-2,4,3);
+      if(frame%12<6){ cx.fillStyle='#7dd3d8'; cx.fillRect(20,2,2,2); cx.fillRect(22,4,2,2); }
     } else {
-      // paint bucket
-      cx.fillStyle=accent; cx.fillRect(7,2,8,10);
-      cx.fillStyle='rgba(255,255,255,.8)'; cx.fillRect(9,4,4,2);
-      cx.fillStyle='#888'; cx.fillRect(9,-2,4,4);
-      // drip
-      if(frame%12<6){ cx.fillStyle=accent; cx.fillRect(14,12,2,3); }
+      cx.fillStyle='#c8553d'; cx.fillRect(8,2,10,10); cx.fillStyle='#d9644a'; cx.fillRect(7,0,12,3);
+      cx.fillStyle='#2d9c6a'; cx.fillRect(11,-4,2,4); cx.fillRect(14,-6,2,6);
+      cx.fillStyle=accent; cx.fillRect(10,-8,3,3); cx.fillRect(14,-9,3,3);
     }
     cx.restore();
-    // chore text
-    cx.fillStyle=cs.getPropertyValue('--muted').trim()||'#8f93b8';
+    cx.fillStyle=cs.getPropertyValue('--muted').trim()||'#c4b8cc';
     cx.font='9px sans-serif';
-    const labels=['sweeping','packing boxes','carrying paint'];
+    const labels=['sweeping','watering marigolds','carrying cempasúchil'];
     cx.fillText(labels[chore], 8, 12);
   }
   let timer=null;
-  function show(ms=4000){
+  function show(ms=4000, msg){
     bar.style.opacity='1'; bar.style.transform='translateX(-50%) translateY(0)';
+    bar.classList.add('nancy-show');
+    const label=bar.querySelector('div[style*="font-size:11px"]');
+    if(label) label.textContent = msg || 'Nancy is tidying up.';
     if(!timer) timer=setInterval(draw,60);
     clearTimeout(show._t); show._t=setTimeout(hide,ms);
   }
   function hide(){
     bar.style.opacity='0'; bar.style.transform='translateX(-50%) translateY(8px)';
+    bar.classList.remove('nancy-show');
   }
-  // boot: show briefly, never blocks touches
-  show(4500);
-  // expose for connect/scan hooks
+  function petals(n=14){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors=['#f2a022','#f5b149','#ffd36a','#e07a5f','#ffbf69'];
+    for(let i=0;i<n;i++){
+      const el=document.createElement('div'); el.className='casa-petal';
+      const size=6+Math.random()*8;
+      el.style.left=(Math.random()*100)+'vw';
+      el.style.width=size+'px'; el.style.height=(size*0.7)+'px';
+      el.style.background=colors[i%colors.length];
+      el.style.animationDuration=(2.8+Math.random()*2.2)+'s';
+      el.style.animationDelay=(Math.random()*0.6)+'s';
+      el.style.opacity='0.9';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 5500);
+    }
+  }
+  window.__casaCelebrate=function(msg){ petals(16); show(2600, msg||'¡Qué lindo! Nancy approves.'); };
+  show(4500,'Nancy is tidying up.');
   window.__butler={show,hide};
+  // gentle Latina-themed celebrations
+  document.addEventListener('click',(e)=>{
+    const t=e.target.closest('.scene,#masterBtn,#secToggle,.primary');
+    if(!t) return;
+    if(t.id==='masterBtn'){ window.__casaCelebrate('¡Listo! Nancy set the mood.'); }
+    else if(t.classList.contains('scene')){ window.__casaCelebrate('¡Qué bonito! Scene ready.'); }
+  }, {passive:true});
 })();
 </script>
 </body>

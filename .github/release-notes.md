@@ -1,3 +1,13 @@
+**Dwellings 1.42.11 - Casa Noche theme, Nancy maid, accent picker**
+
+- New **Casa Noche** default theme: warm night-plum palette with marigold/terracotta/teal Latina-inspired accents (light/dark variants), updated app icon to match.
+- **Nancy** (Latina casa maid) replaces the butler loading animation; themed chores (sweeping, watering marigolds, carrying cempasúchil) with gentle celebrations.
+- **Accent color picker**: 6 savable color slots, native color wheel, and hex input (live apply + persisted).
+- UI polish: subtle Casa Noche animations (respect `prefers-reduced-motion`), warmed surfaces/nav/tabs, manifest/theme-color aligned.
+- Includes the 1.42.10 boot-crash fix (broken onboarding block removed) so fresh launches work.
+- Version bump to `1.42.11` (`versionCode=89`).
+
+**Upgrading**: existing users keep saved settings; Casa Noche marigold accent is applied when the old default coral accent was still in use.
 **Vesta 1.42.4 - Light/Dark mode + theme pruning**
 
 - Added `color-scheme: light dark` to all themes for system-wide light/dark mode support.
@@ -50,3 +60,4 @@
 - Icon filenames `lumen-icon-180.png` and `lumen-icon-512.png` remain unchanged (compatibility preserved).
 - Manifest `lumen.webmanifest` references fixed icon filenames; no edit needed.
 - To force an icon refresh without waiting for a new release: delete `lumen-icon-180.png` from cache or append `?v=<new_version>` manually.
+
