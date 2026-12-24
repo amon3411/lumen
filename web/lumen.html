@@ -1271,7 +1271,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.8';
+const VESTA_V='1.42.9';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -3672,14 +3672,16 @@ async function submitStep(data){
   catch(e){body(`<p class="fdesc" style="color:var(--bad)">${esc(e.message)}</p><div class="btnrow"><button class="ghost" data-back>Back</button></div>`)}
 }
 async function findNew(){
+  try{window.__butler&&window.__butler.show(8000)}catch(_){}
   let added=[];const before=FLOW.before;
   for(let i=0;i<6&&!added.length;i++){
     await new Promise(r=>setTimeout(r,2000));
     try{await loadMeta();await pull()}catch(e){}
     added=HA.lights.filter(l=>!before.has(l.id));
   }
-  if(!$('add').classList.contains('open')){render();if(added.length)toast(`Added ${added.length} new light${added.length>1?'s':''}`);return}
+  if(!$('add').classList.contains('open')){render();if(added.length)toast(`Added ${added.length} new light${added.length>1?'s':''}`);try{window.__butler&&window.__butler.hide()}catch(_){}return}
   FLOW=null;render();
+  try{window.__butler&&window.__butler.hide()}catch(_){}
   if(!added.length){body(`<p class="fdesc">Connected, but no new lights showed up yet. They usually appear within a minute.</p><div class="btnrow"><button class="primary" data-closeadd>Done</button></div>`);return}
   body(`<p class="msg ok">Added ${added.length} light${added.length>1?'s':''}. Pick a room for each:</p>
     ${added.map(l=>`<label>${esc(l.name)}</label><select data-newroom="${esc(l.id)}">${roomList().map(r=>`<option ${r===roomOf(l)?'selected':''}>${esc(r)}</option>`).join('')}</select>`).join('')}
@@ -3807,104 +3809,98 @@ setTimeout(()=>{if(/[#&]join=/.test(location.hash)){const h=location.hash;if(isS
 (function(){const upd=()=>document.documentElement.classList.toggle('sheetOpen',!!document.querySelector('.sheet.open:not(.camPage)'));
 const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['class']}));})();
 </script>
-<div id="butlerSplash" style="position:fixed;inset:0;z-index:99999;background:var(--bg,#0a0b14);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s ease">
-  <div style="text-align:center;padding:24px">
-    <div style="font-size:22px;font-weight:700;margin-bottom:6px;color:var(--text,#f2f3ff);font-family:'Space Grotesk',sans-serif">Dwellings is tidying up…</div>
-    <div style="font-size:13px;color:var(--muted,#8f93b8);margin-bottom:20px">Your 8-bit butler is preparing your smart home</div>
-    <canvas id="butlerCanvas" width="280" height="140" style="background:var(--card,#14162a);border-radius:16px;border:1px solid var(--line,#272b4d);box-shadow:0 12px 32px rgba(0,0,0,.25);image-rendering:pixelated"></canvas>
-    <div style="margin-top:20px">
-      <button type="button" class="primary" id="butlerDismiss" style="padding:10px 24px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600">Enter Dwellings</button>
-    </div>
+
+<div id="butlerBar" aria-hidden="true" style="position:fixed;left:50%;bottom:calc(var(--navh,100px) + 18px);transform:translateX(-50%);z-index:40;pointer-events:none;transition:opacity .5s ease,transform .5s ease;opacity:0">
+  <div style="background:var(--card,#14162a);border:1px solid var(--line,#272b4d);border-radius:16px;padding:8px 12px 6px;box-shadow:0 10px 28px rgba(0,0,0,.28);text-align:center">
+    <canvas id="butlerCanvas" width="220" height="84" style="display:block;width:220px;height:84px;image-rendering:pixelated;border-radius:10px"></canvas>
+    <div style="font-size:11px;color:var(--muted,#8f93b8);margin-top:4px;font-family:'Space Grotesk',sans-serif">Butler is tidying up…</div>
   </div>
 </div>
 <script>
 (function(){
-  const cv=$('butlerCanvas'),cx=cv.getContext('2d');
-  let x=30,dir=1,frame=0,chore=0,choreTimer=0;
-  function drawButler(){
-    cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--card2').trim()||'#1d2040';
-    cx.fillRect(0,0,280,140);
-    // Floor
-    cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||'#272b4d';
-    cx.fillRect(0,110,280,4);
-    
-    // Animate position
-    x+=dir*1.2;
-    if(x>210){dir=-1;chore=(chore+1)%3}
-    if(x<30){dir=1;chore=(chore+1)%3}
-    frame++;
-
-    // Draw pixel butler at (x, 70)
+  const bar=document.getElementById('butlerBar');
+  const cv=document.getElementById('butlerCanvas');
+  if(!bar||!cv)return;
+  const cx=cv.getContext('2d');
+  let x=24,dir=1,frame=0,chore=0;
+  function draw(){
+    const cs=getComputedStyle(document.documentElement);
+    const card2=cs.getPropertyValue('--card2').trim()||'#1d2040';
+    const line=cs.getPropertyValue('--line').trim()||'#272b4d';
+    const accent=cs.getPropertyValue('--accent').trim()||'#8b7bff';
+    cx.clearRect(0,0,220,84);
+    cx.fillStyle=card2; cx.fillRect(0,0,220,84);
+    // floor
+    cx.fillStyle=line; cx.fillRect(0,68,220,3);
+    // little room props
+    cx.fillStyle=cs.getPropertyValue('--muted').trim()||'#8f93b8';
+    cx.fillRect(10,58,14,10); cx.fillRect(196,54,12,14); // boxes/shelf hints
+    // move
+    x+=dir*1.4; frame++;
+    if(x>170){dir=-1; chore=(chore+1)%3;}
+    if(x<24){dir=1; chore=(chore+1)%3;}
+    // butler
     cx.save();
-    cx.translate(Math.round(x),70);
-    if(dir<0){cx.scale(-1,1)}
-
-    const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#8b7bff';
-    // Body / Uniform
+    cx.translate(Math.round(x),44);
+    if(dir<0) cx.scale(-1,1);
+    // body
+    cx.fillStyle='#2a2d40'; cx.fillRect(-7,-10,14,20);
+    // shirt
+    cx.fillStyle='#f2f3ff'; cx.fillRect(-2,-8,4,7);
+    // bow/accent
+    cx.fillStyle=accent; cx.fillRect(-3,-2,6,2);
+    // head
+    cx.fillStyle='#ffd1a9'; cx.fillRect(-5,-20,10,10);
+    // hat
+    cx.fillStyle='#333652'; cx.fillRect(-6,-24,12,4); cx.fillRect(-4,-28,8,4);
+    // eyes
+    cx.fillStyle='#1c1e2f'; cx.fillRect(-2,-17,2,2); cx.fillRect(2,-17,2,2);
+    // legs
     cx.fillStyle='#1c1e2f';
-    cx.fillRect(-8,-12,16,24);
-    // Jacket lapels & white shirt
-    cx.fillStyle='#ffffff';
-    cx.fillRect(-2,-10,4,8);
-    // Head / Face
-    cx.fillStyle='#ffd1a9';
-    cx.fillRect(-6,-24,12,12);
-    // Butler hat / cap
-    cx.fillStyle='#333652';
-    cx.fillRect(-8,-28,16,4);
-    cx.fillRect(-6,-32,12,4);
-
-    // Legs walking animation
-    cx.fillStyle='#11131d';
-    const legCycle=Math.floor(frame/8)%2;
-    if(legCycle===0){
-      cx.fillRect(-6,12,4,12);
-      cx.fillRect(2,12,4,8);
-    }else{
-      cx.fillRect(-6,12,4,8);
-      cx.fillRect(2,12,4,12);
-    }
-
-    // Chores animation (broom, box, paint bucket)
+    const step=Math.floor(frame/6)%2;
+    if(step===0){ cx.fillRect(-5,10,4,10); cx.fillRect(2,10,4,6); }
+    else { cx.fillRect(-5,10,4,6); cx.fillRect(2,10,4,10); }
+    // arms / chore props
     if(chore===0){
-      // Sweeping with broom
-      cx.fillStyle='#c29b61';
-      cx.fillRect(8,-4,2,26);
-      cx.fillStyle='#8f6834';
-      cx.fillRect(6,20,8,4);
-      // dust particles
-      if(frame%12<6){
-        cx.fillStyle='#ffffff';
-        cx.fillRect(16,20,2,2);
-        cx.fillRect(20,18,2,2);
-      }
-    }else if(chore===1){
-      // Carrying cardboard box
-      cx.fillStyle='#d4a373';
-      cx.fillRect(-12,-6,12,12);
-      cx.strokeStyle='#bc6c25';
-      cx.lineWidth=1;
-      cx.strokeRect(-12,-6,12,12);
-    }else{
-      // Carrying paint bucket
-      cx.fillStyle='#e5484d';
-      cx.fillRect(8,0,8,10);
-      cx.fillStyle='#ffffff';
-      cx.fillRect(10,2,4,2);
-      cx.fillStyle='#555555';
-      cx.fillRect(10,-4,4,4);
+      // sweeping
+      cx.fillStyle='#c29b61'; cx.fillRect(7,-2,2,22);
+      cx.fillStyle='#8f6834'; cx.fillRect(4,18,10,4);
+      // dust
+      if(frame%10<5){ cx.fillStyle='rgba(255,255,255,.7)'; cx.fillRect(14,16,2,2); cx.fillRect(18,14,2,2); }
+      // label
+    } else if(chore===1){
+      // carrying box
+      cx.fillStyle='#d4a373'; cx.fillRect(-10,-4,12,10);
+      cx.strokeStyle='#bc6c25'; cx.lineWidth=1; cx.strokeRect(-10,-4,12,10);
+      cx.fillStyle='#bc6c25'; cx.fillRect(-5,-4,2,10);
+    } else {
+      // paint bucket
+      cx.fillStyle=accent; cx.fillRect(7,2,8,10);
+      cx.fillStyle='rgba(255,255,255,.8)'; cx.fillRect(9,4,4,2);
+      cx.fillStyle='#888'; cx.fillRect(9,-2,4,4);
+      // drip
+      if(frame%12<6){ cx.fillStyle=accent; cx.fillRect(14,12,2,3); }
     }
-
     cx.restore();
+    // chore text
+    cx.fillStyle=cs.getPropertyValue('--muted').trim()||'#8f93b8';
+    cx.font='9px sans-serif';
+    const labels=['sweeping','packing boxes','carrying paint'];
+    cx.fillText(labels[chore], 8, 12);
   }
-  let animId=setInterval(drawButler,60);
-  function dismissButler(){
-    clearInterval(animId);
-    const s=$('butlerSplash');
-    if(s){s.style.opacity='0';setTimeout(()=>s.remove(),400)}
+  let timer=null;
+  function show(ms=4000){
+    bar.style.opacity='1'; bar.style.transform='translateX(-50%) translateY(0)';
+    if(!timer) timer=setInterval(draw,60);
+    clearTimeout(show._t); show._t=setTimeout(hide,ms);
   }
-  $('butlerDismiss').onclick=dismissButler;
-  setTimeout(dismissButler,8000); // auto-dismiss after 8 seconds if no interaction
+  function hide(){
+    bar.style.opacity='0'; bar.style.transform='translateX(-50%) translateY(8px)';
+  }
+  // boot: show briefly, never blocks touches
+  show(4500);
+  // expose for connect/scan hooks
+  window.__butler={show,hide};
 })();
 </script>
 </body>

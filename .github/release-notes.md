@@ -27,6 +27,14 @@
 - Demo mode add flow unchanged: simulated lights still add via name/room/brand/type form.
 - Home Assistant config flow integration preserved for real bulb provisioning.
 
+**Dwellings 1.42.9 - Fix touch/click blocking + safe 8-bit Butler**
+
+- Fixed a bug where a full-screen boot overlay could block all touch/click input on mobile/WebView.
+- Replaced it with a safe, non-blocking 8-bit Butler loading indicator (pointer-events none, auto-dismiss) that runs back and forth doing chores (sweeping, packing boxes, carrying paint).
+- Version bump to `1.42.9` (`versionCode=87`).
+
+**Upgrading from 1.42.8**: Fixes unresponsive UI caused by the boot splash overlay.
+
 **Dwellings 1.42.8 - Rebranding & 8-bit Butler Splash**
 
 - Renamed app user-facing branding to **Dwellings** (internal compatibility and bridges remain intact).
