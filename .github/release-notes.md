@@ -1,3 +1,10 @@
+**Dwellings 1.42.12 - Nancy sprites, papel picado, smoother connect**
+
+- **Nancy sprite states**: casa maid now has idle/wave/sweep/water/carry/celebrate states with Spanglish, punny lines (rate-limited, reduced-motion friendly).
+- **Papel picado + motion polish**: festive papel picado micro-decor, smoother transitions, and marigold (cempasúchil) celebration moments.
+- **Connect fixes**: fixed top link/connect button handler; Join/Scan now accepts plain Home Assistant URLs/QR codes (including HA QR code addon links) in addition to Vesta share links.
+- **App icon**: Android launcher mipmaps updated to the Casa Noche icon.
+- Version bump to `1.42.12` (`versionCode=90`).
 **Dwellings 1.42.11 - Casa Noche theme, Nancy maid, accent picker**
 
 - New **Casa Noche** default theme: warm night-plum palette with marigold/terracotta/teal Latina-inspired accents (light/dark variants), updated app icon to match.
@@ -60,4 +67,5 @@
 - Icon filenames `lumen-icon-180.png` and `lumen-icon-512.png` remain unchanged (compatibility preserved).
 - Manifest `lumen.webmanifest` references fixed icon filenames; no edit needed.
 - To force an icon refresh without waiting for a new release: delete `lumen-icon-180.png` from cache or append `?v=<new_version>` manually.
+
 
