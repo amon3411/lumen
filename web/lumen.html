@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Vesta">
+<meta name="apple-mobile-web-app-title" content="Dwellings">
 <link rel="apple-touch-icon" href="lumen-icon-180.png?v=VESTA_V">
 <link rel="icon" type="image/png" href="lumen-icon-180.png?v=VESTA_V">
 <link rel="manifest" href="lumen.webmanifest">
 <meta name="theme-color" content="#f0ebff">
-<title>Vesta</title>
+<title>Dwellings</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0a0b14;--card:#14162a;--card2:#1d2040;--text:#f2f3ff;--muted:#8f93b8;--accent:#8b7bff;--line:#272b4d;--ok:#5be3a0;--bad:#ff6f8a;--glowA:#6d5dfc;--glowB:#00d4ff}
@@ -27,7 +27,7 @@
   html[data-theme=glass] .sheet,html[data-theme=glass] .bnav{backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
   html{--rad:24px} html.corners-square{--rad:10px}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Google Sans','Figtree','DM Sans',system-ui,sans-serif;transition:background .3s;background:var(--bg);color:var(--text);min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;max-width:760px;margin:0 auto}
+  body{font-family:'Google Sans','Figtree','DM Sans',system-ui,sans-serif;transition:background .3s;background:var(--bg);color:var(--text);min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;max-width:760px;margin:0 auto;outline:none}
   [hidden]{display:none!important}
   .pill{cursor:pointer}
   .sheet h3 .shx{display:flex;gap:10px;align-items:center}
@@ -268,6 +268,9 @@
   #marker{position:absolute;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}
   .hexRow{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
   .hexRow span{width:16px;height:16px;border-radius:50%}
+#presetRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+#presetRow span{width:32px;height:32px;border-radius:8px;flex-shrink:0;border:2px solid var(--line);cursor:pointer;transition:transform .15s}
+#presetRow span:hover{transform:scale(1.1)}
   .mode{display:flex;background:var(--card2);border-radius:12px;padding:4px;margin-top:16px}
   .mode button{flex:1;padding:8px;border:none;background:none;color:var(--muted);font-family:inherit;border-radius:9px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}
   .mode button.active{background:var(--card);color:var(--text)}
@@ -276,8 +279,10 @@
   .addbtn{width:100%;min-height:44px;padding:12px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--muted);font-family:inherit;cursor:pointer}
   .form{display:grid;gap:8px;margin-top:8px}
   .form input,.form select{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;min-height:44px;border-radius:10px;font-family:inherit;font-size:14px;width:100%}
-  .primary{background:var(--accent);color:var(--tf,#1a1a1a);border:none;padding:11px;min-height:44px;border-radius:10px;font-weight:700;font-family:inherit;cursor:pointer}
-  .ghost{background:none;border:1px solid var(--line);color:var(--text);padding:11px;min-height:44px;border-radius:10px;font-family:inherit;cursor:pointer}
+  .primary{background:var(--accent);color:var(--tf,#1a1a1a);border:none;padding:11px;min-height:44px;border-radius:10px;font-weight:700;font-family:inherit;cursor:pointer;outline:none}
+.primary:focus-visible{outline:2px solid var(--tf,#1a1a1a);outline-offset:2px}
+  .ghost{background:none;border:1px solid var(--line);color:var(--text);padding:11px;min-height:44px;border-radius:10px;font-family:inherit;cursor:pointer;outline:none}
+.ghost:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   .x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;min-width:44px;min-height:44px;padding:0;display:inline-grid;place-items:center;line-height:1;flex:none;margin:-10px -12px -10px 0}
   .toast{position:fixed;bottom:calc(var(--navh,100px) + 14px);left:50%;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:500;line-height:1.3;text-align:center;width:max-content;max-width:min(88vw,420px);box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .25s,opacity .25s;z-index:90}
   .toast.show{transform:translateX(-50%);opacity:1}
@@ -945,7 +950,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <div id="briBox"><label>Brightness <output id="briOut"></output></label><input type="range" id="bri" aria-label="Brightness" min="1" max="100"></div>
   <div class="mode" id="modeBox"><button data-m="white">White</button><button data-m="color">Color</button></div>
   <div id="whiteBox"><label>Warmth <output id="tempOut"></output></label><input type="range" id="temp" aria-label="Color temperature" min="2200" max="6500" step="100"></div>
-  <div id="colorBox"><label>Color</label><div class="wheelWrap"><canvas id="wheel" width="480" height="480"></canvas><div id="marker"></div></div><div class="hexRow"><span id="hexDot"></span><code id="hexOut"></code></div></div>
+  <div id="colorBox"><label>Color</label><div class="wheelWrap"><canvas id="wheel" width="480" height="480"></canvas><div id="marker"></div></div><div class="hexRow"><span id="hexDot"></span><code id="hexOut"></code></div><div id="presetRow" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"></div></div>
   <label>Room</label><select id="shRoomSel" aria-label="Room"></select>
   <label><span id="shWLbl">Bulb wattage</span> <output>for power estimates</output></label><input id="shW" aria-label="White level" class="finput" type="number" min="1" max="300" step="0.5" style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:14px">
   <div id="fxBox"><label>Lights in this group</label><div id="fxMembers"></div></div>
@@ -1266,7 +1271,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.4';
+const VESTA_V='1.42.8';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1363,7 +1368,7 @@ function fromHA(s,prev){
 const alSwitch=()=>(HA.all||[]).find(x=>/^switch\.adaptive_lighting_/.test(x.entity_id)&&!/_(sleep_mode|adapt_color|adapt_brightness)$/.test(x.entity_id));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b)return;const sw=alSwitch();if(!sw||!HA.live)return;buzz();
   const on=sw.state!=='on';sw.state=on?'on':'off';b.classList.toggle('active',on);toast(on?'Auto warmth on — lights follow the sun':'Auto warmth off');
-  haFetch('/api/services/switch/'+(on?'turn_on':'turn_off'),{entity_id:sw.entity_id}).catch(()=>toast("Couldn't reach Home Assistant"))},true);
+  haFetch('/api/services/switch/'+(on?'turn_on':'turn_off'),{entity_id:sw.entity_id}).catch(()=>toast("Couldn't reach Home Assistant",[{label:"Retry",click:()=>$('gearBtn').click()}]))},true);
 setTimeout(()=>vlog('open',{v:VESTA_V,p:VPLAT,th:S.look.theme,pre:S.look.preset,w:innerWidth}),0);
 const isLightId=id=>id.startsWith('light.')||(S.display.switches&&id.startsWith('switch.')&&!HA.cfgEnts.has(id)&&!id.startsWith('switch.adaptive_lighting'));
 // The same bulb can exist twice: once through LocalTuya (fast, on your Wi-Fi) and once through the Tuya cloud.
@@ -1508,7 +1513,7 @@ async function connect(quiet){
 }
 function useDemo(){HA.live=false;clearInterval(HA.poll);S.ha.use=false;S.room='All';save();setStatus('','Demo mode');render();closeAll()}
 
-// ---------- color helpers ----------
+const PRESET_COLORS=['#e5484d','#ff5a3c','#ff9f0a','#c8502d','#3d6fa8']; // Clay accent + brand colors
 function kToHex(k){const t=k/100;let r,g,b;
   r=t<=66?255:329.7*Math.pow(t-60,-0.133);
   g=t<=66?99.47*Math.log(t)-161.1:288.1*Math.pow(t-60,-0.0755);
@@ -1539,7 +1544,7 @@ const PRESETS=[
   {k:'slateLight',n:'Harbor (Light)',d:'Blue-grey on parchment',pv:['#e9edf2', '#3d6fa8', '#ffffff'],look:{theme:'slate',scheme:0,accent:'#3d6fa8',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'aurora',n:'Aurora',d:'Deep indigo glow, soft glass cards',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'auroraDark',n:'Aurora (Dark)',d:'Indigo glow on dark canvas',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
-  {k:'auroraLight',n:'Aurora (Light)',d:'Soft indigo glow on light background',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:#8b7bff,tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
+  {k:'auroraLight',n:'Aurora (Light)',d:'Soft indigo glow on light background',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'glass',n:'Glass',d:'Frosted square tiles on a warm wallpaper',pv:['#6b3f6a','rgba(255,255,255,.9)','#d88c5d'],look:{theme:'glass',accent:'#ff9f0a',tiles:'home',tileColor:'accent',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'glassDark',n:'Glass (Dark)',d:'Frosted squares on dark wallpaper',pv:['#6b3f6a','rgba(255,255,255,.9)','#d88c5d'],look:{theme:'glass',accent:'#ff9f0a',tiles:'home',tileColor:'accent',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
   {k:'glassLight',n:'Glass (Light)',d:'Frosted squares on light wallpaper',pv:['#6b3f6a','rgba(255,255,255,.9)','#d88c5d'],look:{theme:'glass',accent:'#ff9f0a',tiles:'home',tileColor:'accent',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
@@ -1646,7 +1651,8 @@ addEventListener('resize',navH);addEventListener('load',navH);setTimeout(navH,30
 const schedTime=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);if(!m)return esc(t||'');return new Date(2000,0,1,+m[1],+m[2]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
 function toastUndo(m,fn){toast(m+' · Undo');const t=$('toast');t.style.pointerEvents='auto';t.style.cursor='pointer';clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('show');t.onclick=null;t.style.pointerEvents=''},5000);
   t.onclick=()=>{t.onclick=null;t.style.pointerEvents='';t.classList.remove('show');buzz();fn()}}
-function toast(m){navH();const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function toastUndo(m,fn){toast(m+' · Undo');const t=$('toast');t.style.pointerEvents='auto';t.style.cursor='pointer';clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('show');t.onclick=null;t.style.pointerEvents=''},5000)}
+function toast(m,actions){navH();const t=$('toast');t.innerHTML=m;if(actions&&actions.length){const ab=document.createElement('div');ab.style.marginTop='8px';ab.style.display='flex';ab.style.gap='4px';actions.forEach(a=>{const btn=document.createElement('button');btn.textContent=a.label;btn.style.flex='1';btn.style.minHeight='28px';btn.style.padding='0 8px';btn.style.borderRadius='4px';btn.style.fontSize='12px';btn.style.cursor='pointer';btn.onclick=a.click||function(){};ab.appendChild(btn)});t.appendChild(ab)}t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
 
 // ---------- render ----------
 let _rq=0;
@@ -1792,6 +1798,9 @@ function renderSheet(){
   const [h,s]=hexToHs(l.color),R=120,a=h*Math.PI/180;
   const m=$('marker');m.style.left=(R+Math.cos(a)*s*R)+'px';m.style.top=(R+Math.sin(a)*s*R)+'px';m.style.background=l.color;
   $('hexDot').style.background=l.color;$('hexOut').textContent=l.color.toUpperCase();
+  // Show color presets
+  const presetRow=$('presetRow');
+  presetRow.innerHTML=PRESET_COLORS.map(c=>`<span style="background:${c};width:32px;height:32px;border-radius:8px;flex-shrink:0;" title="${c}"></span>`).join('');
 }
 // Drawn the first time a light's controls open (not at startup), with plain math instead of hex strings
 function drawWheel(){if(drawWheel.done)return;drawWheel.done=1;const c=$('wheel'),ctx=c.getContext('2d'),N=c.width,R=N/2,img=ctx.createImageData(N,N),D=img.data;
@@ -1810,6 +1819,7 @@ const userChange=()=>{stopParty();S.scene=null};
 // ---------- events ----------
 document.addEventListener('click',e=>{
   if(e.target.closest('#presetBtn'))return openPresets();
+  if(e.target.closest('#presetRow')){const btn=e.target.closest('#presetRow span');if(btn){const color=btn.style.background;setCur({color:color,mode:'color',on:true});return}}
   const t=e.target.closest('[data-g],[data-t],[data-id],[data-r],[data-s],[data-p],[data-se],[data-sd],[data-m]');if(!t)return;
   if(t.dataset.g){userChange();const k=GROUPERS[S.display.group].key,ls=LIGHTS().filter(l=>inRoom(l)&&k(l)===t.dataset.g),on=ls.some(l=>l.on);ls.forEach(l=>l.on=!on);push(...ls);render();return}
   if(t.dataset.t){e.stopPropagation();userChange();const it=viewItems().find(x=>String(x.id)===t.dataset.t)||byId(t.dataset.t);if(!it)return;const ts=targets(it),v=!it.on;ts.forEach(l=>l.on=v);push(...ts);render();return}
@@ -2144,7 +2154,7 @@ const APP_NAMES=Object.fromEntries([...TV_APPS,['com.gathin.tvhome','Home screen
 function tvNow(d){const a=d.adb;if(!a||['unavailable','unknown'].includes(a.state))return '';if(a.state==='off'||a.state==='standby')return 'Screen off';
   const id=a.attributes.app_id||'',nm=a.attributes.app_name||APP_NAMES[id]||(id.split('.').pop()||'');return nm?('On: '+(APP_NAMES[id]||nm)):''}
 async function tvAdb(d,cmd){if(!d.adb)return toast('TV control needs the ADB integration');HA.lastLocal=Date.now();buzz();
-  try{await haFetch('/api/services/androidtv/adb_command',{entity_id:d.adb.entity_id,command:cmd})}catch(e){toast("The TV didn't respond")}
+  try{await haFetch('/api/services/androidtv/adb_command',{entity_id:d.adb.entity_id,command:cmd})}catch(e){toast("The TV didn't respond",[{label:"OK",click:function(){}}])}
   setTimeout(async()=>{try{await pull();tvFresh();const m=$('tvMeta');if(m&&MP.tv)m.textContent=tvNow(MP.tv)||m.textContent}catch(e){}},1800)}
 function tvLaunch(d,pkg){if(!d.adb)return toast('TV control needs the ADB integration');HA.lastLocal=Date.now();buzz();
   haFetch('/api/services/media_player/select_source',{entity_id:d.adb.entity_id,source:pkg}).then(()=>toast('Opening '+(APP_NAMES[pkg]||pkg))).catch(()=>tvAdb(d,'monkey -p '+pkg+' -c android.intent.category.LEANBACK_LAUNCHER 1'))}
@@ -2185,7 +2195,7 @@ async function vhsGo(d){
     for(let i=0;i<n;i++){await vhsZoomKey(d);await sleepMs(900)}
     $('vhsAdj').hidden=false;
     $('vhsMsg').textContent=S.vhsZoom==null?"VHS is on. If the picture isn't 4:3 yet, tap \"Next picture size\" until it is, then save — Vesta will remember it.":"VHS is on in 4:3. Not quite right? Tap \"Next picture size\" until it's 4:3, then save.";
-  }catch(e){toast("The TV didn't respond")}
+  }catch(e){toast("The TV didn't respond",[{label:"OK",click:function(){}}])}
   VHS.busy=false;
 }
 $('tvSh').addEventListener('click',async e=>{const d=MP.tv;if(!d)return;
@@ -2237,6 +2247,16 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.VestaNative)$('mirrorBt
 // Links shared to Vesta from other apps (Android "Share → Vesta")
 window.vestaShared=t=>{const d=firstTV();if(!d){toast('No TV found yet — connect to Home Assistant first');return}
   S.view='media';render();openTV(d,'cast');$('castUrl').value=(t||'').match(/https?:\/\/\S+/)?.[0]||t||'';castLink(d,$('castUrl').value)};
+// Connection details paired from a QR code (Android "vesta://connect"). Asks first, saves nothing unless confirmed.
+window.vestaPair=(url,token)=>{try{
+  url=String(url||'').trim().replace(/\/+$/,'');token=String(token||'').trim();
+  if(!/^https?:\/\//i.test(url)||!token){toast('That pairing link is incomplete');return}
+  if(!confirm('Connect Vesta to '+url+'?'))return;
+  S.ha.url=url;S.ha.token=token;if(window._joinAlt){S.ha.alt=window._joinAlt;window._joinAlt=null}
+  $('haUrl').value=url;$('haToken').value=token;
+  $('conn').classList.add('open');$('backdrop').classList.add('open');
+  save();connect();
+}catch(e){}};
 
 // ---------- Security: cameras, pan/tilt, sensors, alarm, locks, activity ----------
 var CAM={t:null,live:null,pc:null,rtcSub:null,info:(()=>{try{return JSON.parse(localStorage.getItem('vestaCamInfo'))||{}}catch(e){return {}}})(),infoAt:0,infoBusy:false,hist:[],histAt:0,histBusy:false,bad:{},hold:null,arm:{}};
@@ -2382,12 +2402,12 @@ $('vCameras').addEventListener('click',async e=>{
   if(a){const s=secAlarms().find(x=>x.entity_id===a.dataset.arm);if(!s)return;buzz();const sv='alarm_'+a.dataset.sv,d={entity_id:s.entity_id};
     const needCode=s.attributes.code_format&&(a.dataset.sv==='disarm'||s.attributes.code_arm_required!==false);
     if(needCode){const code=prompt('Alarm code for '+secName(s));if(code==null)return;d.code=code}
-    try{await haFetch('/api/services/alarm_control_panel/'+sv,d);toast(a.textContent.trim()==='Disarm'?'Disarming…':'Arming '+a.textContent.trim()+'…')}catch(err){toast("Couldn't change the alarm")}return}
+    try{await haFetch('/api/services/alarm_control_panel/'+sv,d);toast(a.textContent.trim()==='Disarm'?'Disarming…':'Arming '+a.textContent.trim()+'…',[{label:'Cancel',click:()=>{}}])}catch(err){toast("Couldn't change the alarm",[{label:"Retry",click:()=>{}}])}return}
   const l=e.target.closest('[data-lock]');
   if(l){const s=secLocks().find(x=>x.entity_id===l.dataset.lock);if(!s)return;buzz();
     if(s.state==='locked'&&!CAM.arm[s.entity_id]){CAM.arm[s.entity_id]=setTimeout(()=>{delete CAM.arm[s.entity_id];renderSecAlarm()},3000);renderSecAlarm();return}
     clearTimeout(CAM.arm[s.entity_id]);delete CAM.arm[s.entity_id];
-    try{await haFetch('/api/services/lock/'+(s.state==='locked'?'unlock':'lock'),{entity_id:s.entity_id});toast(s.state==='locked'?'Unlocking…':'Locking…')}catch(err){toast("Couldn't reach the lock")}renderSecAlarm()}
+    try{await haFetch('/api/services/lock/'+(s.state==='locked'?'unlock':'lock'),{entity_id:s.entity_id});toast(s.state==='locked'?'Unlocking…':'Locking…',[{label:'Cancel',click:()=>{}}])}catch(err){toast("Couldn't reach the lock",[{label:"Retry",click:()=>{}}])}renderSecAlarm()}
 });
 $('camList').addEventListener('click',e=>{
   const t=e.target.closest('[data-cam]');if(!t)return;const c=camStates().find(x=>x.entity_id===t.dataset.cam);if(!c)return;
@@ -3203,7 +3223,41 @@ setInterval(()=>{if(!document.hidden&&(S.view==='media'||$('bdSh').classList.con
 
 window.lumenBack=()=>{if(window.BM&&BM.on){babyStop();return true}if(window.FS&&FS.on){fsClose();return true}if(document.querySelector('.sheet.open')){closeAll();return true}return false};;$('connClose').onclick=closeAll;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-$('gearBtn').onclick=()=>{$('haUrl').value=S.ha.url||(location.protocol.startsWith('http')&&!/claude/.test(location.hostname)?location.origin:(location.protocol==='file:'?'http://192.168.1.104':''));$('haToken').value=S.ha.token||'';$('conn').classList.add('open');$('backdrop').classList.add('open')};
+// ---------- onboarding ----------
+let onboardingDone=localStorage.getItem('onboardingDone');
+if(!onboardingDone){
+  // Show onboarding on first launch
+  const onboarding = ()=>{if(!onboardingDone){body(onboardingHTML());$('onbStart').onclick=()=>{localStorage.setItem('onboardingDone','1');closeAll()};$('onbClose').onclick=()=>{localStorage.setItem('onboardingDone','1');closeAll()}}};
+  onboarding();
+  // Show tooltip for gear button on first launch
+  showTooltip($('gearBtn'),'Connect to Home Assistant to control your lights');
+}
+
+// ---------- tooltip system ----------
+function showTooltip(elem, text, delay=5000){
+  if(elem._tooltip)return;
+  elem._tooltip=true;
+  const tp=document.createElement('div');
+  tp.className='tooltip';
+  tp.textContent=text;
+  tp.style.position='fixed';
+  tp.style.zIndex=9999;
+  tp.style.background='var(--card2)';
+  tp.style.border='1px solid var(--line)';
+  tp.style.borderRadius='8px';
+  tp.style.padding='8px 12px';
+  tp.style.color='var(--text)';
+  tp.style.fontSize='13px';
+  tp.style.boxShadow='0 4px 12px rgba(0,0,0,.15)';
+  tp.style.pointerEvents='none';
+  tp.style.maxWidth='240px';
+  tp.style.wordBreak='break-word';
+  document.body.appendChild(tp);
+  const rect=elem.getBoundingClientRect();
+  tp.style.left=rect.left+rect.width/2-tp.offsetWidth/2+'px';
+  tp.style.top=rect.top-30+'px';
+  setTimeout(()=>{tp.style.opacity='0';tp.style.transition='opacity .3s';setTimeout(()=>tp.remove(),300)}, delay);
+}
 $('haForm').onsubmit=e=>{e.preventDefault();S.ha.url=$('haUrl').value.trim();S.ha.token=$('haToken').value.trim();if(window._joinAlt){S.ha.alt=window._joinAlt;window._joinAlt=null}
   if(!S.ha.url||!S.ha.token){$('haMsg').className='msg err';$('haMsg').textContent='Enter your Home Assistant address and token.';return}connect()};
 $('haDemo').onclick=useDemo;
@@ -3523,7 +3577,7 @@ async function addHome(){
     <h2>Add by brand</h2>${BRANDS.map(([h,n,d])=>`<button class="item" data-handler="${h}"><span class="badge">${n[0]}</span><span>${esc(n)}<small>${esc(d)}</small></span><span class="go">›</span></button>`).join('')}
     <h2>Add manually</h2><p>Enter the IP or hostname of a Home Assistant-connected light:</p>
     <form class="roomRow" id="manualForm" style="margin-top:6px"><input id="manualHost" placeholder="e.g. 192.168.1.50 or light.local" autocapitalize="off"><button class="ghost" style="padding:9px 14px">Add</button></form>`);
-  $('manualForm').onsubmit=e=>{e.preventDefault();const h=$('manualHost').value.trim();if(h)startFlowManual(h)};
+  $('manualForm').onsubmit=e=>{e.preventDefault();const h=$('manualHost').value.trim();if(h){buzz();startFlowManual(h)}else{$('manualHost').focus();toast('Enter an IP or hostname')}};
   try{
     const w=await haWS();
     const fl=(await w.call('config_entries/flow/progress')).filter(f=>f.context?.source&&f.context.source!=='user');
@@ -3534,7 +3588,7 @@ async function addHome(){
       :`<p class="fdesc">No new devices found. Make sure the light is powered on and on the same Wi-Fi network,</p>
       <p>or <a href="#" id="rescan">scan again</a>. If you know the light's IP/hostname, <span style="color:var(--accent)">add it manually</span>.</p>`;
     // Add manual add handler after the content loads
-    setTimeout(()=>{$('rescan')?.addEventListener('click',e=>{e.preventDefault();$('manualForm').style.display='block';$('found').style.display='none';})},10);
+    setTimeout(()=>{$('rescan')?.addEventListener('click',e=>{e.preventDefault();$('manualForm').style.display='block';$('found').style.display='none';$('manualHost').focus();})},10);
   }catch(e){if($('found'))$('found').innerHTML=`<p class="fdesc" style="color:var(--bad)">${esc(e.message)}</p>`}
 }
 $('manualForm').style.display='none';
@@ -3547,8 +3601,7 @@ async function startFlowManual(h){
     const step=await haFetch('/api/config/config_entries/flow',{handler:h,show_advanced_options:false});
     FLOW.id=step.flow_id;showStep(step);
   }catch(e){
-    body(`<p class="fdesc" style="color:var(--bad)">${esc(/40[04]/.test(e.message)?`Home Assistant doesn't have "${h}".`:e.message)}</p><div class="btnrow"><button class="ghost" data-back>Back</button></div>`;FLOW=null}
-  }
+    body(`<p class="fdesc" style="color:var(--bad)">${esc(/40[04]/.test(e.message)?`Home Assistant doesn't have "${h}".`:e.message)}</p><div class="btnrow"><button class="ghost" data-back>Back</button></div>`);FLOW=null}
 }
 async function startFlow(h,existing){
   FLOW={id:existing,handler:h,started:!existing,before:new Set(HA.lights.map(l=>l.id))};
@@ -3685,15 +3738,15 @@ function copyText(t){try{if(navigator.clipboard&&window.isSecureContext)return n
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok?Promise.resolve():Promise.reject()}
 function renderShare(){
   const key=$('shareKey').checked,l=joinLink(key);$('shareLink').value=l;
-  try{const q=qrcode(0,'L');q.addData(l);q.make();$('qrImg').src=q.createDataURL(5,0)}catch(e){$('qrImg').removeAttribute('src');toast("Couldn't make the QR code")}
+  try{const q=qrcode(0,'L');q.addData(l);q.make();$('qrImg').src=q.createDataURL(5,0)}catch(e){$('qrImg').removeAttribute('src');$('qrImg').alt='QR code generation failed';toast("Couldn't make the QR code",[{label:"OK",click:closeAll}])}
   $('shareNote').textContent=key?'This code contains your Home Assistant key. Treat it like a password.':'Without the key they can find your home, but still need to sign in.'}
 $('shareHome').onclick=()=>{if(!S.ha.url||!S.ha.token)return toast('Connect to Home Assistant first');$('shareKey').checked=true;renderShare();$('conn').classList.remove('open');$('shareSh').classList.add('open');$('backdrop').classList.add('open');vlog('feat',{k:'share_open'})};
 $('shareKey').onchange=renderShare;
 $('shareClose').onclick=closeAll;
-$('shareCopy').onclick=()=>{buzz();copyText($('shareLink').value).then(()=>toast('Link copied'),()=>{$('shareLink').select();toast('Press and hold the link to copy it')})};
+$('shareCopy').onclick=()=>{buzz();copyText($('shareLink').value).then(()=>{toast('Link copied to clipboard');$('shareCopy').textContent='Copied!';setTimeout(()=>$('shareCopy').textContent='Copy link',800)},()=>{$('shareLink').select();toast('Press and hold the link to copy it')})};
 $('shareSend').onclick=()=>{buzz();const l=$('shareLink').value;
-  if(navigator.share)navigator.share({title:'Join my home in Vesta',text:'Open this on your home Wi-Fi to join my home in Vesta.',url:l}).catch(()=>{});
-  else copyText(l).then(()=>toast('Link copied — paste it into a message'),()=>toast('Press and hold the link to copy it'))};
+  if(navigator.share){navigator.share({title:'Join my home in Vesta',text:'Open this on your home Wi-Fi to join my home in Vesta.',url:l}).then(()=>toast('Link shared successfully')).catch(()=>copyText(l).then(()=>toast('Link copied — paste it into a message'),()=>toast('Press and hold the link to copy it')))}
+  else{copyText(l).then(()=>{toast('Link copied — paste it into a message');$('shareSend').textContent='Sent!';setTimeout(()=>$('shareSend').textContent='Share…',800)},()=>{$('shareLink').select();toast('Press and hold the link to copy it')})}};
 function joinHome(text,auto){
   try{const m=String(text).match(/join=([A-Za-z0-9_\-]+)/);if(!m)throw 0;const o=b64d(m[1]);if(!o.u||!o.u.length)throw 0;
     const url=String(o.u[0]).replace(/\/$/,'');if(!/^https?:\/\//i.test(url))throw 0;
@@ -3704,7 +3757,7 @@ function joinHome(text,auto){
     if(auto&&o.t&&['lan','tailscale'].includes(hostKind(url))){const same=S.ha.url===url&&S.ha.token===o.t;S.ha.url=url;S.ha.token=o.t;S.ha.alt=window._joinAlt;window._joinAlt=null;try{save()}catch(e){}
       if(!same){$('haMsg').textContent='Joining…';connect()}else closeAll();iosTip()}
     return true}
-  catch(e){toast("That isn't a Vesta link");return false}}
+  catch(e){toast("That isn't a Vesta link",[{label:"Share",click:()=>$('shareHome').click()},{label:"Cancel",click:closeAll}])}}
 $('joinGo').onclick=()=>{const v=$('joinLink').value.trim();if(v&&joinHome(v))$('joinLink').value=''};
 var SC={s:null,on:false};
 async function scanOpen(){
@@ -3733,7 +3786,7 @@ function scanPhoto(){$('scanFile').value='';$('scanFile').click()}
 $('scanFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;toast('Reading the code…');
   try{const url=URL.createObjectURL(f),img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const txt=await decodeImg(img);URL.revokeObjectURL(url);
     if(txt&&/join=/.test(txt))joinHome(txt,true);else toast("Couldn't read a Vesta code. Fill the frame with the code and try again.")}
-  catch(err){toast("Couldn't read that picture")}};
+  catch(err){toast("Couldn't read that picture",[{label:"OK",click:function(){}}])}};
 function startScan(){buzz();closeAll();if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext!==false)scanOpen();else scanPhoto()}
 $('scanHome').onclick=startScan;$('shareScan').onclick=startScan;$('scanClose').onclick=scanClose;
 const isStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
@@ -3746,12 +3799,113 @@ setTimeout(()=>{if(/[#&]join=/.test(location.hash)){const h=location.hash;if(isS
 (function(){if(!/^https?:$/.test(location.protocol)||/claude/.test(location.hostname))return;
   const cmp=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0)}return 0};
   async function chk(){try{const t=await fetch(location.pathname+'?chk='+Date.now(),{cache:'reload'}).then(r=>r.text()),m=t.match(/const VESTA_V='([\d.]+)'/);
-    if(m&&cmp(m[1],VESTA_V)>0&&!sessionStorage.getItem('vup'+m[1])){sessionStorage.setItem('vup'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}}
+    if(m&&cmp(m[1],VESTA_V)>0&&!sessionStorage.getItem('vup'+m[1])){sessionStorage.setItem('vup'+m[1],'1');
+      const newer='Vesta '+m[1]+' available (current: '+VESTA_V+')';if(confirm('Update available:\n'+newer+'\n\nOpen GitHub Releases?')){location.href='https://github.com/amon3411/lumen/releases'}}}catch(e){}}
   setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 <script>
 (function(){const upd=()=>document.documentElement.classList.toggle('sheetOpen',!!document.querySelector('.sheet.open:not(.camPage)'));
 const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['class']}));})();
+</script>
+<div id="butlerSplash" style="position:fixed;inset:0;z-index:99999;background:var(--bg,#0a0b14);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s ease">
+  <div style="text-align:center;padding:24px">
+    <div style="font-size:22px;font-weight:700;margin-bottom:6px;color:var(--text,#f2f3ff);font-family:'Space Grotesk',sans-serif">Dwellings is tidying up…</div>
+    <div style="font-size:13px;color:var(--muted,#8f93b8);margin-bottom:20px">Your 8-bit butler is preparing your smart home</div>
+    <canvas id="butlerCanvas" width="280" height="140" style="background:var(--card,#14162a);border-radius:16px;border:1px solid var(--line,#272b4d);box-shadow:0 12px 32px rgba(0,0,0,.25);image-rendering:pixelated"></canvas>
+    <div style="margin-top:20px">
+      <button type="button" class="primary" id="butlerDismiss" style="padding:10px 24px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600">Enter Dwellings</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const cv=$('butlerCanvas'),cx=cv.getContext('2d');
+  let x=30,dir=1,frame=0,chore=0,choreTimer=0;
+  function drawButler(){
+    cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--card2').trim()||'#1d2040';
+    cx.fillRect(0,0,280,140);
+    // Floor
+    cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||'#272b4d';
+    cx.fillRect(0,110,280,4);
+    
+    // Animate position
+    x+=dir*1.2;
+    if(x>210){dir=-1;chore=(chore+1)%3}
+    if(x<30){dir=1;chore=(chore+1)%3}
+    frame++;
+
+    // Draw pixel butler at (x, 70)
+    cx.save();
+    cx.translate(Math.round(x),70);
+    if(dir<0){cx.scale(-1,1)}
+
+    const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#8b7bff';
+    // Body / Uniform
+    cx.fillStyle='#1c1e2f';
+    cx.fillRect(-8,-12,16,24);
+    // Jacket lapels & white shirt
+    cx.fillStyle='#ffffff';
+    cx.fillRect(-2,-10,4,8);
+    // Head / Face
+    cx.fillStyle='#ffd1a9';
+    cx.fillRect(-6,-24,12,12);
+    // Butler hat / cap
+    cx.fillStyle='#333652';
+    cx.fillRect(-8,-28,16,4);
+    cx.fillRect(-6,-32,12,4);
+
+    // Legs walking animation
+    cx.fillStyle='#11131d';
+    const legCycle=Math.floor(frame/8)%2;
+    if(legCycle===0){
+      cx.fillRect(-6,12,4,12);
+      cx.fillRect(2,12,4,8);
+    }else{
+      cx.fillRect(-6,12,4,8);
+      cx.fillRect(2,12,4,12);
+    }
+
+    // Chores animation (broom, box, paint bucket)
+    if(chore===0){
+      // Sweeping with broom
+      cx.fillStyle='#c29b61';
+      cx.fillRect(8,-4,2,26);
+      cx.fillStyle='#8f6834';
+      cx.fillRect(6,20,8,4);
+      // dust particles
+      if(frame%12<6){
+        cx.fillStyle='#ffffff';
+        cx.fillRect(16,20,2,2);
+        cx.fillRect(20,18,2,2);
+      }
+    }else if(chore===1){
+      // Carrying cardboard box
+      cx.fillStyle='#d4a373';
+      cx.fillRect(-12,-6,12,12);
+      cx.strokeStyle='#bc6c25';
+      cx.lineWidth=1;
+      cx.strokeRect(-12,-6,12,12);
+    }else{
+      // Carrying paint bucket
+      cx.fillStyle='#e5484d';
+      cx.fillRect(8,0,8,10);
+      cx.fillStyle='#ffffff';
+      cx.fillRect(10,2,4,2);
+      cx.fillStyle='#555555';
+      cx.fillRect(10,-4,4,4);
+    }
+
+    cx.restore();
+  }
+  let animId=setInterval(drawButler,60);
+  function dismissButler(){
+    clearInterval(animId);
+    const s=$('butlerSplash');
+    if(s){s.style.opacity='0';setTimeout(()=>s.remove(),400)}
+  }
+  $('butlerDismiss').onclick=dismissButler;
+  setTimeout(dismissButler,8000); // auto-dismiss after 8 seconds if no interaction
+})();
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
-  "name": "Vesta",
-  "short_name": "Vesta",
+  "name": "Dwellings",
+  "short_name": "Dwellings",
   "start_url": "vesta.html",
   "scope": "./",
   "display": "standalone",

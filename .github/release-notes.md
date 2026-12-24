@@ -27,6 +27,14 @@
 - Demo mode add flow unchanged: simulated lights still add via name/room/brand/type form.
 - Home Assistant config flow integration preserved for real bulb provisioning.
 
+**Dwellings 1.42.8 - Rebranding & 8-bit Butler Splash**
+
+- Renamed app user-facing branding to **Dwellings** (internal compatibility and bridges remain intact).
+- Added a delightful **8-bit Butler** boot splash and loading animation featuring an animated pixel butler running back and forth performing chores (sweeping, packing boxes, carrying paint).
+- Version bump to `1.42.8` (`versionCode=86`).
+
+**Upgrading from 1.42.7**: Seamless update with new Dwellings title and boot butler animation.
+
 **Vesta 1.42.7 - App icon cache-busting**
 
 - Added `?v=VESTA_V` query string to `lumen-icon-180.png` links (apple-touch-icon and icon).

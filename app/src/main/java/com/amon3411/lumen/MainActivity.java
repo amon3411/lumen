@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private boolean pageReady = false;
     private String sharedText = null;
+    private String pairUrl = null;
+    private String pairToken = null;
     private boolean listening = false;
     private PermissionRequest pendingCam = null;
     private boolean notifPermissionRequested = false;
@@ -327,13 +329,30 @@ public class MainActivity extends Activity {
     }
 
     private void takeShared(Intent i) {
-        if (i != null && Intent.ACTION_SEND.equals(i.getAction()) && "text/plain".equals(i.getType())) {
+        if (i == null) return;
+        if (Intent.ACTION_SEND.equals(i.getAction()) && "text/plain".equals(i.getType())) {
             sharedText = i.getStringExtra(Intent.EXTRA_TEXT);
+        } else if (Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null) {
+            // vesta://connect?url=...&token=... - connection details from a scanned QR code
+            Uri u = i.getData();
+            if ("vesta".equals(u.getScheme()) && "connect".equals(u.getHost())) {
+                pairUrl = u.getQueryParameter("url");
+                pairToken = u.getQueryParameter("token");
+            }
         }
     }
 
     private void deliverShared() {
-        if (!pageReady || sharedText == null) return;
+        if (!pageReady) return;
+        if (pairUrl != null && pairToken != null) {
+            // The page asks the user to confirm before saving anything.
+            String js = "setTimeout(function(){window.vestaPair&&vestaPair("
+                    + org.json.JSONObject.quote(pairUrl) + "," + org.json.JSONObject.quote(pairToken) + ")},1500)";
+            pairUrl = null;
+            pairToken = null;
+            web.evaluateJavascript(js, null);
+        }
+        if (sharedText == null) return;
         String js = "setTimeout(function(){window.vestaShared&&vestaShared(" + org.json.JSONObject.quote(sharedText) + ")},1500)";
         sharedText = null;
         web.evaluateJavascript(js, null);

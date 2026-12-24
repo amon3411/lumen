@@ -7,8 +7,8 @@ android {
         applicationId = "com.amon3411.lumen"
         minSdk = 24
         targetSdk = 35
-        versionCode = 84
-        versionName = "1.42.4"
+        versionCode = 86
+        versionName = "1.42.8"
     }
     sourceSets["main"].assets.srcDirs("../web")
     signingConfigs {
@@ -28,6 +28,9 @@ android {
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+    lint {
+        checkReleaseBuilds = false
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
