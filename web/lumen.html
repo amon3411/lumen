@@ -788,7 +788,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   @keyframes casaGlow{0%,100%{box-shadow:0 0 0 rgba(242,160,34,0)}50%{box-shadow:0 0 0 6px rgba(242,160,34,.10)}}
   @keyframes nancyBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}
   @keyframes petalFall{0%{transform:translateY(-10px) rotate(0deg) scale(.8);opacity:0}15%{opacity:.95}100%{transform:translateY(110vh) rotate(260deg) scale(1);opacity:0}}
-  @keyframes papelSway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+  @keyframes papelSway{0%,100%{rotate:-2.2deg}50%{rotate:2.2deg}}
   @keyframes marigoldBloom{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
   html[data-theme=clay] .light{animation:casaFadeUp .35s ease both}
   html[data-theme=clay] .stat{animation:casaFadeUp .3s ease both}
@@ -806,11 +806,12 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   html[data-theme=clay] .sheet{transition:transform .24s cubic-bezier(.2,.9,.2,1), opacity .2s ease}
   html[data-theme=clay] .backdrop{transition:opacity .2s ease}
   #butlerBar.nancy-show{animation:nancyBob 2.2s ease-in-out infinite}
+  #nancyMic.on{color:var(--accent);border-color:var(--accent)}
   .casa-petal{position:fixed;top:-20px;width:10px;height:10px;border-radius:70% 30% 70% 30%;pointer-events:none;z-index:120;animation:petalFall linear forwards}
   .casa-bloom{position:fixed;pointer-events:none;z-index:121;font-size:18px;animation:marigoldBloom .35s ease-out both;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
   .papel-picado{margin:2px 0 0;overflow:hidden}
   .papel-picado svg{display:block;width:100%;height:44px;color:var(--muted)}
-  .papel-picado g>g{transform-origin:9px 0;animation:papelSway 4.8s ease-in-out infinite}
+  .papel-picado g>g{transform-box:fill-box;transform-origin:9px 0;animation:papelSway 4.8s ease-in-out infinite}
   .papel-picado g>g:nth-child(2n){animation-duration:5.4s;animation-delay:.2s}
   .papel-picado g>g:nth-child(3n){animation-duration:4.2s;animation-delay:.4s}
   @media (prefers-reduced-motion:reduce){
@@ -919,6 +920,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
 <header>
   <div><h1 id="homeName">Home</h1><div class="sub" id="summary"></div><div class="pill" id="pill"><i></i><span>Demo mode</span></div></div>
   <div class="hbtns">
+    <button class="gear" id="nancyMic" aria-label="Talk to Nancy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></button>
     <button class="master" id="masterBtn">All off</button>
     <button class="gear" id="addTop" aria-label="Add light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="gear" id="gearBtn" aria-label="Connections"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
@@ -1351,7 +1353,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.13';
+const VESTA_V='1.42.14';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -3224,6 +3226,7 @@ async function haLive(){
     };
     await w.call('subscribe_events',{event_type:'state_changed'});
     w.sub=true;HA.wsLive=true;
+    if(!w.nancySub){w.nancySub=true;try{w.subscribe('subscribe_events',{event_type:'micasa_nancy'},ev=>{const d=(ev&&ev.data)||{},st=d.state||'celebrate',m=d.message||d.msg;try{st==='celebrate'?window.__casaCelebrate&&window.__casaCelebrate(m,'celebrate'):window.__butler&&window.__butler.setState(st,m,4000)}catch(_){}})}catch(_){}}
   }catch(e){HA.wsLive=false}
 }
 
@@ -3656,7 +3659,7 @@ function haWS(){
   return new Promise((res,rej)=>{
     const ws=new WebSocket(S.ha.url.replace(/^http/,'ws').replace(/\/$/,'')+'/api/websocket');
     let id=1;const pend={};
-    const api={ready:false,subs:{},close:()=>ws.close(),call:(type,data={})=>new Promise((ok,no)=>{const i=id++;pend[i]={ok,no};ws.send(JSON.stringify({id:i,type,...data}))}),
+    const api={ready:false,subs:{},close:()=>ws.close(),sendBinary:b=>ws.send(b),call:(type,data={})=>new Promise((ok,no)=>{const i=id++;pend[i]={ok,no};ws.send(JSON.stringify({id:i,type,...data}))}),
       subscribe:(type,data,cb)=>{const i=id++;api.subs[i]=cb;pend[i]={ok:()=>{},no:e=>{delete api.subs[i];cb({type:'error',message:e.message})}};ws.send(JSON.stringify({id:i,type,...data}));return i}};
     ws.onmessage=e=>{const m=JSON.parse(e.data);
       if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:S.ha.token}));
@@ -4170,6 +4173,90 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
     else if(t.classList.contains('scene')){ window.__casaCelebrate(pickLine('celebrate'),'celebrate'); }
   }, {passive:true});
 })();</script>
+<script>
+// ---------- Talk to Nancy (local HA Assist pipeline: mic -> Whisper -> Ollama -> Piper) ----------
+(function(){
+  const btn=$('nancyMic'); if(!btn) return;
+  const NV={active:false,capturing:false,handler:0,subId:0,ctx:null,stream:null,src:null,proc:null,w:null,audio:null,timer:0};
+  const nancySay=(ms,msg,st)=>{try{window.__butler&&window.__butler.show(ms,msg,st)}catch(_){}};
+  function cleanup(unsub){
+    clearTimeout(NV.timer);
+    try{NV.proc&&NV.proc.disconnect()}catch(_){}
+    try{NV.src&&NV.src.disconnect()}catch(_){}
+    try{NV.stream&&NV.stream.getTracks().forEach(t=>t.stop())}catch(_){}
+    try{NV.ctx&&NV.ctx.state!=='closed'&&NV.ctx.close()}catch(_){}
+    if(unsub&&NV.w&&NV.subId){try{NV.w.call('unsubscribe_events',{subscription:NV.subId}).catch(()=>{})}catch(_){} delete NV.w.subs[NV.subId];}
+    NV.active=NV.capturing=false;NV.handler=0;NV.subId=0;NV.ctx=NV.stream=NV.src=NV.proc=null;
+    btn.classList.remove('on');btn.setAttribute('aria-label','Talk to Nancy');
+  }
+  function pcm16(frame){
+    const sr=NV.ctx.sampleRate,out=Math.max(1,Math.round(frame.length*16000/sr)),buf=new Int16Array(out);
+    for(let i=0;i<out;i++){const p=i*sr/16000,j=Math.floor(p),f=p-j,a=frame[j]||0,b=frame[Math.min(j+1,frame.length-1)]||0,v=Math.max(-1,Math.min(1,a+(b-a)*f));buf[i]=v<0?v*32768:v*32767}
+    return buf;
+  }
+  function sendPcm(samples){
+    if(!NV.handler||!NV.w)return;
+    const body=new Uint8Array(samples.buffer,samples.byteOffset,samples.byteLength),msg=new Uint8Array(body.length+1);
+    msg[0]=NV.handler;msg.set(body,1);try{NV.w.sendBinary(msg)}catch(_){}
+  }
+  function startCapture(){
+    NV.capturing=true;btn.classList.add('on');btn.setAttribute('aria-label','Stop and send to Nancy');
+    nancySay(30000,'Listening… tap the mic again when you’re done.','wave');
+    NV.timer=setTimeout(()=>{if(NV.capturing)stopCapture()},30000);
+    try{
+      NV.src=NV.ctx.createMediaStreamSource(NV.stream);
+      NV.proc=NV.ctx.createScriptProcessor(4096,1,1);
+      NV.proc.onaudioprocess=e=>{if(NV.capturing)sendPcm(pcm16(e.inputBuffer.getChannelData(0)))};
+      NV.src.connect(NV.proc);NV.proc.connect(NV.ctx.destination);
+    }catch(e){nvFail(e)}
+  }
+  function stopCapture(){
+    if(!NV.capturing)return;NV.capturing=false;clearTimeout(NV.timer);
+    try{NV.proc&&NV.proc.disconnect()}catch(_){}
+    try{NV.src&&NV.src.disconnect()}catch(_){}
+    try{NV.stream&&NV.stream.getTracks().forEach(t=>t.stop())}catch(_){}
+    NV.stream=NV.src=NV.proc=null;btn.classList.remove('on');
+    if(NV.handler&&NV.w){try{NV.w.sendBinary(new Uint8Array([NV.handler]))}catch(_){}}
+    nancySay(6000,'Got it — thinking…','idle');
+  }
+  function nvErr(code){
+    const m={'stt-provider-missing':'Nancy voice needs Whisper in HA — Settings › Voice assistants (see nancy-local README).','tts-not-supported':'Piper TTS is not set up in HA yet.','intent-agent-not-found':'No Nancy pipeline in HA yet — create one under Settings › Voice assistants.','stt-no-text-recognized':'I didn’t catch that — tap the mic and try again.','timeout':'Nancy timed out talking to HA.'};
+    toast(m[code]||('Nancy voice error: '+code));
+  }
+  function nvFail(e){cleanup(true);toast('Couldn’t start the mic: '+((e&&e.message)||e))}
+  function onEvent(ev){
+    const t=ev&&ev.type,d=(ev&&ev.data)||{};
+    if(t==='run-start'){NV.handler=d.runner_data&&d.runner_data.stt_binary_handler_id;if(NV.handler&&NV.ctx)startCapture()}
+    else if(t==='stt-end'){const tx=d.stt_output&&d.stt_output.text;if(tx)nancySay(6000,'“'+tx+'”','idle')}
+    else if(t==='intent-end'){const r=d.intent_output&&d.intent_output.response,sp=r&&r.speech&&r.speech.plain&&r.speech.plain.speech;if(sp){try{window.__casaCelebrate?window.__casaCelebrate(sp,'celebrate'):nancySay(6000,sp,'celebrate')}catch(_){nancySay(6000,sp,'celebrate')}}}
+    else if(t==='tts-end'){const o=d.tts_output||{};if(o.url){try{NV.audio&&NV.audio.pause();NV.audio=new Audio(/^\//.test(o.url)?base()+o.url:o.url);NV.audio.play().catch(()=>{})}catch(_){}}}
+    else if(t==='error'){nvErr(d.code||'error')}
+    else if(t==='run-end'){cleanup(true)}
+  }
+  async function startTalk(){
+    if(NV.active){if(NV.capturing)stopCapture();return}
+    if(!S.ha.use||!S.ha.token)return toast('Connect MiCasa to Home Assistant first (🔗 button) — Nancy listens locally through HA.',[{label:'Connect',click:()=>$('gearBtn').click()}]);
+    if(!HA.live)return toast('Can’t reach Home Assistant — Nancy voice needs your HA server on this network.');
+    const secure=window.isSecureContext||location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&secure))return toast('Mic isn’t available here. Open MiCasa in the Android app and allow microphone access.');
+    NV.active=true;btn.classList.add('on');
+    try{
+      NV.w=await haWS();
+      let pipeline=null;
+      try{const pl=await NV.w.call('assist_pipeline/pipeline/list');const list=(pl&&pl.pipelines)||pl||[];pipeline=(Array.isArray(list)&&list.find(p=>/nancy/i.test(p.name||'')))||null;if(!pipeline&&pl&&pl.preferred_pipeline_id)pipeline={id:pl.preferred_pipeline_id}}catch(_){}
+      NV.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      NV.ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const run={start_stage:'stt',end_stage:'tts',input:{sample_rate:16000}};
+      if(pipeline&&pipeline.id)run.pipeline=pipeline.id;
+      NV.subId=NV.w.subscribe('assist_pipeline/run',run,onEvent);
+      nancySay(8000,'¡Hola! Ask Nancy something…','wave');
+    }catch(e){NV.active=false;btn.classList.remove('on');nvFail(e)}
+  }
+  btn.addEventListener('click',()=>{buzz();startTalk()});
+  window.__nancyTalk=startTalk;
+})();
+</script>
 </body>
 </html>
+
 

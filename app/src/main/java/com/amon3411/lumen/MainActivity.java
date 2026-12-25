@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private String pairToken = null;
     private boolean listening = false;
     private PermissionRequest pendingCam = null;
+    private PermissionRequest pendingAudio = null;
     private boolean notifPermissionRequested = false;
 
     // Cache for the encrypted AES key (generated once per app launch)
@@ -62,6 +63,11 @@ public class MainActivity extends Activity {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingCam.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
             else pendingCam.deny();
             pendingCam = null;
+        }
+        if (code == 9 && pendingAudio != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingAudio.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else pendingAudio.deny();
+            pendingAudio = null;
         }
     }
 
@@ -107,9 +113,19 @@ public class MainActivity extends Activity {
             @Override
             public void onPermissionRequest(final PermissionRequest r) {
                 runOnUiThread(() -> {
-                    boolean cam = false;
-                    for (String x : r.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)) cam = true;
-                    if (!cam) { r.deny(); return; }
+                    boolean cam = false, aud = false;
+                    for (String x : r.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)) cam = true;
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) aud = true;
+                    }
+                    if (!cam && !aud) { r.deny(); return; }
+                    if (aud && !cam) {
+                        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED) {
+                            pendingAudio = r;
+                            requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, 9);
+                        } else r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                        return;
+                    }
                     if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.CAMERA") != PackageManager.PERMISSION_GRANTED) {
                         pendingCam = r;
                         requestPermissions(new String[]{"android.permission.CAMERA"}, 8);
