@@ -1,10 +1,10 @@
-// Vesta usage-log report. Paste into the browser console on the Home Assistant page (logged in),
+// MiCasa usage-log report. Paste into the browser console on the Home Assistant page (logged in),
 // or run through any tool that can execute JS there. Reads sensor.vesta_log_* history (kept 30 days).
 (async (days = 7) => {
   const h = document.querySelector('home-assistant').hass;
   const start = new Date(Date.now() - days * 864e5).toISOString();
   const ids = Object.keys(h.states).filter(k => k.startsWith('sensor.vesta_log_'));
-  if (!ids.length) return 'No Vesta log yet — open Vesta with "Send usage log" on.';
+  if (!ids.length) return 'No MiCasa log yet — open MiCasa with "Send usage log" on.';
   const hist = await h.callApi('GET', `history/period/${start}?filter_entity_id=${ids.join(',')}`);
   const ev = [];
   hist.flat().forEach(s => (s.attributes?.events || []).forEach(e => ev.push({ dev: s.attributes.device, v: s.attributes.v, t: e[0], type: e[1], d: e[2] || {} })));

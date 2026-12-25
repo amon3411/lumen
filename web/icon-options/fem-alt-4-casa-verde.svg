@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d4f0d8"/><stop offset="100%" stop-color="#7ec8a0"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="58%" r="28%"><stop offset="0%" stop-color="#fff3c4" stop-opacity="0.7"/><stop offset="100%" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="365" cy="115" r="40" fill="#ffd36a" opacity="0.9"/>
+  <ellipse cx="256" cy="424" rx="180" ry="24" fill="#5ea882" opacity="0.25"/>
+  <ellipse cx="256" cy="300" rx="150" ry="120" fill="url(#glow)"/>
+  <g transform="translate(256 258)">
+    <path d="M-165 20 L0 -145 L165 20 Z" fill="#c8553d"/><path d="M-138 20 L0 -118 L138 20 Z" fill="#d9644a"/>
+    <g fill="#e07a5f"><path d="M-130 20 q15 -18 30 0"/><path d="M-100 20 q15 -18 30 0"/><path d="M-70 20 q15 -18 30 0"/><path d="M-40 20 q15 -18 30 0"/><path d="M-10 20 q15 -18 30 0"/><path d="M20 20 q10 -18 20 0"/><path d="M40 20 q15 -18 30 0"/><path d="M70 20 q15 -18 30 0"/><path d="M100 20 q15 -18 30 0"/></g>
+    <rect x="72" y="-88" width="32" height="62" rx="4" fill="#f2ebe2"/><rect x="66" y="-94" width="44" height="12" rx="4" fill="#faf5ee"/>
+    <rect x="-125" y="20" width="250" height="150" rx="16" fill="#eef6ea"/>
+    <rect x="-125" y="30" width="250" height="10" fill="#d9466a" opacity="0.12"/>
+    <g fill="#d9466a"><rect x="-110" y="32" width="6" height="6" rx="1"/><rect x="-90" y="32" width="6" height="6" rx="1"/><rect x="-70" y="32" width="6" height="6" rx="1"/><rect x="-50" y="32" width="6" height="6" rx="1"/><rect x="44" y="32" width="6" height="6" rx="1"/><rect x="64" y="32" width="6" height="6" rx="1"/><rect x="84" y="32" width="6" height="6" rx="1"/><rect x="104" y="32" width="6" height="6" rx="1"/></g>
+    <g fill="#2d9c6a"><rect x="-100" y="32" width="6" height="6" rx="1"/><rect x="-80" y="32" width="6" height="6" rx="1"/><rect x="-60" y="32" width="6" height="6" rx="1"/><rect x="54" y="32" width="6" height="6" rx="1"/><rect x="74" y="32" width="6" height="6" rx="1"/><rect x="94" y="32" width="6" height="6" rx="1"/></g>
+    <path d="M-36 170 L-36 98 C-36 62 36 62 36 98 L36 170 Z" fill="#7a4a3a"/><path d="M-26 170 L-26 102 C-26 74 26 74 26 102 L26 170 Z" fill="#8f5a48"/>
+    <path d="M-42 98 C-42 56 42 56 42 98" fill="none" stroke="#d9466a" stroke-width="5"/><circle cx="18" cy="126" r="5" fill="#ffd36a"/>
+    <path d="M-100 125 L-100 85 C-100 60 -52 60 -52 85 L-52 125 Z" fill="#ffe08a"/><path d="M52 125 L52 85 C52 60 100 60 100 85 L100 125 Z" fill="#ffe08a"/>
+    <line x1="-76" y1="60" x2="-76" y2="125" stroke="#eef6ea" stroke-width="5"/><line x1="-100" y1="95" x2="-52" y2="95" stroke="#eef6ea" stroke-width="5"/>
+    <line x1="76" y1="60" x2="76" y2="125" stroke="#eef6ea" stroke-width="5"/><line x1="52" y1="95" x2="100" y2="95" stroke="#eef6ea" stroke-width="5"/>
+    <!-- bougainvillea right -->
+    <g><path d="M150 -20 C170 0 165 40 140 55" fill="none" stroke="#6a8f4a" stroke-width="4"/>
+    <circle cx="158" cy="-5" r="9" fill="#e84a7a"/><circle cx="168" cy="12" r="8" fill="#f07aa0"/><circle cx="152" cy="18" r="9" fill="#d63a6a"/>
+    <circle cx="162" cy="35" r="8" fill="#e84a7a"/><circle cx="145" cy="42" r="9" fill="#f07aa0"/><circle cx="150" cy="58" r="7" fill="#d63a6a"/></g>
+    <!-- potted plant left -->
+    <rect x="-150" y="140" width="26" height="30" rx="4" fill="#c8553d"/><rect x="-154" y="136" width="34" height="8" rx="3" fill="#d9644a"/>
+    <ellipse cx="-137" cy="126" rx="18" ry="16" fill="#5a9a5a"/><circle cx="-145" cy="118" r="6" fill="#ff8fb1"/><circle cx="-130" cy="116" r="6" fill="#ffd36a"/>
+  </g>
+</svg>

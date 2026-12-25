@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/><stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="50%" cy="55%" r="28%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <ellipse cx="256" cy="300" rx="150" ry="120" fill="url(#warm)"/>
+  <ellipse cx="256" cy="424" rx="188" ry="24" fill="#000" opacity="0.22"/>
+  <g transform="translate(48 52) scale(13)">
+    <!-- stars -->
+    <rect x="2" y="2" width="1" height="1" fill="#f8fafc"/><rect x="28" y="3" width="1" height="1" fill="#f8fafc"/>
+    <rect x="5" y="8" width="1" height="1" fill="#60a5fa"/><rect x="26" y="9" width="1" height="1" fill="#60a5fa"/>
+    <!-- moon -->
+    <circle cx="25" cy="5" r="2.5" fill="#fde68a"/>
+    <circle cx="26.2" cy="4.2" r="2" fill="#1e3a5f"/>
+    <!-- smoke -->
+    <rect x="23" y="1" width="1" height="1" fill="#bae6fd" opacity=".8"/>
+    <rect x="24" y="0" width="1" height="1" fill="#bae6fd" opacity=".6"/>
+    <!-- roof -->
+    <rect x="15" y="3" width="2" height="1" fill="#60a5fa"/>
+    <rect x="13" y="4" width="6" height="1" fill="#52a0f0"/>
+    <rect x="11" y="5" width="10" height="1" fill="#4595e8"/>
+    <rect x="9" y="6" width="14" height="1" fill="#3b8adf"/>
+    <rect x="7" y="7" width="18" height="1" fill="#3180d6"/>
+    <rect x="5" y="8" width="22" height="1" fill="#2873c8"/>
+    <rect x="4" y="9" width="24" height="1" fill="#2268b8"/>
+    <rect x="3" y="10" width="26" height="1" fill="#1d5ea8"/>
+    <rect x="3" y="11" width="26" height="1" fill="#1a5498"/>
+    <rect x="15" y="4" width="1" height="1" fill="#bae6fd"/>
+    <rect x="5" y="9" width="1" height="1" fill="#184a88"/>
+    <rect x="26" y="9" width="1" height="1" fill="#184a88"/>
+    <!-- chimney -->
+    <rect x="22" y="4" width="4" height="1" fill="#e0f2fe"/>
+    <rect x="22" y="5" width="3" height="6" fill="#cfe8f8"/>
+    <rect x="22" y="5" width="1" height="6" fill="#b8d8ee"/>
+    <!-- body -->
+    <rect x="5" y="12" width="22" height="15" fill="#f0f6fb"/>
+    <rect x="5" y="12" width="22" height="1" fill="#e2eef8"/>
+    <rect x="5" y="26" width="22" height="1" fill="#d0deea"/>
+    <rect x="5" y="12" width="1" height="15" fill="#e2eef8"/>
+    <rect x="26" y="12" width="1" height="15" fill="#d0deea"/>
+    <rect x="4" y="12" width="1" height="1" fill="#2268b8"/>
+    <rect x="27" y="12" width="1" height="1" fill="#2268b8"/>
+    <!-- windows -->
+    <rect x="8" y="15" width="5" height="5" fill="#fde68a"/>
+    <rect x="8" y="15" width="5" height="1" fill="#fef3c7"/>
+    <rect x="10" y="15" width="1" height="5" fill="#f0f6fb"/>
+    <rect x="8" y="17" width="5" height="1" fill="#f0f6fb"/>
+    <rect x="19" y="15" width="5" height="5" fill="#38bdf8"/>
+    <rect x="19" y="15" width="5" height="1" fill="#bae6fd"/>
+    <rect x="21" y="15" width="1" height="5" fill="#f0f6fb"/>
+    <rect x="19" y="17" width="5" height="1" fill="#f0f6fb"/>
+    <rect x="7" y="15" width="1" height="5" fill="#d0deea"/>
+    <rect x="13" y="15" width="1" height="5" fill="#d0deea"/>
+    <rect x="18" y="15" width="1" height="5" fill="#d0deea"/>
+    <rect x="24" y="15" width="1" height="5" fill="#d0deea"/>
+    <rect x="7" y="20" width="7" height="1" fill="#b8ccd8"/>
+    <rect x="18" y="20" width="7" height="1" fill="#b8ccd8"/>
+    <!-- door -->
+    <rect x="14" y="18" width="4" height="9" fill="#2563eb"/>
+    <rect x="14" y="18" width="4" height="1" fill="#60a5fa"/>
+    <rect x="14" y="18" width="1" height="9" fill="#3b82f6"/>
+    <rect x="17" y="22" width="1" height="1" fill="#fde68a"/>
+    <rect x="15" y="19" width="2" height="1" fill="#60a5fa"/>
+    <rect x="13" y="27" width="6" height="1" fill="#d0deea"/>
+    <rect x="12" y="28" width="8" height="1" fill="#b8ccd8"/>
+    <!-- ground -->
+    <rect x="1" y="29" width="30" height="1" fill="#64748b"/>
+    <rect x="0" y="30" width="32" height="1" fill="#475569"/>
+    <!-- bushes -->
+    <rect x="2" y="26" width="2" height="3" fill="#16a34a"/>
+    <rect x="1" y="25" width="2" height="2" fill="#4ade80"/>
+    <rect x="3" y="25" width="2" height="1" fill="#4ade80"/>
+    <rect x="28" y="26" width="2" height="3" fill="#16a34a"/>
+    <rect x="27" y="25" width="2" height="2" fill="#4ade80"/>
+    <rect x="29" y="25" width="1" height="2" fill="#4ade80"/>
+    <!-- sparkle -->
+    <rect x="20" y="24" width="1" height="1" fill="#38bdf8"/>
+  </g>
+</svg>

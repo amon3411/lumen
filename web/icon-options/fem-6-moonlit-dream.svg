@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e1065"/><stop offset="50%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#f0abfc"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="60%" r="28%"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.35"/><stop offset="100%" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- moon and stars -->
+  <circle cx="360" cy="120" r="36" fill="#fef3c7"/>
+  <circle cx="376" cy="106" r="28" fill="#6d42c7"/>
+  <g fill="#fff7fb"><circle cx="90" cy="100" r="3"/><circle cx="140" cy="150" r="2"/><circle cx="430" cy="200" r="2.5"/><circle cx="110" cy="200" r="2"/>
+  <path d="M70 160 L74 170 L84 174 L74 178 L70 188 L66 178 L56 174 L66 170 Z" fill="#fde68a"/></g>
+  <ellipse cx="256" cy="430" rx="180" ry="24" fill="#000" opacity="0.2"/>
+  <g transform="translate(256 270)">
+    <!-- house silhouette soft -->
+    <path d="M-150 30 L0 -130 L150 30 Z" fill="#f5eefc"/>
+    <path d="M-125 30 L0 -104 L125 30 Z" fill="#ede4fa"/>
+    <!-- chimney -->
+    <rect x="70" y="-80" width="30" height="58" rx="6" fill="#e9dff7"/>
+    <!-- body -->
+    <rect x="-115" y="30" width="230" height="135" rx="18" fill="#faf7ff"/>
+    <!-- door -->
+    <path d="M-32 165 L-32 98 C-32 68 32 68 32 98 L32 165 Z" fill="#7c3aed"/>
+    <path d="M-22 165 L-22 102 C-22 78 22 78 22 102 L22 165 Z" fill="#8b5cf6"/>
+    <circle cx="14" cy="122" r="4" fill="#fde68a"/>
+    <!-- glowing windows -->
+    <rect x="-94" y="62" width="48" height="48" rx="12" fill="#fde68a"/>
+    <rect x="46" y="62" width="48" height="48" rx="12" fill="#fde68a"/>
+    <line x1="-70" y1="62" x2="-70" y2="110" stroke="#faf7ff" stroke-width="4"/>
+    <line x1="-94" y1="86" x2="-46" y2="86" stroke="#faf7ff" stroke-width="4"/>
+    <line x1="70" y1="62" x2="70" y2="110" stroke="#faf7ff" stroke-width="4"/>
+    <line x1="46" y1="86" x2="94" y2="86" stroke="#faf7ff" stroke-width="4"/>
+    <!-- flower planters -->
+    <rect x="-100" y="110" width="60" height="10" rx="4" fill="#e9d5ff"/>
+    <circle cx="-86" cy="106" r="6" fill="#f0abfc"/><circle cx="-70" cy="102" r="6" fill="#fde68a"/><circle cx="-54" cy="106" r="6" fill="#c4b5fd"/>
+    <rect x="40" y="110" width="60" height="10" rx="4" fill="#e9d5ff"/>
+    <circle cx="54" cy="106" r="6" fill="#c4b5fd"/><circle cx="70" cy="102" r="6" fill="#fde68a"/><circle cx="86" cy="106" r="6" fill="#f0abfc"/>
+    <!-- soft ground bushes -->
+    <ellipse cx="-130" cy="168" rx="30" ry="18" fill="#86efac" opacity="0.8"/>
+    <ellipse cx="130" cy="168" rx="30" ry="18" fill="#86efac" opacity="0.8"/>
+  </g>
+</svg>

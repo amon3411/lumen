@@ -1,0 +1,31 @@
+<!doctype html>
+<html><meta charset="utf-8"><title>Export icon</title>
+<body style="background:#111;color:#fff;font-family:sans-serif;padding:20px">
+<h3>Exporting...</h3>
+<canvas id="c512" width="512" height="512"></canvas>
+<canvas id="c180" width="180" height="180"></canvas>
+<script>
+async function go(){
+  const svg = await (await fetch('chosen.svg')).text();
+  const blob = new Blob([svg], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src=url; });
+  for (const size of [512,180]){
+    const c = document.getElementById('c'+size);
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0,0,size,size);
+    ctx.drawImage(img,0,0,size,size);
+  }
+  function dl(size){
+    const a=document.createElement('a');
+    a.download='lumen-icon-'+size+'.png';
+    a.href=document.getElementById('c'+size).toDataURL('image/png');
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  dl(512); setTimeout(()=>dl(180), 500);
+  document.querySelector('h3').textContent='ready';
+}
+go();
+</script>
+</body></html>

@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Export</title>
+<body style="background:#111;color:#fff;font-family:sans-serif"><div id="s">working</div>
+<canvas id="c" width="512" height="512"></canvas>
+<script>
+async function go(){
+  const svg = await (await fetch('/web/icon-options/chosen.svg')).text();
+  const blob = new Blob([svg], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src=url; });
+  const sizes = {48:'app/src/main/res/mipmap-mdpi/ic_launcher.png',72:'app/src/main/res/mipmap-hdpi/ic_launcher.png',96:'app/src/main/res/mipmap-xhdpi/ic_launcher.png',144:'app/src/main/res/mipmap-xxhdpi/ic_launcher.png',192:'app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',512:'web/lumen-icon-512.png',180:'web/lumen-icon-180.png'};
+  const c=document.getElementById('c'); const ctx=c.getContext('2d');
+  const out=[];
+  for(const [sz,name] of Object.entries(sizes)){
+    c.width=+sz; c.height=+sz; ctx.clearRect(0,0,+sz,+sz); ctx.drawImage(img,0,0,+sz,+sz);
+    const data=c.toDataURL('image/png');
+    const r=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,data})});
+    out.push(await r.text());
+  }
+  document.getElementById('s').textContent='ready: '+out.join(' | ');
+}
+go().catch(e=>document.getElementById('s').textContent='err '+e);
+</script>

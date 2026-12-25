@@ -41,4 +41,4 @@ jobs:
         run: |
           V=${{ steps.v.outputs.version }}
           cp app/build/outputs/apk/release/app-release.apk lumen-$V.apk
-          gh release create "v$V" lumen-$V.apk --title "Lumen $V" --notes-file .github/release-notes.md
+          gh release create "v$V" lumen-$V.apk --title "MiCasa $V" --notes-file .github/release-notes.md

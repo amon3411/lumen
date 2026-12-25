@@ -156,17 +156,17 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        /** Saves a (signed) http(s) link to the phone's Downloads/Vesta folder with a notification. */
+        /** Saves a (signed) http(s) link to the phone's Downloads/MiCasa folder with a notification. */
         @JavascriptInterface
         public boolean download(String url, String name) {
             if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return false;
-            final String safe = (name == null || name.isEmpty() ? "vesta-download" : name).replaceAll("[^A-Za-z0-9._-]", "_");
+            final String safe = (name == null || name.isEmpty() ? "micasa-download" : name).replaceAll("[^A-Za-z0-9._-]", "_");
             runOnUiThread(() -> {
                 try {
                     DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
                     r.setTitle(safe);
                     r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                    r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Vesta/" + safe);
+                    r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "MiCasa/" + safe);
                     ((DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
                 } catch (Exception ignored) {}
             });
@@ -324,6 +324,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
         takeShared(intent);
         deliverShared();
     }
@@ -335,22 +336,33 @@ public class MainActivity extends Activity {
         } else if (Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null) {
             // vesta://connect?url=...&token=... - connection details from a scanned QR code
             Uri u = i.getData();
-            if ("vesta".equals(u.getScheme()) && "connect".equals(u.getHost())) {
-                pairUrl = u.getQueryParameter("url");
-                pairToken = u.getQueryParameter("token");
+            if ("vesta".equalsIgnoreCase(u.getScheme()) && "connect".equalsIgnoreCase(u.getHost())) {
+                String uUrl = u.getQueryParameter("url");
+                String uTok = u.getQueryParameter("token");
+                if (uUrl != null) uUrl = uUrl.trim();
+                if (uTok != null) uTok = uTok.trim();
+                if (uUrl != null && (uUrl.regionMatches(true, 0, "http://", 0, 7)
+                        || uUrl.regionMatches(true, 0, "https://", 0, 8))) {
+                    pairUrl = uUrl;
+                    pairToken = uTok == null ? "" : uTok;
+                }
             }
         }
     }
 
     private void deliverShared() {
         if (!pageReady) return;
-        if (pairUrl != null && pairToken != null) {
-            // The page asks the user to confirm before saving anything.
-            String js = "setTimeout(function(){window.vestaPair&&vestaPair("
-                    + org.json.JSONObject.quote(pairUrl) + "," + org.json.JSONObject.quote(pairToken) + ")},1500)";
+        if (pairUrl != null || pairToken != null) {
+            String url = pairUrl;
+            String token = pairToken;
             pairUrl = null;
             pairToken = null;
-            web.evaluateJavascript(js, null);
+            if (url != null && token != null) {
+                // The page asks the user to confirm before saving anything.
+                String js = "setTimeout(function(){window.vestaPair&&vestaPair("
+                        + org.json.JSONObject.quote(url) + "," + org.json.JSONObject.quote(token) + ")},1500)";
+                web.evaluateJavascript(js, null);
+            }
         }
         if (sharedText == null) return;
         String js = "setTimeout(function(){window.vestaShared&&vestaShared(" + org.json.JSONObject.quote(sharedText) + ")},1500)";

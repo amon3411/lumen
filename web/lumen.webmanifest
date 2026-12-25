@@ -1,6 +1,6 @@
 {
-  "name": "Dwellings",
-  "short_name": "Dwellings",
+  "name": "MiCasa",
+  "short_name": "MiCasa",
   "start_url": "vesta.html",
   "scope": "./",
   "display": "standalone",

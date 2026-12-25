@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff1f2"/><stop offset="100%" stop-color="#fda4af"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="55%" r="30%"><stop offset="0%" stop-color="#fff" stop-opacity="0.6"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <ellipse cx="256" cy="300" rx="150" ry="120" fill="url(#glow)"/>
+  <ellipse cx="256" cy="424" rx="175" ry="24" fill="#e8a0aa" opacity="0.25"/>
+  <g transform="translate(256 255)">
+    <!-- roof -->
+    <path d="M-160 25 L0 -140 L160 25 Z" fill="#fb7185"/>
+    <path d="M-132 25 L0 -112 L132 25 Z" fill="#fda4af"/>
+    <!-- chimney with heart puff -->
+    <rect x="72" y="-85" width="30" height="60" rx="6" fill="#ffe4e6"/>
+    <path d="M87 -108 C87 -116 95 -119 99 -113 C103 -119 111 -116 111 -108 C111 -97 99 -89 99 -89 C99 -89 87 -97 87 -108Z" fill="#fecdd3"/>
+    <!-- body -->
+    <rect x="-120" y="25" width="240" height="145" rx="18" fill="#fffafb"/>
+    <!-- big heart door -->
+    <path d="M0 170 L-52 115 C-82 82 -68 38 -30 38 C-8 38 0 56 0 68 C0 56 8 38 30 38 C68 38 82 82 52 115 Z" fill="#e11d48"/>
+    <path d="M0 152 L-40 106 C-62 80 -52 52 -26 52 C-10 52 0 66 0 76 C0 66 10 52 26 52 C52 52 62 80 40 106 Z" fill="#fb7185"/>
+    <circle cx="18" cy="98" r="4" fill="#fde68a"/>
+    <!-- round windows -->
+    <circle cx="-78" cy="88" r="26" fill="#fde68a"/>
+    <circle cx="78" cy="88" r="26" fill="#fde68a"/>
+    <circle cx="-78" cy="88" r="26" fill="none" stroke="#fecdd3" stroke-width="5"/>
+    <circle cx="78" cy="88" r="26" fill="none" stroke="#fecdd3" stroke-width="5"/>
+    <line x1="-78" y1="62" x2="-78" y2="114" stroke="#fffafb" stroke-width="4"/>
+    <line x1="-104" y1="88" x2="-52" y2="88" stroke="#fffafb" stroke-width="4"/>
+    <line x1="78" y1="62" x2="78" y2="114" stroke="#fffafb" stroke-width="4"/>
+    <line x1="52" y1="88" x2="104" y2="88" stroke="#fffafb" stroke-width="4"/>
+    <!-- small bushes -->
+    <ellipse cx="-125" cy="172" rx="28" ry="18" fill="#86efac"/>
+    <ellipse cx="125" cy="172" rx="28" ry="18" fill="#86efac"/>
+    <circle cx="-135" cy="160" r="8" fill="#fda4af"/><circle cx="135" cy="160" r="8" fill="#fda4af"/>
+  </g>
+</svg>
