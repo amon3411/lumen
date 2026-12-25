@@ -1079,10 +1079,21 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   <label id="skinLbl">Skin</label><div class="themes skins" id="skinGrid"></div>
   <label id="accLbl">Accent color</label>
   <div class="accents" id="accentRow"></div>
-  <div style="display:flex;gap:10px;align-items:center;margin:10px 0 6px;flex-wrap:wrap">
-    <input type="color" id="accentWheel" value="#f2a022" aria-label="Pick accent color" style="width:52px;height:52px;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:4px;cursor:pointer;flex:none">
-    <input id="accentHex" maxlength="7" placeholder="#f2a022" style="flex:1;min-width:120px;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 12px;min-height:44px;border-radius:10px;font-family:inherit;font-size:14px">
-    <button class="cb" id="accentSave" type="button" style="background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:10px 14px;min-height:44px;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Save</button>
+  <div class="colorWheelWrap" style="display:flex;gap:14px;align-items:center;margin:10px 0 6px;flex-wrap:wrap">
+    <div style="position:relative;flex:none">
+      <canvas id="accentWheelCanvas" width="220" height="220" aria-label="Color wheel" title="Drag to pick an accent color" style="width:180px;height:180px;border-radius:50%;cursor:crosshair;touch-action:none;display:block;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.18)"></canvas>
+      <div id="accentWheelDot" style="position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none;transform:translate(-50%,-50%);left:90px;top:90px"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:150px;flex:1">
+      <div id="accentPreview" style="height:44px;border-radius:12px;border:1px solid var(--line);background:#f2a022;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)"></div>
+      <label style="font-size:12px;color:var(--muted);margin:0">Accent color</label>
+      <input id="accentHex" maxlength="7" placeholder="#f2a022" style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 12px;min-height:44px;border-radius:10px;font-family:inherit;font-size:14px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="cb" id="accentSave" type="button" style="background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:10px 14px;min-height:44px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;flex:1">Save to slot</button>
+        <input type="color" id="accentWheel" value="#f2a022" aria-label="Pick accent color (system)" title="System color picker" style="width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:3px;cursor:pointer;flex:none">
+      </div>
+      <div style="font-size:11px;color:var(--muted)">Drag the wheel or use the system picker.</div>
+    </div>
   </div>
   <div class="hint" id="accentHint" style="margin:0 0 8px">Pick a color, enter a hex, or tap a saved swatch. “Save” stores/replaces the selected slot (6 total).</div>
   <label>Tile style</label>
@@ -1340,7 +1351,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.12';
+const VESTA_V='1.42.13';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -1600,27 +1611,18 @@ const PRESETS=[
   {k:'clayDark',n:'Casa Noche (Dark)',d:'Night plum with marigold accent',pv:['#2d2555', '#f2a022', '#7c5ce6'],look:{theme:'clay',scheme:0,accent:'#f2a022',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
   {k:'clayLight',n:'Casa Noche (Light)',d:'Warm cream with marigold accent',pv:['#fbf6ef', '#f2a022', '#e8a0bf'],look:{theme:'clay',scheme:0,accent:'#f2a022',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'paper',n:'Parchment',d:'Warm cream, serif headings, slider-bar tiles',pv:['#f5f0e6', '#c2532b', '#1f1b16'],look:{theme:'paper',scheme:0,accent:'#c2532b',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
-  {k:'paperh',n:'Clay',d:'Google Home tiles in warm terracotta',pv:['#f5f1e8', '#f2a07e', '#c8502d'],look:{theme:'paperh',scheme:0,accent:'#c8502d',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
-  {k:'paperhDark',n:'Clay (Dark)',d:'Terracotta on dark muted background',pv:['#f5f1e8', '#f2a07e', '#c8502d'],look:{theme:'paperh',scheme:0,accent:'#c8502d',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
-  {k:'paperhLight',n:'Clay (Light)',d:'Warm terracotta on light parchment',pv:['#f5f1e8', '#f2a07e', '#c8502d'],look:{theme:'paperh',scheme:0,accent:'#c8502d',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'ember',n:'Hearth',d:'Dark charcoal with amber glow',pv:['#16130f', '#f0a43a', '#211d18'],look:{theme:'ember',scheme:0,accent:'#f0a43a',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'emberDark',n:'Hearth (Dark)',d:'Amber on dark charcoal',pv:['#16130f', '#f0a43a', '#211d18'],look:{theme:'ember',scheme:0,accent:'#f0a43a',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
   {k:'emberLight',n:'Hearth (Light)',d:'Warm amber on cream',pv:['#16130f', '#f0a43a', '#211d18'],look:{theme:'ember',scheme:0,accent:'#f0a43a',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'bloom',n:'Confetti',d:'Playful pastel fill tiles, bold black nav',pv:['#fffaf2', '#ff5a3c', '#ffc531'],look:{theme:'bloom',scheme:0,accent:'#ff5a3c',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'bloomDark',n:'Confetti (Dark)',d:'Bold pastel tiles on dark nav',pv:['#fffaf2', '#ff5a3c', '#ffc531'],look:{theme:'bloom',scheme:0,accent:'#ff5a3c',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
   {k:'bloomLight',n:'Confetti (Light)',d:'Pastel fill tiles on light nav',pv:['#fffaf2', '#ff5a3c', '#ffc531'],look:{theme:'bloom',scheme:0,accent:'#ff5a3c',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
-  {k:'slate',n:'Harbor',d:'Calm blue-grey, soft fill tiles',pv:['#e9edf2', '#3d6fa8', '#ffffff'],look:{theme:'slate',scheme:0,accent:'#3d6fa8',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
-  {k:'slateDark',n:'Harbor (Dark)',d:'Blue-grey on deep navy',pv:['#e9edf2', '#3d6fa8', '#ffffff'],look:{theme:'slate',scheme:0,accent:'#3d6fa8',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
-  {k:'slateLight',n:'Harbor (Light)',d:'Blue-grey on parchment',pv:['#e9edf2', '#3d6fa8', '#ffffff'],look:{theme:'slate',scheme:0,accent:'#3d6fa8',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'aurora',n:'Aurora',d:'Deep indigo glow, soft glass cards',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'auroraDark',n:'Aurora (Dark)',d:'Indigo glow on dark canvas',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
   {k:'auroraLight',n:'Aurora (Light)',d:'Soft indigo glow on light background',pv:['#0a0b14','#6d5dfc','#00d4ff'],look:{theme:'aurora',accent:'#8b7bff',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
   {k:'glass',n:'Glass',d:'Frosted square tiles on a warm wallpaper',pv:['#6b3f6a','rgba(255,255,255,.9)','#d88c5d'],look:{theme:'glass',accent:'#ff9f0a',tiles:'home',tileColor:'accent',corners:'round'},disp:{layout:'grid',size:'m'}},
   {k:'glassDark',n:'Glass (Dark)',d:'Frosted squares on dark wallpaper',pv:['#6b3f6a','rgba(255,255,255,.9)','#d88c5d'],look:{theme:'glass',accent:'#ff9f0a',tiles:'home',tileColor:'accent',corners:'round',variant:'dark'},disp:{layout:'grid',size:'m'}},
   {k:'glassLight',n:'Glass (Light)',d:'Frosted squares on light wallpaper',pv:['#6b3f6a','rgba(255,255,255,.9)','#d88c5d'],look:{theme:'glass',accent:'#ff9f0a',tiles:'home',tileColor:'accent',corners:'round',variant:'light'},disp:{layout:'grid',size:'m'}},
-  {k:'bridge',n:'Bridge',d:'Rooms as color gradients, lights as colored rows',pv:['#000','#ff8c42','#9b5de5'],look:{theme:'black',accent:'#e8e8e8',tiles:'home',tileColor:'light',corners:'round'},disp:{layout:'list',size:'m',group:'room'}},
-  {k:'bridgeDark',n:'Bridge (Dark)',d:'Color gradients on black',pv:['#000','#ff8c42','#9b5de5'],look:{theme:'black',accent:'#e8e8e8',tiles:'home',tileColor:'light',corners:'round',variant:'dark'},disp:{layout:'list',size:'m',group:'room'}},
-  {k:'bridgeLight',n:'Bridge (Light)',d:'Color gradients on parchment',pv:['#000','#ff8c42','#9b5de5'],look:{theme:'black',accent:'#e8e8e8',tiles:'home',tileColor:'light',corners:'round',variant:'light'},disp:{layout:'list',size:'m',group:'room'}},
 ];
 const THEMES=[['system','System',['#131316','#f2f3f8']],['systemDark','System (Dark)',['#131316','#2a2b30']],['systemLight','System (Light)',['#f2f3f8','#ffffff']],['clay','Casa Noche',['#2d2555','#f2a022']],['clayDark','Casa Noche (Dark)',['#1a1830','#f2a022']],['clayLight','Casa Noche (Light)',['#fbf6ef','#f2a022']],['dark','Dark',['#131316','#2a2b30']],['darkDark','Dark (Dark)',['#1c1e2f','#2a2d40']],['darkLight','Dark (Light)',['#f5f5f7','#fafafa']],['light','Light',['#f2f3f8','#ffffff']],['lightDark','Light (Dark)',['#2c3e50','#fafafa']],['lightLight','Light (Light)',['#f8f9fa','#ffffff']],['black','Black',['#000000','#1b1c1f']],['blackDark','Black (Dark)',['#0d0d0d','#1a1a1a']],['blackLight','Black (Light)',['#f8f9fa','#e9ecef']],['glass','Glass',['#6b3f6a','#e6a15a']],['glassDark','Glass (Dark)',['#2c1e35','#e6a15a']],['glassLight','Glass (Light)',['#f5f0f7','#e6a15a']],['aurora','Aurora',['#0a0b14','#6d5dfc']],['auroraDark','Aurora (Dark)',['#0d0f1a','#6d5dfc']],['auroraLight','Aurora (Light)',['#f0f4f8','#6d5dfc']],['paper','Parchment',['#f5f0e6','#c2532b']],['paperDark','Parchment (Dark)',['#1e2230','#c2532b']],['paperLight','Parchment (Light)',['#fafcff','#c2532b']],['ember','Hearth',['#16130f','#f0a43a']],['emberDark','Hearth (Dark)',['#201a15','#f0a43a']],['emberLight','Hearth (Light)',['#fdf6e9','#f0a43a']],['bloom','Confetti',['#fffaf2','#ff5a3c']],['bloomDark','Confetti (Dark)',['#1e1e2f','#ff5a3c']],['bloomLight','Confetti (Light)',['#fafaf2','#ff5a3c']],['slate','Harbor',['#e9edf2','#3d6fa8']],['slateDark','Harbor (Dark)',['#2c3e50','#3d6fa8']],['slateLight','Harbor (Light)',['#f8f9fa','#3d6fa8']],['paperh','Clay',['#f5f1e8','#f2a07e']],['paperhDark','Clay (Dark)',['#2c3e50','#c8502d']],['paperhLight','Clay (Light)',['#f8f9fa','#f2a07e']],['bloomh','Gumdrop',['#fff6ea','#ffd166']],['bloomhDark','Gumdrop (Dark)',['#2b2336','#ffd166']],['bloomhLight','Gumdrop (Light)',['#fffaf0','#ffd166']]];
 const WX={'clear-night':['🌙','clear'],cloudy:['☁️','cloudy'],exceptional:['⚠️','severe'],fog:['🌫️','fog'],hail:['🧊','hail'],lightning:['⚡','storms'],'lightning-rainy':['⛈️','storms'],partlycloudy:['⛅','partly cloudy'],pouring:['🌧️','heavy rain'],rainy:['🌦️','rain'],snowy:['❄️','snow'],'snowy-rainy':['🌨️','sleet'],sunny:['☀️','sunny'],windy:['💨','windy'],'windy-variant':['💨','windy']};
@@ -3430,9 +3432,12 @@ function renderLook(){
   if(typeof S.look.accentSlot!=='number'||S.look.accentSlot<0||S.look.accentSlot>5){ const i=S.look.accentSlots.indexOf(S.look.accent); S.look.accentSlot=i>=0?i:0; }
   S.look.accentSlots=S.look.accentSlots.map((c,i)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:defs[i]);
   $('accentRow').innerHTML=S.look.accentSlots.map((a,i)=>`<button data-accent-slot="${i}" class="${S.look.accentSlot===i?'active':''}" style="background:${a}" aria-label="Accent slot ${i+1} ${a}" title="${a}"></button>`).join('');
-  const wheel=$('accentWheel'), hex=$('accentHex');
-  if(wheel) wheel.value=/^#[0-9a-f]{6}$/i.test(S.look.accent||'')?S.look.accent:'#f2a022';
-  if(hex) hex.value=(S.look.accent||'#f2a022').toLowerCase();
+  const wheel=$('accentWheel'), hex=$('accentHex'), prev=$('accentPreview');
+  const _ac=/^#[0-9a-f]{6}$/i.test(S.look.accent||'')?S.look.accent:'#f2a022';
+  if(wheel) wheel.value=_ac;
+  if(hex) hex.value=_ac.toLowerCase();
+  if(prev) prev.style.background=_ac;
+  if(window._accentWheelDraw) window._accentWheelDraw(_ac);
   document.querySelectorAll('[data-look]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('active',S.look[sg.dataset.look]===b.dataset.v)));
   $('homeIn').value=S.look.home;
 }
@@ -3451,8 +3456,52 @@ $('disp').addEventListener('click',e=>{
   applyLook();render();renderLook();save();
 },true);
 function normHex(v){ v=(v||'').trim(); if(/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase(); if(/^[0-9a-f]{6}$/i.test(v)) return ('#'+v).toLowerCase(); return null; }
-$('accentWheel').addEventListener('input',e=>{ const v=normHex(e.target.value); if(!v) return; const i=(typeof S.look.accentSlot==='number'?S.look.accentSlot:0); S.look.accentSlots=S.look.accentSlots||['#f2a022','#e07a5f','#1ba3a3','#d94f7a','#7c5ce6','#f5c453']; S.look.accentSlots[i]=v; S.look.accent=v; $('accentHex').value=v; applyLook();render();renderLook(); save(); });
-$('accentHex').addEventListener('input',e=>{ const v=normHex(e.target.value); if(!v) return; const i=(typeof S.look.accentSlot==='number'?S.look.accentSlot:0); S.look.accentSlots=S.look.accentSlots||['#f2a022','#e07a5f','#1ba3a3','#d94f7a','#7c5ce6','#f5c453']; S.look.accentSlots[i]=v; S.look.accent=v; $('accentWheel').value=v; applyLook();render();renderLook(); save(); });
+function _setAccent(v){ const n=normHex(v); if(!n) return; const i=(typeof S.look.accentSlot==='number'?S.look.accentSlot:0); S.look.accentSlots=S.look.accentSlots||['#f2a022','#e07a5f','#1ba3a3','#d94f7a','#7c5ce6','#f5c453']; S.look.accentSlots[i]=n; S.look.accent=n; const hx=$('accentHex'), wh=$('accentWheel'); if(hx) hx.value=n; if(wh) wh.value=n; const pv=$('accentPreview'); if(pv) pv.style.background=n; if(window._accentWheelDraw) window._accentWheelDraw(n); }
+$('accentWheel').addEventListener('input',e=>_setAccent(e.target.value));
+$('accentHex').addEventListener('input',e=>{ const v=normHex(e.target.value); if(v) _setAccent(v); });
+(function(){
+  const cv=$('accentWheelCanvas'), dot=$('accentWheelDot'); if(!cv) return;
+  const ctx=cv.getContext('2d'), W=cv.width, H=cv.height, cx=W/2, cy=H/2, R=W/2-2, inner=R-18;
+  function hsv2rgb(h,s,v){ let f=(n,k=(n+h/60)%6)=>v-v*s*Math.max(Math.min(k,4-k,1),0); return [Math.round(f(5)*255),Math.round(f(3)*255),Math.round(f(1)*255)]; }
+  function rgb2hsv(r,g,b){ r/=255;g/=255;b/=255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn; let h=0; if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h=Math.round(h*60); if(h<0) h+=360; } return [h,mx?d/mx:0,mx]; }
+  function hex2rgb(hex){ hex=normHex(hex); if(!hex) return null; return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]; }
+  function rgb2hex(r,g,b){ return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  function draw(hue){ ctx.clearRect(0,0,W,H);
+    for(let a=0;a<360;a++){ const a0=(a-90)*Math.PI/180, a1=(a-89)*Math.PI/180; ctx.beginPath(); ctx.moveTo(cx+Math.cos(a0)*inner,cy+Math.sin(a0)*inner); ctx.arc(cx,cy,R,a0,a1); ctx.arc(cx,cy,inner,a1,a0,true); ctx.closePath(); const [r,g,b]=hsv2rgb(a,1,1); ctx.fillStyle=`rgb(${r},${g},${b})`; ctx.fill(); }
+    const r2=inner-6;
+    const tri=[[cx,cy-r2],[cx-r2*0.866,cy+r2*0.5],[cx+r2*0.866,cy+r2*0.5]];
+    const minY=Math.floor(Math.min(tri[0][1],tri[1][1],tri[2][1])), maxY=Math.ceil(Math.max(tri[0][1],tri[1][1],tri[2][1]));
+    const img=ctx.getImageData(0,0,W,H); const d=img.data;
+    function edge(ax,ay,bx,by,px,py){ return (bx-ax)*(py-ay)-(by-ay)*(px-ax); }
+    const area=edge(tri[0][0],tri[0][1],tri[1][0],tri[1][1],tri[2][0],tri[2][1]);
+    for(let y=minY;y<=maxY;y++){ for(let x=Math.floor(cx-r2);x<=Math.ceil(cx+r2);x++){
+      const w0=edge(tri[1][0],tri[1][1],tri[2][0],tri[2][1],x,y)/area;
+      const w1=edge(tri[2][0],tri[2][1],tri[0][0],tri[0][1],x,y)/area;
+      const w2v=1-w0-w1;
+      if(w0>=-0.002&&w1>=-0.002&&w2v>=-0.002){ const sat=Math.max(0,Math.min(1,w1+w2v)); const val=Math.max(0,Math.min(1,sat?(w2v/sat):0)); const [r,g,b]=hsv2rgb(hue,sat,val); const i=(y*W+x)*4; d[i]=r; d[i+1]=g; d[i+2]=b; d[i+3]=255; }
+    }}
+    ctx.putImageData(img,0,0);
+    const ha=(hue-90)*Math.PI/180, hr=(R+inner)/2; ctx.beginPath(); ctx.arc(cx+Math.cos(ha)*hr,cy+Math.sin(ha)*hr,6,0,Math.PI*2); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke(); ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1; ctx.stroke();
+  }
+  let hue=30, sat=1, val=1;
+  function setFromHex(hex, redraw){ const rgb=hex2rgb(hex); if(!rgb) return; const [h,s,v]=rgb2hsv(rgb[0],rgb[1],rgb[2]); hue=h; sat=s; val=v; if(redraw!==false) draw(hue); placeDot(); const pv=$('accentPreview'); if(pv) pv.style.background=normHex(hex)||rgb2hex(rgb[0],rgb[1],rgb[2]); }
+  function placeDot(){ const r2=inner-6; const p0=[cx,cy-r2], p1=[cx-r2*0.866,cy+r2*0.5], p2=[cx+r2*0.866,cy+r2*0.5]; const w1=sat*(1-val), w2=sat*val, w0=1-w1-w2; const x=p0[0]*w0+p1[0]*w1+p2[0]*w2, y=p0[1]*w0+p1[1]*w1+p2[1]*w2; const rect=cv.getBoundingClientRect(); const scaleX=rect.width/W, scaleY=rect.height/H; dot.style.left=(x*scaleX)+'px'; dot.style.top=(y*scaleY)+'px'; dot.style.background=rgb2hex(...hsv2rgb(hue,sat,val)); }
+  function pickAt(ev){ const rect=cv.getBoundingClientRect(); const x=(ev.clientX-rect.left)*(W/rect.width), y=(ev.clientY-rect.top)*(H/rect.height); const dx=x-cx, dy=y-cy, dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist>=inner-4 && dist<=R+4){ hue=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360; draw(hue); placeDot(); _setAccent(rgb2hex(...hsv2rgb(hue,sat,val))); return; }
+    const r2=inner-6; const p0=[cx,cy-r2], p1=[cx-r2*0.866,cy+r2*0.5], p2=[cx+r2*0.866,cy+r2*0.5];
+    function edge(ax,ay,bx,by,px,py){ return (bx-ax)*(py-ay)-(by-ay)*(px-ax); }
+    const area=edge(p0[0],p0[1],p1[0],p1[1],p2[0],p2[1]);
+    let w0=edge(p1[0],p1[1],p2[0],p2[1],x,y)/area, w1=edge(p2[0],p2[1],p0[0],p0[1],x,y)/area, w2v=1-w0-w1;
+    if(w0>=-0.05&&w1>=-0.05&&w2v>=-0.05){ w0=Math.max(0,w0);w1=Math.max(0,w1);w2v=Math.max(0,w2v); const sum=w0+w1+w2v; w0/=sum;w1/=sum;w2v/=sum; sat=Math.max(0,Math.min(1,w1+w2v)); val=sat?Math.max(0,Math.min(1,w2v/sat)):0; placeDot(); _setAccent(rgb2hex(...hsv2rgb(hue,sat,val))); return; }
+  }
+  let dragging=false;
+  cv.addEventListener('pointerdown',e=>{ dragging=true; cv.setPointerCapture(e.pointerId); pickAt(e); });
+  cv.addEventListener('pointermove',e=>{ if(dragging) pickAt(e); });
+  cv.addEventListener('pointerup',()=>{ dragging=false; });
+  cv.addEventListener('pointercancel',()=>{ dragging=false; });
+  window._accentWheelDraw=function(hex){ setFromHex(hex,true); };
+  setFromHex((S.look&&S.look.accent)||'#f2a022',true);
+})();
 $('homeIn').oninput=e=>{S.look.home=e.target.value.trim()||'Home';applyLook();save()};
 
 // ---------- energy ----------
@@ -4123,3 +4172,4 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
 })();</script>
 </body>
 </html>
+
