@@ -39,6 +39,12 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="micasa" android:host="connect" />
+            </intent-filter>
+            <intent-filter android:label="Connect with MiCasa">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vesta" android:host="connect" />
             </intent-filter>
         </activity>

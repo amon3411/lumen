@@ -1361,7 +1361,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.19';
+const VESTA_V='1.42.21';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -2329,12 +2329,12 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.VestaNative)$('mirrorBt
 // Links shared to Vesta from other apps (Android "Share → Vesta")
 window.vestaShared=t=>{const d=firstTV();if(!d){toast('No TV found yet — connect to Home Assistant first');return}
   S.view='media';render();openTV(d,'cast');$('castUrl').value=(t||'').match(/https?:\/\/\S+/)?.[0]||t||'';castLink(d,$('castUrl').value)};
-// Connection details paired from a QR code (Android "vesta://connect"). Asks first, saves nothing unless confirmed.
+// Connection details paired from a QR code (Android "micasa://connect", legacy "vesta://connect"). Asks first, saves nothing unless confirmed.
 window.vestaPair=(url,token)=>{try{
   url=String(url||'').trim().replace(/\/+$/,'');token=String(token||'').trim();
   if(!/^https?:\/\//i.test(url)){toast('That pairing link is incomplete');return}
   // Address without a token (e.g. a QR made before the token was filled in): open the join sheet to ask for it.
-  if(!token){joinHome('vesta://connect?url='+encodeURIComponent(url));return}
+  if(!token){joinHome('micasa://connect?url='+encodeURIComponent(url));return}
   if(!confirm('Connect MiCasa to '+url+'?'))return;
   S.ha.url=url;S.ha.token=token;if(window._joinAlt){S.ha.alt=window._joinAlt;window._joinAlt=null}
   $('haUrl').value=url;$('haToken').value=token;
@@ -3900,8 +3900,8 @@ function joinHome(text,auto){
       if(auto&&o.t&&['lan','tailscale'].includes(hostKind(url))){const same=S.ha.url===url&&S.ha.token===o.t;S.ha.url=url;S.ha.token=o.t;S.ha.alt=window._joinAlt;window._joinAlt=null;try{save()}catch(e){}
         if(!same){haMsg.textContent='Joining.';connect()}else closeAll();iosTip()}
       return true}
-    // Vesta Android deep link (vesta://connect?url=...&token=...), e.g. a Connect Hub QR
-    const vm=raw.match(/^vesta:\/\/connect(?:\?(.*))?$/i);
+    // MiCasa Android deep link (micasa://connect?url=...&token=...), also accepts legacy vesta://connect
+    const vm=raw.match(/^(?:micasa|vesta):\/\/connect(?:\?(.*))?$/i);
     if(vm){
       const vp=new URLSearchParams(vm[1]||'');
       const u2=(vp.get('url')||'').trim().replace(/\/+$/,''),t2=(vp.get('token')||'').trim();
@@ -3960,7 +3960,7 @@ async function scanOpen(){
         }
       }
     }catch(_){ }}
-    if(txt && (/join=/.test(txt) || /^https?:\/\//i.test(txt) || /^homeassistant:\/\//i.test(txt) || /^vesta:\/\/connect/i.test(txt))){scanClose();joinHome(txt);return}
+    if(txt && (/join=/.test(txt) || /^https?:\/\//i.test(txt) || /^homeassistant:\/\//i.test(txt) || /^(?:micasa|vesta):\/\/connect/i.test(txt))){scanClose();joinHome(txt);return}
     miss++; setTimeout(tick, txt?80:220)};tick()}
 function scanClose(){SC.on=false;try{SC.s&&SC.s.getTracks().forEach(t=>t.stop())}catch(e){}SC.s=null;$('scanSh').classList.remove('open')}
 function jsqrLoad(){if(!window.jsQR){try{new Function(document.getElementById('jsqrSrc').textContent+';return window.jsQR')()}catch(_){return null}}return window.jsQR||null}
@@ -3976,14 +3976,13 @@ async function decodeImg(img){
 function scanPhoto(){$('scanFile').value='';$('scanFile').click()}
 $('scanFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;toast('Reading the code…');
   try{const url=URL.createObjectURL(f),img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const txt=await decodeImg(img);URL.revokeObjectURL(url);
-    if(txt && (/join=/.test(txt) || /^https?:\/\//i.test(txt) || /^homeassistant:\/\//i.test(txt) || /^vesta:\/\/connect/i.test(txt))) joinHome(txt,true); else toast("Couldn't read a code. Fill the frame with the code and try again.")}
+    if(txt && (/join=/.test(txt) || /^https?:\/\//i.test(txt) || /^homeassistant:\/\//i.test(txt) || /^(?:micasa|vesta):\/\/connect/i.test(txt))) joinHome(txt,true); else toast("Couldn't read a code. Fill the frame with the code and try again.")}
   catch(err){toast("Couldn't read that picture",[{label:"OK",click:function(){}}])}};
-function startScan(){buzz();closeAll();try{window.__butler&&window.__butler.setState&&window.__butler.setState('sweep','Just a sweep sec… scanning!',5000)}catch(_){}
+async function startScan(){try{buzz()}catch(_){} closeAll();try{window.__butler&&window.__butler.setState&&window.__butler.setState('sweep','Just a sweep sec. scanning!',5000)}catch(_){}
   const secure = window.isSecureContext || location.hostname==='localhost' || location.hostname==='127.0.0.1';
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&secure) return scanOpen();
-  // Camera stream needs HTTPS/secure context; file capture still works on phones.
-  toast('Camera scan needs HTTPS. Opening photo capture — point at the QR code.',[{label:'Take photo',click:scanPhoto},{label:'Cancel',click:()=>{}}]);
-  scanPhoto();
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&secure){ try{ await scanOpen(); return; }catch(e){ /* fall through to photo */ } }
+  toast('Opening photo capture - point at the QR code.',[{label:'Choose photo',click:scanPhoto},{label:'Cancel',click:()=>{}}]);
+  try{ scanPhoto(); }catch(e){ toast('Scan unavailable on this device.'); }
 }
 $('scanHome').onclick=startScan;$('shareScan').onclick=startScan;$('scanClose').onclick=scanClose;
 const isStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
@@ -4297,6 +4296,8 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
 </script>
 </body>
 </html>
+
+
 
 
 

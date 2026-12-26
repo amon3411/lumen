@@ -417,9 +417,10 @@ public class MainActivity extends Activity {
         if (Intent.ACTION_SEND.equals(i.getAction()) && "text/plain".equals(i.getType())) {
             sharedText = i.getStringExtra(Intent.EXTRA_TEXT);
         } else if (Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null) {
-            // vesta://connect?url=...&token=... - connection details from a scanned QR code
+            // micasa://connect?url=...&token=... (also accepts legacy vesta://connect) - connection details from a scanned QR code
             Uri u = i.getData();
-            if ("vesta".equalsIgnoreCase(u.getScheme()) && "connect".equalsIgnoreCase(u.getHost())) {
+            String scheme = u.getScheme();
+            if (("micasa".equalsIgnoreCase(scheme) || "vesta".equalsIgnoreCase(scheme)) && "connect".equalsIgnoreCase(u.getHost())) {
                 String uUrl = u.getQueryParameter("url");
                 String uTok = u.getQueryParameter("token");
                 if (uUrl != null) uUrl = uUrl.trim();
