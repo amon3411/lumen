@@ -29,6 +29,7 @@ import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -51,21 +52,55 @@ public class MainActivity extends Activity {
     private boolean listening = false;
     private PermissionRequest pendingCam = null;
     private PermissionRequest pendingAudio = null;
+    private ValueCallback<Uri[]> filePathCallback = null;
     private boolean notifPermissionRequested = false;
 
     // Cache for the encrypted AES key (generated once per app launch)
     private SecretKey secretKeyCache = null;
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 10) {
+            if (filePathCallback == null) return;
+            Uri[] result = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    result = new Uri[count];
+                    for (int i = 0; i < count; i++) result[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
+            }
+            filePathCallback.onReceiveValue(result);
+            filePathCallback = null;
+        }
+    }
+
+    @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+        boolean camOk = checkSelfPermission("android.permission.CAMERA") == PackageManager.PERMISSION_GRANTED;
+        boolean audOk = checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED;
+        if (code == 7) {
+            PermissionRequest r = pendingCam != null ? pendingCam : pendingAudio;
+            java.util.ArrayList<String> grant = new java.util.ArrayList<String>();
+            if (camOk) grant.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+            if (audOk) grant.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+            if (r != null) {
+                if (!grant.isEmpty()) r.grant(grant.toArray(new String[0])); else r.deny();
+            }
+            pendingCam = null; pendingAudio = null;
+            return;
+        }
         if (code == 8 && pendingCam != null) {
-            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingCam.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            if (camOk) pendingCam.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
             else pendingCam.deny();
             pendingCam = null;
         }
         if (code == 9 && pendingAudio != null) {
-            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingAudio.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            if (audOk) pendingAudio.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
             else pendingAudio.deny();
             pendingAudio = null;
         }
@@ -119,18 +154,50 @@ public class MainActivity extends Activity {
                         if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) aud = true;
                     }
                     if (!cam && !aud) { r.deny(); return; }
-                    if (aud && !cam) {
-                        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED) {
-                            pendingAudio = r;
-                            requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, 9);
-                        } else r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                        return;
+                    if (Build.VERSION.SDK_INT >= 23) {
+                        boolean needCam = cam && checkSelfPermission("android.permission.CAMERA") != PackageManager.PERMISSION_GRANTED;
+                        boolean needAud = aud && checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED;
+                        if (needCam || needAud) {
+                            if (needCam) pendingCam = r; else pendingCam = null;
+                            if (needAud) pendingAudio = r; else pendingAudio = null;
+                            if (needCam && needAud) {
+                                requestPermissions(new String[]{"android.permission.CAMERA", "android.permission.RECORD_AUDIO"}, 7);
+                            } else if (needCam) {
+                                requestPermissions(new String[]{"android.permission.CAMERA"}, 8);
+                            } else {
+                                requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, 9);
+                            }
+                            return;
+                        }
                     }
-                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.CAMERA") != PackageManager.PERMISSION_GRANTED) {
-                        pendingCam = r;
-                        requestPermissions(new String[]{"android.permission.CAMERA"}, 8);
-                    } else r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    java.util.ArrayList<String> grant = new java.util.ArrayList<String>();
+                    if (cam) grant.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                    if (aud) grant.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+                    r.grant(grant.toArray(new String[0]));
                 });
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest r) {
+                if (r == pendingCam) pendingCam = null;
+                if (r == pendingAudio) pendingAudio = null;
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                try {
+                    Intent intent = params != null ? params.createIntent() : new Intent(Intent.ACTION_GET_CONTENT);
+                    if (intent == null) intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    if (intent.getAction() == null) intent.setAction(Intent.ACTION_GET_CONTENT);
+                    if (intent.getType() == null) intent.setType("*/*");
+                    startActivityForResult(Intent.createChooser(intent, "Choose file"), 10);
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    return false;
+                }
+                return true;
             }
         });
         web.addJavascriptInterface(new Native(), "VestaNative");

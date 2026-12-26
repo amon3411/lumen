@@ -807,6 +807,14 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   html[data-theme=clay] .backdrop{transition:opacity .2s ease}
   #butlerBar.nancy-show{animation:nancyBob 2.2s ease-in-out infinite}
   #nancyMic.on{color:var(--accent);border-color:var(--accent)}
+.nancy-dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,100px) + 140px);z-index:45;display:none;gap:10px;align-items:flex-end;max-width:min(440px,calc(100vw - 24px));background:#f7e3b8;border:3px solid #6b4423;border-radius:4px;box-shadow:0 0 0 2px #3a2413,0 10px 28px rgba(0,0,0,.35);padding:10px 12px;color:#4a2c14;cursor:pointer;font-family:"Courier New",monospace}
+.nancy-dialog.open{animation:casaFadeUp .18s ease both}
+.nancy-dialog .nd-portrait{width:72px;height:84px;image-rendering:pixelated;border:2px solid #6b4423;background:#4a3220;flex:none}
+.nancy-dialog .nd-main{position:relative;min-width:0;padding-top:14px}
+.nancy-dialog .nd-name{position:absolute;top:-2px;left:0;background:#6b4423;color:#fff3d6;font-weight:700;font-size:12px;padding:1px 8px;border-radius:3px}
+.nancy-dialog .nd-text{font-weight:700;font-size:15px;line-height:1.35;min-height:40px}
+.nancy-dialog .nd-next{visibility:hidden;color:#8a5a2e;font-size:12px;text-align:right;animation:ndBounce .7s ease-in-out infinite}
+@keyframes ndBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
   .casa-petal{position:fixed;top:-20px;width:10px;height:10px;border-radius:70% 30% 70% 30%;pointer-events:none;z-index:120;animation:petalFall linear forwards}
   .casa-bloom{position:fixed;pointer-events:none;z-index:121;font-size:18px;animation:marigoldBloom .35s ease-out both;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
   .papel-picado{margin:2px 0 0;overflow:hidden}
@@ -815,7 +823,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   .papel-picado g>g:nth-child(2n){animation-duration:5.4s;animation-delay:.2s}
   .papel-picado g>g:nth-child(3n){animation-duration:4.2s;animation-delay:.4s}
   @media (prefers-reduced-motion:reduce){
-    html[data-theme=clay] .light,html[data-theme=clay] .stat,html[data-theme=clay] .scene,html[data-theme=clay] .scene.active,html[data-theme=clay] .bnav button.active i,#butlerBar,.papel-picado g>g,.casa-bloom{animation:none!important;transition:none!important}
+    html[data-theme=clay] .light,html[data-theme=clay] .stat,html[data-theme=clay] .scene,html[data-theme=clay] .scene.active,html[data-theme=clay] .bnav button.active i,.nancy-dialog,#butlerBar,.papel-picado g>g,.casa-bloom{animation:none!important;transition:none!important}
     .casa-petal{display:none!important}
   }
 
@@ -1353,7 +1361,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.14';
+const VESTA_V='1.42.15';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -4010,16 +4018,7 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
   if(!bar||!cv)return;
   const cx=cv.getContext('2d');
   let x=24,dir=1,frame=0,state='idle',msg='',chore=0;
-  const nancyLines={
-    greet:['¡Hola! I\u2019m Nancy\u2014let\u2019s make this casa shine.','Casa mode: activado.','Welcome home\u2014mi casa es su casa.'],
-    idle:['Just vibing, muy cozy.','Casa calm, Nancy on.','Todo bien in this casa.'],
-    wave:['¡Hola! Nice to casa you.','Wave hello, brillo bonito.'],
-    sweep:['Just a sweep sec\u2026','I\u2019m on it\u2014broom service!','Dust now, descanso later.'],
-    water:['Time to florecer.','Cempasú-chill vibes.','Water you waiting for? ¡Listo!'],
-    carry:['Carrying good vibes\u2014y macetas.','Pardon me, con permiso.','Pot it like it\u2019s hot.'],
-    celebrate:['¡Luz got this!','That\u2019s ilumi-nice!','¡Qué glow-up!','We\u2019re conectados\u2014qué bright idea!','Home is where the casa is.'],
-    calm:['All calm, todo cozy.','Lights out, descansa house.','Night-night, buena luz.']
-  };
+  const nancyLines={greet:["¡Hola! I'm Nancy, head housekeeper — mop in hand, standards high.","Nancy reporting for duty. The casa sparkles; so do I, professionally.","Welcome home. I swept, I dusted, I judged nothing. Much.","Housekeeper Nancy at your service — rails up, dust down.","Buenos días, mi gente — apron tied, checklist ready. Let's make this casa shine the honest way."],idle:["Just polishing the doorknobs. Very important work.","Laundry folded, lights checked, conscience clear.","Tidying is a profession. I have the apron to prove it.","Counting rooms like recipes: a pinch of lemon, a dash of order.","Nobody dusts dust. I dust surfaces. Standards.","Between us? The cobwebs filed a complaint. Handled."],wave:["¡Hola! Mind the wet floor sign.","Wave back — I need the exercise between chores.","¡Hola! Mind the wet floor — it's a lifestyle now."],sweep:["Broom service! Dust fears me.","One sweep for you, one for the drama.","Sweeping now. Please hold your applause.","Sweeping like I mean it. The dust has unionized; I remain unbothered."],water:["Watering the marigolds — they gossip less than the neighbors.","Plants drink first, questions later.","Hydration station: open. You're next.","Marigolds hydrated, morale high. Plant parenting is people parenting with better gossip."],carry:["Carrying good vibes and one (1) plant. Arms full.","Con permiso — heavy basket of very important snacks.","I carry the load so the casa stays light.","Carrying the good linens and the good attitude. Con permiso."],celebrate:["¡Luz got this! And I swept for this moment.","Task done, apron untied. ¡Qué glow-up!","That's ilumi-nice — and alphabetically also nice.","Home is where the casa is. I checked twice.","Chore complete! Somebody write that down.","Finished and folded! Somebody alert the linen press.","¡Qué glow-up! The casa applauds itself — I taught it well.","Task complete. I shall now dust my own shoulders."],calm:["All quiet. Even the dust is resting.","Lights low, casa calm. Nancy's off the clock… almost.","Shhh. The cobwebs are sleeping.","Even the clock is whispering tonight.","Todo tranquilo — the only drama is the playlist."]};
   let lastLine='';
   function pickLine(kind){
     const arr=nancyLines[kind]||nancyLines.celebrate;
@@ -4028,6 +4027,37 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
     lastLine=line; return line;
   }
   function setLabel(t){ const label=bar.querySelector('div[style*="font-size:11px"]'); if(label) label.textContent=t; }
+  // Stardew-style sprite: 16x26 pixel maps drawn at 2x (see nancy-admin).
+  const NB_BASE=["......KHHK......",".....KHHHHKF....","...KHHHHHHHHK...","..KHHHHHHHHHHK..","..KHAAAAAAAAAHK.","..KHSSSSSSSSHK..","..KHSSSSSSSSHK..","..KHSSSSSSSSHK..","..KHSEOSSEOSHK..","..KHSOOSSOOSHK..","..KHSSSSsSSSHK..","..KHBSSOOSSBHK..","...KSSSSSSSSK...",".....KSSSSK.....","....KTTTTTTK....","...KTTTTTTTTK...","...KTTWWWWWTTK..","..KTTTWWWWWTTTK.","..KTTWWWWAAWWTTK..",".KTTTTTTTTTTTTK.",".KTTTTTTTTTTTTK.",".KDDDWWWWWWDDDK.",".KKKKKKKKKKKKKK."];
+  const NB_ARM_L_DOWN=[".TT.","TTT.","TTS.",".SS.",".SS."];
+  const NB_ARM_R_DOWN=[".TT.",".TTT",".STT",".SS.",".SS."];
+  const NB_ARM_L_UP=[".SSS","STTT","TTT.","TTT.","TTT.",".TT."];
+  const NB_ARM_R_UP=["SSS.","TTTS",".TTT",".TTT",".TTT",".TT."];
+  const NB_ARM_R_WAVE_A=["...SS","..TTT","..TTT",".TTT.",".TT.."];
+  const NB_ARM_R_WAVE_B=["..SS.",".TTT.",".TTT.",".TT..",".TT.."];
+  const NB_FLOWER_SM=["FFF","FfF","FFF"];
+  const NB_LEGS_STAND=["....KSSK..KSSK..","....KWWK..KWWK..","...KRRRK.KRRRK.."];
+  const NB_LEGS_A=["...KSSK....KSSK.","..KWWK....KRRK..",".KRRRK.........."];
+  const NB_LEGS_B=["....KSSK...KSSK.","....KRRK...KWWK.","...........KRRRK."];
+  const NB_BROOM=["....K..","...KGK.","...KGK.","..KGK..","..KGK..",".KGK...",".KGK...","KGK....","KGK....","KGK....","KGgK...","KgggK..","KggggK.",".KgggK.","..KKKK."];
+  const NB_CAN=["....KKKK....","..KK....KK..",".K........K.",".KNNNNNNNNK.","KNNNNNNNNKKK","KnnnnnnnnnKK",".KKKKKKKKK.."];
+  const NB_BASKET=[".F.F.F.F..","FKFLFLFK..",".KKKKKKK..","KCCCCCCCK.","KCDCCCCDK.","KCCCCCCCK.",".KKKKKKK.."];
+  const NB_SPARK=["..A..","..A..","AAFAA","..A..","..A.."];
+const NB_PORTRAIT_NORMAL = ["24-24H","21-27H","20-21H,22-22h,23-28H","19-19H,20-24h,25-29H","17-18H,19-25h,26-31H,33-33A","15-16H,17-17h,18-19H,20-24h,25-31H,32-34A","13-14H,15-18h,19-21H,22-22h,23-29H,30-30h,31-32A,33-33G,34-35A","12-13H,14-17h,18-29H,30-31A,32-34G,35-36A","11-12H,13-15h,16-16H,17-19h,20-28H,29-30A,31-35G,36-37A","10-12H,13-17h,18-29H,30-31A,32-34G,35-36A,37-38H","10-13H,14-15h,16-30H,31-31V,32-32A,33-33G,34-35A,36-38H","9-12H,13-14h,15-31H,32-34A,35-39H","10-32H,33-33A,34-38H","10-18H,19-29A,30-38H","10-16H,17-31A,32-38H","10-14H,15-18A,19-29H,30-33A,34-38H","9-13H,14-16A,17-31H,32-34A,35-39H","9-12H,13-14A,15-33H,34-35A,36-39H","9-12H,13-13A,14-16L,17-31H,32-32S,33-33D,34-34S,35-35A,36-39H","9-14H,15-17L,18-19H,20-22S,23-25H,26-28S,29-30H,31-31S,32-33D,34-39H","9-13H,14-18L,19-30S,31-34D,35-39H","9-13H,14-15L,16-18d,19-29S,30-32d,33-34D,35-39H","8-13H,14-14L,15-15d,16-18L,19-19d,20-28S,29-29d,30-32D,33-33d,34-34D,35-40H","9-13H,14-17L,18-18E,19-29S,30-30E,31-34D,35-39H","9-13H,14-14L,15-15O,16-18E,19-19B,20-20E,21-27S,28-28E,29-29B,30-32E,33-33O,34-34D,35-39H","9-9H,10-10D,11-13H,14-15L,16-18E,19-20B,21-27S,28-28E,29-30B,31-32E,33-34D,35-37H,38-38D,39-39H","9-9D,10-10S,11-13H,14-14L,15-16E,17-18B,19-19O,20-21B,22-26S,27-28B,29-29O,30-31B,32-33E,34-34D,35-37H,38-38S,39-39D","8-8D,9-10S,11-13H,14-15L,16-17E,18-18B,19-19O,20-20B,21-27S,28-28B,29-29O,30-30B,31-32E,33-34D,35-37H,38-39S,40-40D","8-8D,9-10S,11-13H,14-14S,15-15L,16-18E,19-19B,20-20E,21-27S,28-28E,29-29B,30-32E,33-34D,35-37H,38-39S,40-40D","7-7D,8-10S,11-13H,14-14P,15-17L,18-18E,19-29S,30-30E,31-33D,34-34P,35-37H,38-40S,41-41D","8-8D,9-10S,11-11H,12-13P,14-14p,15-16P,17-18S,19-19s,20-20S,21-21s,22-26S,27-27s,28-28S,29-29s,30-31D,32-33P,34-34p,35-36P,37-37H,38-39S,40-40D","8-8D,9-10S,11-11P,12-16p,17-17P,18-19S,20-20s,21-22S,23-23s,24-24S,25-25s,26-27S,28-28s,29-29S,30-30D,31-31P,32-36p,37-37P,38-39S,40-40D","8-8H,9-10A,11-11H,12-13P,14-14p,15-16P,17-23S,24-24s,25-29S,30-31D,32-33P,34-34p,35-36P,37-37H,38-39A,40-40H","8-8H,9-10A,11-13H,14-14P,15-30S,31-33D,34-34P,35-37H,38-39A,40-40H","8-10H,11-12d,13-14H,15-30S,31-34D,35-35H,36-37d,38-40H","8-9H,10-10G,11-12d,13-15H,16-20S,21-22M,23-25S,26-27M,28-31S,32-34D,35-35H,36-37d,38-38G,39-40H","8-17H,18-21S,22-26M,27-30S,31-32H,33-33D,34-40H","8-13H,15-19H,20-28S,29-33H,35-40H","8-13H,16-20H,21-23s,24-24S,25-27s,28-32H,35-40H","8-13H,17-20H,21-27s,28-31H,35-40H","8-13H,19-20H,21-27D,28-29H,35-40H","8-13H,21-23D,24-24T,25-27D,35-40H","8-13H,16-32T,35-40H","8-8H,9-12d,13-35T,36-39d,40-40H","9-9d,10-38T,39-39d","9-18T,19-29E,30-39T","5-18T,19-29E,30-43T","5-17T,18-18W,19-29w,30-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17e,18-30W,31-43e","5-17e,18-30w,31-43e","5-17e,18-30w,31-43e","5-17e,18-30w,31-43e"];
+const NB_PORTRAIT_HAPPY = ["24-24H","21-27H","20-21H,22-22h,23-28H","19-19H,20-24h,25-29H","17-18H,19-25h,26-31H,33-33A","15-16H,17-17h,18-19H,20-24h,25-31H,32-34A","13-14H,15-18h,19-21H,22-22h,23-29H,30-30h,31-32A,33-33G,34-35A","12-13H,14-17h,18-29H,30-31A,32-34G,35-36A","11-12H,13-15h,16-16H,17-19h,20-28H,29-30A,31-35G,36-37A","10-12H,13-17h,18-29H,30-31A,32-34G,35-36A,37-38H","10-13H,14-15h,16-30H,31-31V,32-32A,33-33G,34-35A,36-38H","9-12H,13-14h,15-31H,32-34A,35-39H","10-32H,33-33A,34-38H","10-18H,19-29A,30-38H","10-16H,17-31A,32-38H","10-14H,15-18A,19-29H,30-33A,34-38H","9-13H,14-16A,17-31H,32-34A,35-39H","9-12H,13-14A,15-33H,34-35A,36-39H","9-12H,13-13A,14-16L,17-31H,32-32S,33-33D,34-34S,35-35A,36-39H","9-14H,15-17L,18-19H,20-22S,23-25H,26-28S,29-30H,31-31S,32-33D,34-39H","9-13H,14-18L,19-30S,31-34D,35-39H","9-13H,14-15L,16-18d,19-29S,30-32d,33-34D,35-39H","8-13H,14-14L,15-15d,16-18L,19-19d,20-28S,29-29d,30-32D,33-33d,34-34D,35-40H","9-13H,14-18L,19-29S,30-34D,35-39H","9-13H,14-18L,19-29S,30-34D,35-39H","9-9H,10-10D,11-13H,14-15L,16-20O,21-27S,28-32O,33-34D,35-37H,38-38D,39-39H","9-9D,10-10S,11-13H,14-14L,15-21O,22-26S,27-33O,34-34D,35-37H,38-38S,39-39D","8-8D,9-10S,11-13H,14-16O,17-18L,19-19S,20-22O,23-25S,26-28O,29-31D,32-34O,35-37H,38-39S,40-40D","8-8D,9-10S,11-13H,14-15O,16-17L,18-20S,21-22O,23-25S,26-27O,28-29S,30-32D,33-34O,35-37H,38-39S,40-40D","7-7D,8-10S,11-13H,14-14P,15-17L,18-29S,30-33D,34-34P,35-37H,38-40S,41-41D","8-8D,9-10S,11-11H,12-13P,14-14p,15-16P,17-18S,19-19s,20-20S,21-21s,22-26S,27-27s,28-28S,29-29s,30-31D,32-33P,34-34p,35-36P,37-37H,38-39S,40-40D","8-8D,9-10S,11-11P,12-16p,17-17P,18-19S,20-20s,21-22S,23-23s,24-24S,25-25s,26-27S,28-28s,29-29S,30-30D,31-31P,32-36p,37-37P,38-39S,40-40D","8-8H,9-10A,11-11H,12-13P,14-14p,15-16P,17-23S,24-24s,25-29S,30-31D,32-33P,34-34p,35-36P,37-37H,38-39A,40-40H","8-8H,9-10A,11-13H,14-14P,15-23S,24-24M,25-30S,31-33D,34-34P,35-37H,38-39A,40-40H","8-10H,11-12d,13-14H,15-21S,22-22M,23-25E,26-26M,27-30S,31-34D,35-35H,36-37d,38-40H","8-9H,10-10G,11-12d,13-15H,16-20S,21-23M,24-24t,25-27M,28-31S,32-34D,35-35H,36-37d,38-38G,39-40H","8-17H,18-21S,22-26t,27-30S,31-32H,33-33D,34-40H","8-13H,15-19H,20-23S,24-24t,25-28S,29-33H,35-40H","8-13H,16-20H,21-23s,24-24S,25-27s,28-32H,35-40H","8-13H,17-20H,21-27s,28-31H,35-40H","8-13H,19-20H,21-27D,28-29H,35-40H","8-13H,21-23D,24-24T,25-27D,35-40H","8-13H,16-32T,35-40H","8-8H,9-12d,13-35T,36-39d,40-40H","9-9d,10-38T,39-39d","9-18T,19-29E,30-39T","5-18T,19-29E,30-43T","5-17T,18-18W,19-29w,30-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17e,18-30W,31-43e","5-17e,18-30w,31-43e","5-17e,18-30w,31-43e","5-17e,18-30w,31-43e"];
+const NB_PORTRAIT_TALK = ["24-24H","21-27H","20-21H,22-22h,23-28H","19-19H,20-24h,25-29H","17-18H,19-25h,26-31H,33-33A","15-16H,17-17h,18-19H,20-24h,25-31H,32-34A","13-14H,15-18h,19-21H,22-22h,23-29H,30-30h,31-32A,33-33G,34-35A","12-13H,14-17h,18-29H,30-31A,32-34G,35-36A","11-12H,13-15h,16-16H,17-19h,20-28H,29-30A,31-35G,36-37A","10-12H,13-17h,18-29H,30-31A,32-34G,35-36A,37-38H","10-13H,14-15h,16-30H,31-31V,32-32A,33-33G,34-35A,36-38H","9-12H,13-14h,15-31H,32-34A,35-39H","10-32H,33-33A,34-38H","10-18H,19-29A,30-38H","10-16H,17-31A,32-38H","10-14H,15-18A,19-29H,30-33A,34-38H","9-13H,14-16A,17-31H,32-34A,35-39H","9-12H,13-14A,15-33H,34-35A,36-39H","9-12H,13-13A,14-16L,17-31H,32-32S,33-33D,34-34S,35-35A,36-39H","9-14H,15-17L,18-19H,20-22S,23-25H,26-28S,29-30H,31-31S,32-33D,34-39H","9-13H,14-18L,19-30S,31-34D,35-39H","9-13H,14-15L,16-18d,19-29S,30-32d,33-34D,35-39H","8-13H,14-14L,15-15d,16-18L,19-19d,20-28S,29-29d,30-32D,33-33d,34-34D,35-40H","9-13H,14-17L,18-18E,19-29S,30-30E,31-34D,35-39H","9-13H,14-14L,15-15O,16-18E,19-19B,20-20E,21-27S,28-28E,29-29B,30-32E,33-33O,34-34D,35-39H","9-9H,10-10D,11-13H,14-15L,16-18E,19-20B,21-27S,28-28E,29-30B,31-32E,33-34D,35-37H,38-38D,39-39H","9-9D,10-10S,11-13H,14-14L,15-16E,17-18B,19-19O,20-21B,22-26S,27-28B,29-29O,30-31B,32-33E,34-34D,35-37H,38-38S,39-39D","8-8D,9-10S,11-13H,14-15L,16-17E,18-18B,19-19O,20-20B,21-27S,28-28B,29-29O,30-30B,31-32E,33-34D,35-37H,38-39S,40-40D","8-8D,9-10S,11-13H,14-14S,15-15L,16-18E,19-19B,20-20E,21-27S,28-28E,29-29B,30-32E,33-34D,35-37H,38-39S,40-40D","7-7D,8-10S,11-13H,14-14P,15-17L,18-18E,19-29S,30-30E,31-33D,34-34P,35-37H,38-40S,41-41D","8-8D,9-10S,11-11H,12-13P,14-14p,15-16P,17-18S,19-19s,20-20S,21-21s,22-26S,27-27s,28-28S,29-29s,30-31D,32-33P,34-34p,35-36P,37-37H,38-39S,40-40D","8-8D,9-10S,11-11P,12-16p,17-17P,18-19S,20-20s,21-22S,23-23s,24-24S,25-25s,26-27S,28-28s,29-29S,30-30D,31-31P,32-36p,37-37P,38-39S,40-40D","8-8H,9-10A,11-11H,12-13P,14-14p,15-16P,17-23S,24-24s,25-29S,30-31D,32-33P,34-34p,35-36P,37-37H,38-39A,40-40H","8-8H,9-10A,11-13H,14-14P,15-23S,24-24M,25-30S,31-33D,34-34P,35-37H,38-39A,40-40H","8-10H,11-12d,13-14H,15-21S,22-22M,23-25E,26-26M,27-30S,31-34D,35-35H,36-37d,38-40H","8-9H,10-10G,11-12d,13-15H,16-20S,21-23M,24-24t,25-27M,28-31S,32-34D,35-35H,36-37d,38-38G,39-40H","8-17H,18-21S,22-26t,27-30S,31-32H,33-33D,34-40H","8-13H,15-19H,20-23S,24-24t,25-28S,29-33H,35-40H","8-13H,16-20H,21-23s,24-24S,25-27s,28-32H,35-40H","8-13H,17-20H,21-27s,28-31H,35-40H","8-13H,19-20H,21-27D,28-29H,35-40H","8-13H,21-23D,24-24T,25-27D,35-40H","8-13H,16-32T,35-40H","8-8H,9-12d,13-35T,36-39d,40-40H","9-9d,10-38T,39-39d","9-18T,19-29E,30-39T","5-18T,19-29E,30-43T","5-17T,18-18W,19-29w,30-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17T,18-30W,31-43T","5-17e,18-30W,31-43e","5-17e,18-30w,31-43e","5-17e,18-30w,31-43e","5-17e,18-30w,31-43e"];
+const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a', H: '#4a2c1c', h: '#6b452a', d: '#38200f', O: '#2a1a12', B: '#6b3a1e', E: '#fffaf2', P: '#eda184', p: '#e08a70', M: '#8a3b34', t: '#e58a7a', G: '#ffd36a', V: '#2f9e63', X: '#7a4a2e', N: '#2b2b33', Y: '#22d3ee', K: '#e84393', T: '#1fa8a8', e: '#177f84', W: '#fff6ec', w: '#ead9c8' };
+  let _dlg=null,_dlgTimer=0,_typeTimer=0,_typing=false,_fullText='',_dlgHappy=false,_talkOpen=false;
+  const _reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){return false}};
+  function _dlgAccent(){try{return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#f2a022'}catch(_){return '#f2a022'}}
+  function _ensureDlg(){if(_dlg)return _dlg;const el=document.createElement('div');el.className='nancy-dialog';el.setAttribute('aria-hidden','true');el.innerHTML='<canvas class="nd-portrait" width="96" height="112"></canvas><div class="nd-main"><div class="nd-name">Nancy</div><div class="nd-text"></div><div class="nd-next">&#9662;</div></div>';document.body.appendChild(el);_dlg={el,pt:el.querySelector('canvas'),tx:el.querySelector('.nd-text'),nx:el.querySelector('.nd-next')};el.addEventListener('click',()=>{_typing?_finishType():_closeDlg()});return _dlg}
+  function _drawPortrait(happy,accent){const d=_ensureDlg(),g=d.pt.getContext('2d'),pal=Object.assign({},NB_PORTRAIT_PAL,{A:accent}),rows=happy==='happy'?NB_PORTRAIT_HAPPY:happy==='talk'?NB_PORTRAIT_TALK:NB_PORTRAIT_NORMAL;g.clearRect(0,0,96,112);for(let y=0;y<rows.length;y++){if(!rows[y])continue;for(const seg of rows[y].split(',')){const m=seg.match(/^(\d+)-(\d+)(.)$/);if(!m)continue;const col=pal[m[3]];if(!col)continue;g.fillStyle=col;g.fillRect(+m[1]*2,y*2,(+m[2]-+m[1]+1)*2,2)}}}
+  function _blip(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;_blip._c=_blip._c||new AC();const c=_blip._c,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=700+Math.random()*160;g.gain.setValueAtTime(.012,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.05);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06)}catch(_){}}
+  function _closeDlg(){if(!_dlg)return;clearTimeout(_dlgTimer);clearTimeout(_typeTimer);_typing=false;_dlg.el.classList.remove('open');_dlg.el.style.display='none'}
+  function _finishType(){if(!_dlg)return;_typing=false;_drawPortrait(_dlgHappy?'happy':'normal',_dlgAccent());clearTimeout(_typeTimer);_dlg.tx.textContent=_fullText;_dlg.nx.style.visibility='visible';_dlgTimer=setTimeout(_closeDlg,Math.min(9000,2400+_fullText.length*35))}
+  function _dlgShow(msg,happy){if(!msg)return;const d=_ensureDlg();_dlgHappy=!!happy;_talkOpen=false;_drawPortrait(happy?'happy':'normal',_dlgAccent());_fullText=msg;d.tx.textContent='';d.nx.style.visibility='hidden';d.el.style.display='flex';d.el.classList.add('open');clearTimeout(_dlgTimer);clearTimeout(_typeTimer);if(_reduced()){_finishType();return}_typing=true;let i=0;const stepFn=()=>{i+=2;d.tx.textContent=msg.slice(0,i);if(i%4<2)_blip();if(i%8<2){_talkOpen=!_talkOpen;_drawPortrait(_talkOpen?'talk':(_dlgHappy?'happy':'normal'),_dlgAccent())}if(i<msg.length)_typeTimer=setTimeout(stepFn,16);else _finishType()};stepFn()}
+  function _maybeDlg(msg,state){if(!msg)return;if(state==='celebrate'||state==='wave'||Math.random()<0.35)_dlgShow(msg,state==='celebrate')}
+
   function draw(){
     const cs=getComputedStyle(document.documentElement);
     const card2=cs.getPropertyValue('--card2').trim()||'#332d52';
@@ -4050,67 +4080,26 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
     } else { x += (110-x)*0.05; dir=1; }
     frame++;
 
-    cx.save();
-    cx.translate(Math.round(x),44 + bob + jump);
-    if(dir<0 && (state==='sweep'||state==='water'||state==='carry')) cx.scale(-1,1);
-    // dress
-    cx.fillStyle='#1ba3a3'; cx.fillRect(-7,-6,14,16);
-    cx.fillStyle='#7dd3d8'; cx.fillRect(-7,6,14,3);
-    // apron
-    cx.fillStyle='#fff5ec'; cx.fillRect(-5,-4,10,12); cx.fillRect(-6,-6,12,2);
-    cx.fillStyle=accent; cx.fillRect(-2,-2,4,2);
-    // arms
-    cx.fillStyle='#d9a06a';
+    // Stardew sprite
+    const pal={K:'#33241a',H:'#402818',S:'#e0a878',s:'#c98a5a',E:'#fff8ee',O:'#2a1a12',B:'#e08a70',T:'#1fa8a8',D:'#177f84',W:'#fff6ec',A:accent,F:'#f2a022',f:'#ffd36a',L:'#2f9e63',R:'#8a4a38',C:'#c8553d',G:'#b08b5c',g:'#8f6834',N:'#3f7f8c',n:'#2b5e69'};
+    const dm=(mp,ox,oy,flip)=>{for(let yy=0;yy<mp.length;yy++){const row=mp[yy];for(let xx=0;xx<row.length;xx++){const col=pal[row[flip?row.length-1-xx:xx]];if(!col)continue;cx.fillStyle=col;cx.fillRect(ox+xx*2,oy+yy*2,2,2)}}};
+    const flip=dir<0&&(state==='sweep'||state==='water'||state==='carry');
+    const Lx=Math.round(x)-16,Ty=12+bob+jump;
+    const at=(mp,ox,oy)=>dm(mp,flip?Lx+32-ox-mp[0].length*2:Lx+ox,oy,flip);
+    const legs=(state==='sweep'||state==='water'||state==='carry')?(step===0?NB_LEGS_A:NB_LEGS_B):NB_LEGS_STAND;
+    at(legs,0,Ty+46);at(NB_BASE,0,Ty);
     if(state==='wave'){
-      cx.fillRect(-9,-4,2,8);
-      cx.fillRect(7,-10,2,8); cx.fillRect(9,-12,2,2); // waving arm
+      at(NB_ARM_L_DOWN,0,Ty+30);
+      if(step===0){at(NB_ARM_R_WAVE_A,24,Ty+2);at(NB_FLOWER_SM,28,Ty)}else{at(NB_ARM_R_WAVE_B,26,Ty+2);at(NB_FLOWER_SM,30,Ty)}
     } else if(state==='celebrate'){
-      cx.fillRect(-10,-10,2,8); cx.fillRect(8,-10,2,8); // both up
+      at(NB_ARM_L_UP,0,Ty+8);at(NB_ARM_R_UP,24,Ty+8);
+      at(NB_SPARK,28,Ty-2);at(NB_SPARK,-4,Ty+2);
     } else {
-      cx.fillRect(-9,-4,2,8); cx.fillRect(7,-4,2,8);
+      at(NB_ARM_L_DOWN,0,Ty+30);at(NB_ARM_R_DOWN,24,Ty+30);
+      if(state==='sweep'||(state==='idle'&&chore%3===0))at(NB_BROOM,26,Ty+18);
+      else if(state==='water'||(state==='idle'&&chore%3===1)){at(NB_CAN,26,Ty+30);if(frame%12<6){cx.fillStyle='#7dd3d8';const dx=flip?Lx-2:Lx+52;cx.fillRect(dx,Ty+44,2,2);cx.fillRect(dx+(flip?-4:4),Ty+48,2,2)}}
+      else if(state==='carry'||(state==='idle'&&chore%3===2))at(NB_BASKET,22,Ty+32);
     }
-    // head
-    cx.fillStyle='#d9a06a'; cx.fillRect(-5,-20,10,10);
-    // hair bun
-    cx.fillStyle='#3b2314'; cx.fillRect(-6,-24,12,5); cx.fillRect(-6,-20,2,6); cx.fillRect(4,-20,2,6); cx.fillRect(-2,-27,4,3);
-    // headband
-    cx.fillStyle=accent; cx.fillRect(-6,-21,12,2);
-    // eyes
-    cx.fillStyle='#2a1a10';
-    if(state==='celebrate'){ cx.fillRect(-3,-16,3,1); cx.fillRect(2,-16,3,1); } // happy eyes
-    else { cx.fillRect(-2,-16,2,2); cx.fillRect(2,-16,2,2); }
-    // smile
-    cx.fillStyle='#a65f4a'; cx.fillRect(-1,-13,3,1); if(state==='celebrate') cx.fillRect(-2,-12,5,1);
-    // legs
-    cx.fillStyle='#8a5a4a';
-    if(state==='idle'||state==='wave'||state==='celebrate'){ cx.fillRect(-5,10,4,8); cx.fillRect(2,10,4,8); }
-    else if(step===0){ cx.fillRect(-5,10,4,10); cx.fillRect(2,10,4,6); } else { cx.fillRect(-5,10,4,6); cx.fillRect(2,10,4,10); }
-    // shoes
-    cx.fillStyle='#5a3a2e';
-    if(state==='idle'||state==='wave'||state==='celebrate'){ cx.fillRect(-6,18,5,2); cx.fillRect(2,18,5,2); }
-    else if(step===0){ cx.fillRect(-6,18,5,2); cx.fillRect(2,14,5,2); } else { cx.fillRect(-6,14,5,2); cx.fillRect(2,18,5,2); }
-
-    // props by state
-    if(state==='sweep' || (state==='idle' && chore%3===0)){
-      cx.fillStyle='#c29b61'; cx.fillRect(8,-6,2,26);
-      cx.fillStyle=accent; cx.fillRect(6,-8,6,3);
-      cx.fillStyle='#8f6834'; cx.fillRect(5,18,10,4);
-      if(frame%10<5){ cx.fillStyle='rgba(255,245,220,.8)'; cx.fillRect(15,16,2,2); cx.fillRect(18,14,2,2); }
-    } else if(state==='water' || (state==='idle' && chore%3===1)){
-      cx.fillStyle='#2a9d8f'; cx.fillRect(8,0,9,8); cx.fillStyle='#7dd3d8'; cx.fillRect(9,1,7,2);
-      cx.fillStyle='#2a9d8f'; cx.fillRect(16,-2,4,3);
-      if(frame%12<6){ cx.fillStyle='#7dd3d8'; cx.fillRect(20,2,2,2); cx.fillRect(22,4,2,2); }
-    } else if(state==='carry' || (state==='idle' && chore%3===2)){
-      cx.fillStyle='#c8553d'; cx.fillRect(8,2,10,10); cx.fillStyle='#d9644a'; cx.fillRect(7,0,12,3);
-      cx.fillStyle='#2d9c6a'; cx.fillRect(11,-4,2,4); cx.fillRect(14,-6,2,6);
-      cx.fillStyle=accent; cx.fillRect(10,-8,3,3); cx.fillRect(14,-9,3,3);
-    } else if(state==='celebrate'){
-      // sparkle
-      cx.fillStyle=accent; cx.fillRect(12,-18,2,2); cx.fillRect(18,-24,2,2); cx.fillRect(-16,-22,2,2);
-    } else if(state==='wave'){
-      cx.fillStyle=accent; cx.fillRect(12,-14,2,2);
-    }
-    cx.restore();
 
     // label
     cx.fillStyle=cs.getPropertyValue('--muted').trim()||'#c4b8cc';
@@ -4126,7 +4115,7 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
     if(!state) state='idle';
     bar.style.opacity='1'; bar.style.transform='translateX(-50%) translateY(0)';
     bar.classList.add('nancy-show');
-    setLabel(newMsg || pickLine(state==='celebrate'?'celebrate':state==='sweep'?'sweep':state==='water'?'water':state==='carry'?'carry':state==='wave'?'greet':'idle'));
+    const said=newMsg||pickLine(state==='celebrate'?'celebrate':state==='sweep'?'sweep':state==='water'?'water':state==='carry'?'carry':state==='wave'?'greet':'idle');setLabel(said);_maybeDlg(said,state);
     if(!timer) timer=setInterval(draw,60);
     clearTimeout(show._t); show._t=setTimeout(hide,ms);
   }
@@ -4165,7 +4154,7 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
     state='celebrate'; show(2600, msg || pickLine(kind||'celebrate'), 'celebrate');
   };
   show(4500, pickLine('greet'), 'wave');
-  window.__butler={show,hide,petals,bloom,pickLine,setState:(s,m,ms)=>{state=s;show(ms||3000,m||pickLine(s),s);}};
+  window.__butler={show,hide,petals,bloom,pickLine,say:(m,h)=>_dlgShow(m,!!h),setState:(s,m,ms)=>{state=s;show(ms||3000,m||pickLine(s),s);}};
   document.addEventListener('click',(e)=>{
     const t=e.target.closest('.scene,#masterBtn,#secToggle,.primary');
     if(!t) return;
@@ -4177,18 +4166,21 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
 // ---------- Talk to Nancy (local HA Assist pipeline: mic -> Whisper -> Ollama -> Piper) ----------
 (function(){
   const btn=$('nancyMic'); if(!btn) return;
-  const NV={active:false,capturing:false,handler:0,subId:0,ctx:null,stream:null,src:null,proc:null,w:null,audio:null,timer:0};
+  const NV={active:false,capturing:false,handler:0,subId:0,ctx:null,stream:null,src:null,proc:null,w:null,audio:null,timer:0,enId:0,esId:0,chain:0,speaking:false,speakTimer:0};
   const nancySay=(ms,msg,st)=>{try{window.__butler&&window.__butler.show(ms,msg,st)}catch(_){}};
+  function unsubMain(){if(NV.w&&NV.subId){try{NV.w.call('unsubscribe_events',{subscription:NV.subId}).catch(()=>{})}catch(_){} try{delete NV.w.subs[NV.subId]}catch(_){}}NV.subId=0}
+  function stopSpeak(){NV.chain++;NV.speaking=false;clearTimeout(NV.speakTimer);try{NV.audio&&NV.audio.pause()}catch(_){}NV.audio=null;try{NV._segFinish&&NV._segFinish(false)}catch(_){}btn.classList.remove('on');btn.setAttribute('aria-label','Talk to Nancy')}
   function cleanup(unsub){
-    clearTimeout(NV.timer);
+    clearTimeout(NV.timer);stopSpeak();
     try{NV.proc&&NV.proc.disconnect()}catch(_){}
     try{NV.src&&NV.src.disconnect()}catch(_){}
     try{NV.stream&&NV.stream.getTracks().forEach(t=>t.stop())}catch(_){}
     try{NV.ctx&&NV.ctx.state!=='closed'&&NV.ctx.close()}catch(_){}
-    if(unsub&&NV.w&&NV.subId){try{NV.w.call('unsubscribe_events',{subscription:NV.subId}).catch(()=>{})}catch(_){} delete NV.w.subs[NV.subId];}
-    NV.active=NV.capturing=false;NV.handler=0;NV.subId=0;NV.ctx=NV.stream=NV.src=NV.proc=null;
+    if(unsub)unsubMain();
+    NV.active=NV.capturing=false;NV.handler=0;NV.ctx=NV.stream=NV.src=NV.proc=null;
     btn.classList.remove('on');btn.setAttribute('aria-label','Talk to Nancy');
   }
+  function endMainRun(){unsubMain();NV.active=false;NV.handler=0;if(!NV.speaking&&!NV.capturing){btn.classList.remove('on');btn.setAttribute('aria-label','Talk to Nancy')}}
   function pcm16(frame){
     const sr=NV.ctx.sampleRate,out=Math.max(1,Math.round(frame.length*16000/sr)),buf=new Int16Array(out);
     for(let i=0;i<out;i++){const p=i*sr/16000,j=Math.floor(p),f=p-j,a=frame[j]||0,b=frame[Math.min(j+1,frame.length-1)]||0,v=Math.max(-1,Math.min(1,a+(b-a)*f));buf[i]=v<0?v*32768:v*32767}
@@ -4224,17 +4216,56 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
     toast(m[code]||('Nancy voice error: '+code));
   }
   function nvFail(e){cleanup(true);toast('Couldn’t start the mic: '+((e&&e.message)||e))}
+  // Hybrid voice: English pipeline speaks facts, Mexican-Spanish pipeline speaks Spanish lines.
+  const ES_WORDS=new Set('hola gracias casa luz listo lista bien fiesta cocina ahora mañana buenas tardes noches qué con para por los las una uno está muy sí ya luego claro perfecto activado modo tranquila tranquilo bonito brillo permiso descansa todo buena bueno luces listas listos encendidas apagadas'.split(' '));
+  function segEs(s){
+    const low=s.toLowerCase(),words=low.match(/[a-záéíóúñü]+/g)||[];
+    let score=words.filter(w=>ES_WORDS.has(w)).length;
+    if(/[¡¿áéíóúñü]/.test(low))score++;
+    return score>=2||/^¡/.test(s.trim());
+  }
+  function segmentNancy(text){
+    const parts=(text||'').match(/[^.!?\n]+[.!?…]+["”)]?\s*|[^.!?\n]+$/g)||[];
+    return parts.map(s=>s.trim()).filter(Boolean).map(s=>({text:s,es:segEs(s)}));
+  }
+  function speakOne(text,pid,my){
+    return new Promise(res=>{
+      if(!pid||!NV.w)return res(false);
+      let done=false,sub=0,played=false;
+      const finish=v=>{if(done)return;done=true;NV._segFinish=null;clearTimeout(NV._segTimer);if(sub&&NV.w){try{NV.w.call('unsubscribe_events',{subscription:sub}).catch(()=>{})}catch(_){}try{delete NV.w.subs[sub]}catch(_){}}res(v&&my===NV.chain)};
+      NV._segFinish=finish;
+      NV._segTimer=setTimeout(()=>finish(played),30000);
+      try{sub=NV.w.subscribe('assist_pipeline/run',{start_stage:'tts',end_stage:'tts',pipeline:pid,input:{text}},ev=>{
+        const t=ev&&ev.type,d=(ev&&ev.data)||{};
+        if(t==='tts-end'){const o=d.tts_output||{};if(o.url){played=true;try{NV.audio&&NV.audio.pause();NV.audio=new Audio(/^\//.test(o.url)?base()+o.url:o.url);NV.audio.onended=()=>finish(true);NV.audio.onerror=()=>finish(false);NV.audio.play().catch(()=>finish(false));clearTimeout(NV._segTimer);NV._segTimer=setTimeout(()=>finish(true),25000)}catch(_){finish(false)}}}
+        else if(t==='error')finish(false);
+        else if(t==='run-end'&&!played)finish(false);
+      })}catch(_){finish(false)}
+    });
+  }
+  async function speakHybrid(text){
+    const my=++NV.chain;NV.speaking=true;btn.classList.add('on');btn.setAttribute('aria-label','Stop Nancy speaking');
+    try{
+      for(const seg of segmentNancy(text)){
+        if(my!==NV.chain)return;
+        let ok=await speakOne(seg.text,seg.es?NV.esId:NV.enId,my);
+        if(!ok&&my===NV.chain)ok=await speakOne(seg.text,seg.es?NV.enId:NV.esId,my);
+      }
+    }finally{if(my===NV.chain){NV.speaking=false;btn.classList.remove('on');btn.setAttribute('aria-label','Talk to Nancy')}}
+  }
   function onEvent(ev){
     const t=ev&&ev.type,d=(ev&&ev.data)||{};
     if(t==='run-start'){NV.handler=d.runner_data&&d.runner_data.stt_binary_handler_id;if(NV.handler&&NV.ctx)startCapture()}
     else if(t==='stt-end'){const tx=d.stt_output&&d.stt_output.text;if(tx)nancySay(6000,'“'+tx+'”','idle')}
-    else if(t==='intent-end'){const r=d.intent_output&&d.intent_output.response,sp=r&&r.speech&&r.speech.plain&&r.speech.plain.speech;if(sp){try{window.__casaCelebrate?window.__casaCelebrate(sp,'celebrate'):nancySay(6000,sp,'celebrate')}catch(_){nancySay(6000,sp,'celebrate')}}}
+    else if(t==='intent-end'){const r=d.intent_output&&d.intent_output.response,sp=r&&r.speech&&r.speech.plain&&r.speech.plain.speech;if(sp){try{window.__casaCelebrate?window.__casaCelebrate(sp,'celebrate'):nancySay(6000,sp,'celebrate')}catch(_){nancySay(6000,sp,'celebrate')}}if(sp&&NV.esId&&NV.enId)speakHybrid(sp)}
     else if(t==='tts-end'){const o=d.tts_output||{};if(o.url){try{NV.audio&&NV.audio.pause();NV.audio=new Audio(/^\//.test(o.url)?base()+o.url:o.url);NV.audio.play().catch(()=>{})}catch(_){}}}
     else if(t==='error'){nvErr(d.code||'error')}
-    else if(t==='run-end'){cleanup(true)}
+    else if(t==='run-end'){endMainRun()}
   }
   async function startTalk(){
-    if(NV.active){if(NV.capturing)stopCapture();return}
+    if(NV.capturing){stopCapture();return}
+    if(NV.speaking){stopSpeak();nancySay(3000,'¡Órale! I’m here.','wave');return}
+    if(NV.active)return;
     if(!S.ha.use||!S.ha.token)return toast('Connect MiCasa to Home Assistant first (🔗 button) — Nancy listens locally through HA.',[{label:'Connect',click:()=>$('gearBtn').click()}]);
     if(!HA.live)return toast('Can’t reach Home Assistant — Nancy voice needs your HA server on this network.');
     const secure=window.isSecureContext||location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -4242,21 +4273,30 @@ const mo=new MutationObserver(upd);document.querySelectorAll('.sheet').forEach(x
     NV.active=true;btn.classList.add('on');
     try{
       NV.w=await haWS();
-      let pipeline=null;
-      try{const pl=await NV.w.call('assist_pipeline/pipeline/list');const list=(pl&&pl.pipelines)||pl||[];pipeline=(Array.isArray(list)&&list.find(p=>/nancy/i.test(p.name||'')))||null;if(!pipeline&&pl&&pl.preferred_pipeline_id)pipeline={id:pl.preferred_pipeline_id}}catch(_){}
+      try{const pl=await NV.w.call('assist_pipeline/pipeline/list');const list=(pl&&pl.pipelines)||pl||[];
+        if(Array.isArray(list)&&list.length){
+          const isEs=p=>/^es\b/i.test(p.tts_language||'')||/nancy.*(español|espanol|mex|spanish)/i.test(p.name||'')||/^(español|espanol|mexican)/i.test(p.name||'');
+          const esP=list.find(p=>isEs(p)&&/nancy/i.test(p.name||''))||list.find(isEs);
+          const enP=list.find(p=>/nancy/i.test(p.name||'')&&p!==esP)||list.find(p=>p.id===(pl&&pl.preferred_pipeline_id)&&p!==esP)||list.find(p=>p!==esP);
+          NV.enId=enP&&enP.id||0;NV.esId=(esP&&esP.id&&esP.id!==NV.enId)?esP.id:0;
+          if(!NV.enId&&pl&&pl.preferred_pipeline_id)NV.enId=pl.preferred_pipeline_id;
+        }}catch(_){}
       NV.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
       NV.ctx=new (window.AudioContext||window.webkitAudioContext)();
-      const run={start_stage:'stt',end_stage:'tts',input:{sample_rate:16000}};
-      if(pipeline&&pipeline.id)run.pipeline=pipeline.id;
+      const hybrid=!!(NV.enId&&NV.esId);
+      const run={start_stage:'stt',end_stage:hybrid?'intent':'tts',input:{sample_rate:16000}};
+      if(NV.enId)run.pipeline=NV.enId;
       NV.subId=NV.w.subscribe('assist_pipeline/run',run,onEvent);
       nancySay(8000,'¡Hola! Ask Nancy something…','wave');
     }catch(e){NV.active=false;btn.classList.remove('on');nvFail(e)}
   }
   btn.addEventListener('click',()=>{buzz();startTalk()});
   window.__nancyTalk=startTalk;
+  window.__nancyDebug={seg:segmentNancy,segEs,NV};
 })();
 </script>
 </body>
 </html>
+
 
 
