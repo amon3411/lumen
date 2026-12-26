@@ -7,8 +7,8 @@ android {
         applicationId = "com.amon3411.lumen"
         minSdk = 24
         targetSdk = 35
-        versionCode = 99
-        versionName = "1.42.21"
+        versionCode = 100
+        versionName = "1.42.22"
     }
     sourceSets["main"].assets.srcDirs("../web")
     signingConfigs {
@@ -37,6 +37,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
 
 
 
