@@ -1361,7 +1361,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.16';
+const VESTA_V='1.42.17';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -3997,7 +3997,7 @@ setTimeout(()=>{if(/[#&]join=/.test(location.hash)){const h=location.hash;if(isS
   const cmp=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0)}return 0};
   async function chk(){try{const t=await fetch(location.pathname+'?chk='+Date.now(),{cache:'reload'}).then(r=>r.text()),m=t.match(/const VESTA_V='([\d.]+)'/);
     if(m&&cmp(m[1],VESTA_V)>0&&!sessionStorage.getItem('vup'+m[1])){sessionStorage.setItem('vup'+m[1],'1');
-      const newer='MiCasa '+m[1]+' available (current: '+VESTA_V+')';if(confirm('Update available:\n'+newer+'\n\nOpen GitHub Releases?')){location.href='https://github.com/amon3411/lumen/releases'}}}catch(e){}}
+      const newer='MiCasa '+m[1]+' available (current: '+VESTA_V+')';if(confirm('Update available:\n'+newer+'\n\nOpen GitHub Releases?')){location.href='https://github.com/amon3411/MiCasa/releases'}}}catch(e){}}
   setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 <script>
@@ -4297,6 +4297,7 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
 </script>
 </body>
 </html>
+
 
 
 

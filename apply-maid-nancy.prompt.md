@@ -1,6 +1,6 @@
 # Session prompt: apply the "maid nancy" theming to the other apps
 
-You are taking over a task in the repo at `C:\Users\Rohan\Projects\vesta` (GitHub: `amon3411/lumen`).
+You are taking over a task in the repo at `C:\Users\Rohan\Projects\vesta` (GitHub: `amon3411/MiCasa`).
 
 ## Context
 
