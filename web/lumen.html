@@ -1077,7 +1077,7 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
       <li><b>Other brands from Google Home:</b> in the Google Home app open Settings → Works with Google to see which brands you use. Add each one with MiCasa's <b>+ Add light</b> button (or in Home Assistant). Google Home keeps working alongside MiCasa.</li>
       <li><b>Lamps on smart plugs or wall switches:</b> turn on <b>Include plugs &amp; switches</b> in Settings.</li>
       <li>Create a token: your Home Assistant profile → Security → <b>Long-lived access tokens</b>.</li>
-      <li>Copy this file to Home Assistant's <code>config/www/</code> folder and open <code>http://YOUR-HA:8123/local/vesta.html</code>. The hosted demo page can't reach your home network.</li>
+      <li>Copy this file to Home Assistant's <code>config/www/</code> folder and open <code>http://YOUR-HA:8123/local/micasa.html</code>. The hosted demo page can't reach your home network.</li>
     </ol>
   </div>
 </div>
@@ -1361,7 +1361,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.15';
+const VESTA_V='1.42.16';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -3872,7 +3872,7 @@ function joinLink(withKey){
   const urls=[S.ha.url,...HA_CANDIDATES].map(u=>String(u||'').replace(/\/$/,'')).filter((u,i,a)=>u&&a.indexOf(u)===i&&['lan','tailscale'].includes(hostKind(u))).slice(0,2);
   const o={u:urls,n:'Home'};if(withKey&&S.ha.token)o.t=S.ha.token;
   const lan=urls.find(u=>hostKind(u)==='lan')||urls[0]||S.ha.url;
-  return lan.replace(/\/$/,'')+'/local/vesta.html?v='+VESTA_V+'#join='+b64e(o)}
+  return lan.replace(/\/$/,'')+'/local/micasa.html?v='+VESTA_V+'#join='+b64e(o)}
 function copyText(t){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t)}catch(e){}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok?Promise.resolve():Promise.reject()}
 function renderShare(){
@@ -4297,6 +4297,7 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
 </script>
 </body>
 </html>
+
 
 
 
