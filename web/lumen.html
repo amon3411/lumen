@@ -1361,7 +1361,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.23';
+const VESTA_V='1.42.24';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -4214,7 +4214,7 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
     const m={'stt-provider-missing':'Nancy voice needs Whisper in HA — Settings › Voice assistants (see nancy-local README).','tts-not-supported':'Piper TTS is not set up in HA yet.','intent-agent-not-found':'No Nancy pipeline in HA yet — create one under Settings › Voice assistants.','stt-no-text-recognized':'I didn’t catch that — tap the mic and try again.','timeout':'Nancy timed out talking to HA.'};
     toast(m[code]||('Nancy voice error: '+code));
   }
-  function nvFail(e){cleanup(true);toast('Couldn’t start the mic: '+((e&&e.message)||e))}
+  function nvFail(e){cleanup(true);const m=String((e&&e.message)||e||'');toast("Couldn't start the mic. "+(/Permission|denied|NotAllowed/i.test(m)?"Allow microphone permission for MiCasa (install the latest Android app update).":(m?("("+m+")"):"")))}
   // Hybrid voice: English pipeline speaks facts, Mexican-Spanish pipeline speaks Spanish lines.
   const ES_WORDS=new Set('hola gracias casa luz listo lista bien fiesta cocina ahora mañana buenas tardes noches qué con para por los las una uno está muy sí ya luego claro perfecto activado modo tranquila tranquilo bonito brillo permiso descansa todo buena bueno luces listas listos encendidas apagadas'.split(' '));
   function segEs(s){
@@ -4296,6 +4296,7 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
 </script>
 </body>
 </html>
+
 
 
 
