@@ -377,6 +377,20 @@ public class MainActivity extends Activity {
         public void buzz() {
             runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
         }
+
+        @JavascriptInterface
+        public boolean hasMic() {
+            return Build.VERSION.SDK_INT < 23 || checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public void requestMic() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, 11);
+                }
+            });
+        }
     }
 
     private SharedPreferences prefs() {
