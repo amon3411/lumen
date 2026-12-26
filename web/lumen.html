@@ -1361,7 +1361,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.18';
+const VESTA_V='1.42.19';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -3942,9 +3942,9 @@ function joinHome(text,auto){
 $('joinGo').onclick=()=>{const v=$('joinLink').value.trim();if(v&&joinHome(v))$('joinLink').value=''};
 var SC={s:null,on:false};
 async function scanOpen(){
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return toast("Scanning isn't available here. Open your phone's Camera app and point it at the code.");
-  try{SC.s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}catch(e){return toast('Allow camera access to scan')}
-  const v=$('scanVid');v.srcObject=SC.s; try{await v.play()}catch(_){} $('scanSh').classList.add('open');SC.on=true;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ toast("Live scan isn't available here. Use a photo instead.",[{label:'Choose photo',click:scanPhoto}]); return; }
+  try{SC.s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}catch(e){ toast('Camera unavailable. Use a photo instead.',[{label:'Choose photo',click:scanPhoto}]); scanPhoto(); return; }
+  const v=$('scanVid');v.srcObject=SC.s; try{await v.play()}catch(_){ scanClose(); toast('Camera preview unavailable. Use a photo instead.',[{label:'Choose photo',click:scanPhoto}]); scanPhoto(); return; } $('scanSh').classList.add('open');SC.on=true;
   let bd=null; try{ if(window.BarcodeDetector){ bd=new BarcodeDetector({formats:['qr_code']}); } }catch(_){ bd=null; }
   const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let js=null,miss=0;
   const tick=async()=>{if(!SC.on)return;let txt=null;
@@ -4297,6 +4297,7 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
 </script>
 </body>
 </html>
+
 
 
 
