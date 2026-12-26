@@ -807,8 +807,9 @@ html[data-theme=slate] .stat,html[data-theme=slate] .scene,html[data-theme=slate
   html[data-theme=clay] .backdrop{transition:opacity .2s ease}
   #butlerBar.nancy-show{animation:nancyBob 2.2s ease-in-out infinite}
   #nancyMic.on{color:var(--accent);border-color:var(--accent)}
-.nancy-dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,100px) + 140px);z-index:45;display:none;gap:10px;align-items:flex-end;max-width:min(440px,calc(100vw - 24px));background:#f7e3b8;border:3px solid #6b4423;border-radius:4px;box-shadow:0 0 0 2px #3a2413,0 10px 28px rgba(0,0,0,.35);padding:10px 12px;color:#4a2c14;cursor:pointer;font-family:"Courier New",monospace}
-.nancy-dialog.open{animation:casaFadeUp .18s ease both}
+  #butlerBar{display:none!important}
+.nancy-dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,100px) + 140px);z-index:45;display:none;gap:10px;align-items:center;max-width:min(440px,calc(100vw - 24px));background:#f7e3b8;border:3px solid #6b4423;border-radius:4px;box-shadow:0 0 0 2px #3a2413,0 10px 28px rgba(0,0,0,.35);padding:10px 12px;color:#4a2c14;cursor:pointer;font-family:"Courier New",monospace}
+@keyframes dlgIn{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.98)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}.nancy-dialog.open{animation:dlgIn .18s ease both}
 .nancy-dialog .nd-portrait{width:72px;height:84px;image-rendering:pixelated;border:2px solid #6b4423;background:#4a3220;flex:none}
 .nancy-dialog .nd-main{position:relative;min-width:0;padding-top:14px}
 .nancy-dialog .nd-name{position:absolute;top:-2px;left:0;background:#6b4423;color:#fff3d6;font-weight:700;font-size:12px;padding:1px 8px;border-radius:3px}
@@ -1361,7 +1362,7 @@ S.display=Object.assign({size:'m',layout:'grid',group:'room',showBrand:true,show
 // ---------- usage & reliability log ----------
 // Small, anonymous-to-the-world log of how Vesta behaves (connect times, failed commands, errors, which features get used).
 // It's kept on the phone and sent to YOUR Home Assistant as sensor.vesta_log_<device>, whose history Home Assistant keeps 30 days.
-const VESTA_V='1.42.24';
+const VESTA_V='1.42.25';
 const VPLAT=window.VestaNative?'android':/iPhone|iPad/.test(navigator.userAgent)?'iphone':'web';
 var VLOG=(()=>{try{return JSON.parse(localStorage.getItem('vestaLog'))||[]}catch(e){return []}})();
 function vlog(type,d){try{if(!S.display.usageLog)return;
@@ -4115,7 +4116,7 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
     bar.style.opacity='1'; bar.style.transform='translateX(-50%) translateY(0)';
     bar.classList.add('nancy-show');
     const said=newMsg||pickLine(state==='celebrate'?'celebrate':state==='sweep'?'sweep':state==='water'?'water':state==='carry'?'carry':state==='wave'?'greet':'idle');setLabel(said);_maybeDlg(said,state);
-    if(!timer) timer=setInterval(draw,60);
+    // 8-bit sprite loop retired — 16-bit dialogue portrait only.
     clearTimeout(show._t); show._t=setTimeout(hide,ms);
   }
   function hide(){
@@ -4280,7 +4281,8 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
           NV.enId=enP&&enP.id||0;NV.esId=(esP&&esP.id&&esP.id!==NV.enId)?esP.id:0;
           if(!NV.enId&&pl&&pl.preferred_pipeline_id)NV.enId=pl.preferred_pipeline_id;
         }}catch(_){}
-      NV.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      try{ NV.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
+    catch(e1){ NV.stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
       NV.ctx=new (window.AudioContext||window.webkitAudioContext)();
       const hybrid=!!(NV.enId&&NV.esId);
       const run={start_stage:'stt',end_stage:hybrid?'intent':'tts',input:{sample_rate:16000}};
@@ -4296,6 +4298,7 @@ const NB_PORTRAIT_PAL = { S: '#e8b088', L: '#f2c69e', D: '#d99e73', s: '#c98a5a'
 </script>
 </body>
 </html>
+
 
 
 
